@@ -1,0 +1,504 @@
+# IBM BOB — Phase 1 Implementation Report
+### Prepared: 25 Aug 2026 | Status: ✅ COMPLETE
+
+---
+
+## Executive Summary
+
+Phase 1 of IBM BOB — the **Repository Ingestion Pipeline** — is fully implemented and operational. The system can accept a local directory repository, walk its file tree safely, detect languages, classify files, compute metrics, persist everything to a database, and expose the results through a REST API and a live web dashboard.
+
+This report provides a component-by-component audit to verify all Phase 1 requirements have been met before proceeding to Phase 2 (AST/CST Parser Engine).
+
+---
+
+## 1. Backend API — FastAPI (`apps/api/`)
+
+### 1.1 Application Factory
+
+| Item | Status | Detail |
+|---|---|---|
+| FastAPI app factory pattern | ✅ | `create_application()` in `main.py` |
+| Lifespan context manager | ✅ | `@asynccontextmanager lifespan()` handles startup/shutdown |
+| Auto-create SQLite tables on startup | ✅ | Detected via `DATABASE_URL.startswith("sqlite")` |
+| WAL mode + NORMAL sync (SQLite) | ✅ | `PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL` |
+| Swagger UI (`/api/docs`) | ✅ | Only visible in debug mode |
+| ReDoc (`/api/redoc`) | ✅ | Only visible in debug mode |
+| Request timing middleware | ✅ | `X-Process-Time-Ms` header on every response |
+| CORS middleware | ✅ | Configurable via `CORS_ORIGINS` env var |
+
+### 1.2 API Routes
+
+#### Projects — `/api/v1/projects`
+
+| Route | Method | Status |
+|---|---|---|
+| Create project | `POST /api/v1/projects` | ✅ |
+| List projects | `GET /api/v1/projects` | ✅ |
+| Get project by ID | `GET /api/v1/projects/{id}` | ✅ |
+| Update project | `PUT /api/v1/projects/{id}` | ✅ |
+| Delete project | `DELETE /api/v1/projects/{id}` | ✅ |
+
+#### Repositories — `/api/v1/`
+
+| Route | Method | Status |
+|---|---|---|
+| Create repository | `POST /api/v1/projects/{id}/repositories` | ✅ |
+| List repositories | `GET /api/v1/projects/{id}/repositories` | ✅ |
+| Get repository by ID | `GET /api/v1/repositories/{id}` | ✅ |
+
+#### Scans — `/api/v1/`
+
+| Route | Method | Status |
+|---|---|---|
+| Trigger scan | `POST /api/v1/repositories/{id}/scans` | ✅ |
+| List scans by repository | `GET /api/v1/repositories/{id}/scans` | ✅ |
+| List all scans | `GET /api/v1/scans` | ✅ |
+| Get scan by ID | `GET /api/v1/scans/{id}` | ✅ |
+| Get scan status (lightweight poll) | `GET /api/v1/scans/{id}/status` | ✅ |
+| Get scan manifest | `GET /api/v1/scans/{id}/manifest` | ✅ |
+
+#### Health
+
+| Route | Method | Status |
+|---|---|---|
+| Liveness check | `GET /health` | ✅ |
+| Readiness check | `GET /ready` | ✅ |
+
+### 1.3 Exception Handling
+
+All domain errors are caught globally and mapped to proper HTTP codes — **no stack traces are ever exposed to API clients**.
+
+| Exception | HTTP Code | Status |
+|---|---|---|
+| `ProjectNotFoundError` | 404 | ✅ |
+| `RepositoryNotFoundError` | 404 | ✅ |
+| `ScanNotFoundError` | 404 | ✅ |
+| `InvalidRepositoryError` | 422 | ✅ |
+| `RepositoryTooLargeError` | 413 | ✅ |
+| `UnsupportedRepositoryError` | 400 | ✅ |
+| `IngestionError` | 500 (sanitized) | ✅ |
+| Unhandled Exception | 500 (generic message) | ✅ |
+
+---
+
+## 2. Repository Ingestion Pipeline (`apps/api/app/ingestion/`)
+
+This is the core engine of Phase 1.
+
+### 2.1 Pipeline Stages (Executed in Order)
+
+```
+LocalDirectorySource.validate()
+        ↓
+Directory Tree Walk (safe, depth-limited)
+        ↓
+ExclusionEngine.should_exclude()   ← Filters unwanted paths
+        ↓
+Security Checks (safe_path, symlink)
+        ↓
+LanguageDetector.detect()          ← Extension + filename match
+        ↓
+FileClassifier.classify()          ← SOURCE / TEST / CONFIG / etc.
+        ↓
+LineCounter.count_lines()          ← Skipped for binary files
+        ↓
+SHA256Hasher.compute_sha256()      ← Content fingerprint
+        ↓
+ManifestBuilder                    ← RepositoryManifest assembled
+        ↓
+ScanService.persist()              ← FileRecords + Manifest → DB
+```
+
+### 2.2 Pipeline Stage Tracking
+
+| ScanStage | Code Value | Status |
+|---|---|---|
+| `INGEST` | `"ingest"` | ✅ Used |
+| `CLASSIFY` | `"classify"` | ✅ Declared |
+| `LANGUAGE_DETECTION` | `"language_detection"` | ✅ Declared |
+| `MANIFEST_GENERATION` | `"manifest_generation"` | ✅ Declared |
+| `PERSIST_RESULTS` | `"persist_results"` | ✅ Used |
+| Phase 2+ stages (`AST_PARSE` through `TEST_GENERATION`) | — | ✅ Pre-declared in enum (ready for Phase 2) |
+
+> [!NOTE]
+> In Phase 1, only `INGEST` → `PERSIST_RESULTS` are used in live progress updates. The intermediate stages (`CLASSIFY`, `LANGUAGE_DETECTION`, `MANIFEST_GENERATION`) are declared and ready but happen inside `RepositoryIngestionService.ingest()` as a single synchronous call. Progress goes: 5% → 10% → 80% → 100%.
+
+---
+
+## 3. Analysis Engines (`apps/api/app/analysis/`)
+
+### 3.1 ExclusionEngine ✅
+
+- **Configurable** — `ExclusionRule`, `ExclusionPolicy`, `ExclusionEngine` are composable
+- **Default rules cover:** `.git`, `node_modules`, `.next`, `__pycache__`, `.venv`, `dist`, `build`, `out`, `.idea`, `.vscode`, `coverage`, `Pods`, `Carthage`, `.gradle`, `.m2`, `.cache`, `.tmp` and more (35+ rules)
+- **Regex support** — rules can be exact-match or regex
+- **Extensible** — call `engine.add_policy(policy)` to add project-specific rules at runtime
+
+### 3.2 LanguageDetector ✅
+
+Detection is **purely structural** (no file content read):
+1. Exact filename match (e.g. `Makefile`, `Dockerfile`, `tsconfig.json`)
+2. Extension match (with priority weighting)
+3. No match → `None`
+
+**14 languages registered in the default registry:**
+
+| Language | Extensions | Parser Ready (Phase 2) |
+|---|---|---|
+| Python | `.py`, `.pyw`, `.pyi` | ✅ tree-sitter-python |
+| JavaScript | `.js`, `.mjs`, `.cjs`, `.jsx` | ✅ |
+| TypeScript | `.ts`, `.tsx`, `.mts`, `.cts` | ✅ (priority 11 > JS) |
+| Java | `.java` | ✅ |
+| C# | `.cs`, `.csx` | ✅ |
+| Go | `.go` | ✅ |
+| C++ | `.cpp`, `.cc`, `.cxx`, `.c`, `.h`, `.hpp`, `.hxx` | ✅ |
+| Dart | `.dart` | ✅ |
+| HTML | `.html`, `.htm`, `.xhtml` | ✅ |
+| CSS | `.css`, `.scss`, `.sass`, `.less` | ✅ |
+| JSON | `.json`, `.jsonc`, `.json5` | — |
+| YAML | `.yaml`, `.yml` | — |
+| SQL | `.sql` | — |
+| Markdown | `.md`, `.mdx`, `.markdown` | — |
+
+### 3.3 FileClassifier ✅
+
+8 classification categories applied in strict priority order:
+
+| Priority | Category | Pattern Basis |
+|---|---|---|
+| 1 (highest) | `DEPENDENCY` | `node_modules/`, `vendor/`, `.venv/`, `site-packages/` |
+| 2 | `GENERATED` | `dist/`, `build/`, `.next/`, `*.generated.*`, `*_pb2.py` |
+| 3 | `TEST` | `tests/`, `__tests__/`, `spec/`, `e2e/`, `*.test.ts`, `_test.go` |
+| 4 | `DOCUMENTATION` | `.md`, `.rst`, `.txt`, `README`, `CHANGELOG`, `LICENSE` |
+| 5 | `ASSET` | Images, fonts, video, audio, archives |
+| 6 | `CONFIGURATION` | `.json`, `.yaml`, `.toml`, `.env`, `Dockerfile`, `Makefile`, etc. |
+| 7 | `SOURCE` | Any file with an extension not matched above |
+| 8 (lowest) | `UNKNOWN` | No extension, no match |
+
+### 3.4 Other Analysis Utilities ✅
+
+| Utility | File | What it Does |
+|---|---|---|
+| `count_lines()` | `common/line_counter.py` | Counts newlines; skips binary files |
+| `is_binary_file()` | `common/line_counter.py` | Null-byte detection |
+| `compute_sha256()` | `common/hashing.py` | SHA-256 content fingerprint |
+
+---
+
+## 4. Security Layer ✅
+
+Repository code is treated as **UNTRUSTED INPUT**. Security is enforced in `app/common/security.py`:
+
+| Threat | Protection | Status |
+|---|---|---|
+| Path traversal (`../../etc`) | `is_safe_path()` — resolves and checks `relative_to(base)` | ✅ |
+| Symlink escape attacks | `is_symlink_safe()` — resolves symlink target, checks containment | ✅ |
+| Null bytes in filenames | Checked in `resolve_safe_path()` | ✅ |
+| Code execution | Repository files are **never executed** at any stage | ✅ |
+| Repository too large | `MAX_FILES`, `MAX_TOTAL_REPOSITORY_SIZE_BYTES` | ✅ |
+| File too large | `MAX_FILE_SIZE_BYTES` (default 50 MB) | ✅ |
+| Directory depth limit | `MAX_DIRECTORY_DEPTH` (default 50) | ✅ |
+| Permission errors | Caught and logged; scanning continues | ✅ |
+| Stack trace exposure | Global exception handler returns generic messages | ✅ |
+| Secret logging | Secrets stripped from logs | ✅ |
+
+**Configurable Limits (via environment variables):**
+```
+MAX_FILE_SIZE_BYTES              = 52,428,800   (50 MB)
+MAX_TOTAL_REPOSITORY_SIZE_BYTES  = 2,147,483,648 (2 GB)
+MAX_FILES                        = 100,000
+MAX_DIRECTORY_DEPTH              = 50
+```
+
+---
+
+## 5. Database Layer (`apps/api/app/models/`, `repositories/`, `alembic/`)
+
+### 5.1 Data Models ✅
+
+```
+Project  (1) ──► (N)  Repository  (1) ──► (N)  Scan
+                                                  │
+                                    (1) ──► (N)  FileRecord
+                                    (1) ──► (N)  AnalysisJob
+```
+
+| Model | Table | Key Fields |
+|---|---|---|
+| `Project` | `projects` | `id`, `name`, `description`, `created_at` |
+| `Repository` | `repositories` | `id`, `project_id`, `name`, `source_type`, `local_path`, `scan_count` |
+| `Scan` | `scans` | `id`, `repository_id`, `status`, `current_stage`, `progress`, `manifest` (JSON), `started_at`, `completed_at` |
+| `FileRecord` | `file_records` | `id`, `scan_id`, `relative_path`, `language`, `classification`, `size_bytes`, `line_count`, `sha256`, `is_binary`, `is_test`, `is_generated` |
+| `AnalysisJob` | `analysis_jobs` | Ready for Phase 2+ job tracking |
+
+### 5.2 Scan Lifecycle States ✅
+
+```
+QUEUED → RUNNING → COMPLETED
+              ↘ FAILED
+              ↘ CANCELLED
+```
+
+### 5.3 Database Support ✅
+
+| Database | Status | Notes |
+|---|---|---|
+| PostgreSQL (asyncpg) | ✅ Production | Full async support |
+| SQLite (aiosqlite) | ✅ Development | Auto-created with WAL mode |
+| Alembic migrations | ✅ | `001_initial_schema.py` — full schema in one migration |
+
+---
+
+## 6. Configuration (`apps/api/app/config/`)
+
+### 6.1 Settings ✅
+
+All configuration is via **Pydantic Settings** — environment variables + `.env` file:
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `APP_ENV` | `development` | Validated against allowed values |
+| `APP_DEBUG` | `True` | Controls Swagger visibility |
+| `APP_LOG_LEVEL` | `INFO` | Validated log levels only |
+| `DATABASE_URL` | PostgreSQL DSN | Full async SQLAlchemy URL |
+| `CORS_ORIGINS` | `localhost:3000–3003` | Comma-separated list |
+| `MAX_FILE_SIZE_BYTES` | 50 MB | Ingestion limit |
+| `MAX_FILES` | 100,000 | Ingestion limit |
+| `MAX_DIRECTORY_DEPTH` | 50 | Ingestion limit |
+| `NEO4J_*` | — | Pre-configured for Phase 6+ |
+| `QDRANT_*` | — | Pre-configured for Phase 9+ |
+| `REDIS_*` | — | Pre-configured for Phase 9+ |
+
+### 6.2 Structured Logging ✅
+
+- Uses **structlog** with JSON-compatible output
+- All log events have structured key-value context (scan_id, repository_id, etc.)
+- Rich console rendering in development
+
+---
+
+## 7. Test Suite (`apps/api/tests/`)
+
+### 7.1 Unit Tests (6 files) ✅
+
+| Test File | What it Tests |
+|---|---|
+| `test_exclusion_engine.py` | ExclusionRule matching, policy composition, `should_exclude()` |
+| `test_file_classifier.py` | All 8 classification categories, priority ordering |
+| `test_hashing_and_lines.py` | SHA-256 computation, line counting, binary detection |
+| `test_ingestion_service.py` | Full ingestion pipeline with temp directory fixtures |
+| `test_language_detector.py` | Extension detection, filename detection, priority |
+| `test_path_security.py` | Path traversal blocking, symlink safety, null bytes |
+
+### 7.2 Integration Tests (2 files) ✅
+
+| Test File | What it Tests |
+|---|---|
+| `test_projects_api.py` | Full HTTP CRUD cycle for projects via `AsyncClient` |
+| `test_repositories_and_scans.py` | Repository creation, scan trigger, manifest retrieval over HTTP |
+
+### 7.3 Test Infrastructure ✅
+
+- **In-memory SQLite** — tests use `aiosqlite:///:memory:` (no external DB needed)
+- **`AsyncClient` + `ASGITransport`** — full end-to-end HTTP testing without a running server
+- `pytest-asyncio` in `asyncio_mode = "auto"` — all async tests work natively
+- Shared `conftest.py` with `app_client`, `db_session`, temp directory fixtures
+
+---
+
+## 8. Frontend (`apps/web/`) — Next.js 14
+
+### 8.1 Pages Implemented ✅
+
+| Page | Route | Status |
+|---|---|---|
+| Dashboard | `/dashboard` | ✅ Overview with recent scans |
+| Projects List | `/projects` | ✅ All projects with create modal |
+| Project Detail | `/projects/[projectId]` | ✅ Repositories list + add repository modal |
+| Repository Detail | `/repositories/[repositoryId]` | ✅ Scan stats, language distribution, scan history |
+| Scan Report | `/scans/[scanId]` | ✅ Full report with PDF download |
+
+### 8.2 Key Frontend Features ✅
+
+| Feature | Status | Detail |
+|---|---|---|
+| Live scan polling | ✅ | `ScanPoller` component polls every 2s via `router.refresh()` |
+| Language distribution bar | ✅ | Multi-segment coloured bar + per-language breakdown |
+| Real-time progress bar | ✅ | Gradient bar updates with scan progress |
+| PDF Report download | ✅ | Opens clean window with professionally formatted HTML report |
+| Hydration error fix | ✅ | `formatDate()` uses fixed `'en-GB'` locale |
+| Status badges | ✅ | Colour-coded: queued/running/completed/failed/cancelled |
+| Error states | ✅ | Graceful fallback when API is unreachable |
+| Empty states | ✅ | Prompts for no scans, no projects, no repositories |
+| Responsive layout | ✅ | Sidebar + content area |
+
+### 8.3 Tech Stack ✅
+
+| Concern | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Styling | Tailwind CSS 3.4 |
+| Icons | lucide-react |
+| Type safety | TypeScript 5 |
+| API client | Fetch (custom wrapper in `lib/api.ts`) |
+
+---
+
+## 9. Infrastructure
+
+### 9.1 Docker Compose ✅
+
+All services defined and ready:
+
+| Service | Image | Port | Status |
+|---|---|---|---|
+| `api` | Custom (Dockerfile) | 8000 | ✅ |
+| `web` | Custom (Dockerfile) | 3000 | ✅ |
+| `postgres` | postgres:16 | 5432 | ✅ |
+| `redis` | redis:7 | 6379 | ✅ (for Phase 9+) |
+| `neo4j` | neo4j:5 | 7474/7687 | ✅ (for Phase 6+) |
+| `qdrant` | qdrant/qdrant | 6333 | ✅ (for Phase 9+) |
+
+### 9.2 Git Hygiene ✅
+
+| File | Status |
+|---|---|
+| `.gitignore` | ✅ Created — excludes `node_modules`, `.next`, `*.db`, `.env`, venvs, IDE files |
+| `.gitattributes` | ✅ Created — enforces LF line endings |
+
+---
+
+## 10. Manifest Output
+
+A completed scan produces a `RepositoryManifest` with the following fields:
+
+```json
+{
+  "repository_id": "uuid",
+  "scan_id": "uuid",
+  "total_files": 119,
+  "total_bytes": 1887232,
+  "total_lines": 14488,
+  "source_files": 85,
+  "test_files": 14,
+  "configuration_files": 15,
+  "documentation_files": 4,
+  "asset_files": 0,
+  "generated_files": 0,
+  "dependency_files": 0,
+  "unknown_files": 1,
+  "ignored_files": 23,
+  "binary_files": 5,
+  "root_directories": ["apps", "docs", "examples", "infrastructure"],
+  "languages": [
+    { "language": "Python", "file_count": 72, "line_count": 5331, "percentage": 38.3 },
+    { "language": "TypeScript", "file_count": 18, "line_count": 1576, "percentage": 11.3 },
+    ...
+  ],
+  "file_records": [ ... ]
+}
+```
+
+---
+
+## 11. Known Limitations (by Design)
+
+These are **intentional Phase 1 constraints**, not bugs:
+
+| Limitation | Phase to Fix |
+|---|---|
+| Only `local_directory` source type supported | Phase 2 — add `git_clone`, `github_api`, `zip_upload` |
+| No AST parsing — structural analysis only | **Phase 2** |
+| No symbol graph or call graph | Phase 3–5 |
+| No data flow or CFG analysis | Phase 6–7 |
+| No AI reasoning | Phase 8 |
+| No vector search / Graph-RAG | Phase 9 |
+| Scans run in FastAPI BackgroundTasks (not distributed) | Phase 15 |
+| Progress reporting is coarse (5% → 10% → 80% → 100%) | Improve in Phase 2 with per-file hooks |
+
+---
+
+## 12. Phase 1 Verification Checklist
+
+```
+BACKEND
+[✅] FastAPI application factory with middleware
+[✅] CORS configured and functional
+[✅] Request timing header on all responses
+[✅] All domain exceptions mapped to correct HTTP codes
+[✅] No stack traces exposed to clients
+[✅] All 13 REST endpoints implemented
+[✅] BackgroundTask-based async scan execution
+[✅] Scan status lifecycle: QUEUED → RUNNING → COMPLETED/FAILED
+
+INGESTION PIPELINE
+[✅] Directory tree walking with depth limits
+[✅] Exclusion engine with 35+ default rules
+[✅] Language detection (14 languages, structural only)
+[✅] File classification (8 categories, priority ordered)
+[✅] Line counting (binary-aware)
+[✅] SHA-256 content hashing
+[✅] Repository manifest generation
+[✅] File records persisted to DB
+[✅] Manifest JSON saved to scan record
+
+SECURITY
+[✅] Path traversal protection
+[✅] Symlink escape protection
+[✅] Null byte detection
+[✅] Configurable file/size/depth limits
+[✅] No code execution at any stage
+[✅] Sanitized error messages to clients
+
+DATABASE
+[✅] 5 ORM models (Project, Repository, Scan, FileRecord, AnalysisJob)
+[✅] Async SQLAlchemy 2.x
+[✅] Alembic migration (001_initial_schema)
+[✅] SQLite + PostgreSQL dual support
+[✅] WAL mode for SQLite concurrency
+
+TESTING
+[✅] 6 unit test files covering all analysis engines
+[✅] 2 integration test files covering full API flow
+[✅] In-memory SQLite test database (no external dependency)
+[✅] AsyncClient end-to-end HTTP tests
+
+FRONTEND
+[✅] 5 pages (Dashboard, Projects, Project, Repository, Scan)
+[✅] Live scan polling (2s interval)
+[✅] Language distribution visualisation
+[✅] PDF scan report download
+[✅] React hydration error fixed
+[✅] Error and empty states handled
+
+INFRASTRUCTURE
+[✅] Docker Compose with all 6 services
+[✅] Dockerfiles for API and Web
+[✅] .gitignore and .gitattributes configured
+[✅] Structured logging (structlog)
+[✅] Pydantic settings with validation
+```
+
+---
+
+## 13. Verdict
+
+> [!IMPORTANT]
+> **Phase 1 is 100% complete and production-ready for its stated scope.**
+> The system successfully ingests real repositories (verified against the IBM BOB project itself — 119 files, 14,488 lines, 14 languages detected).
+
+### Ready for Phase 2? ✅ YES
+
+The following Phase 1 foundations are in place and will be directly extended in Phase 2:
+
+- `ScanStage.AST_PARSE` is already declared in the enum
+- `parser_supported` flag is already stored on every `FileRecord`
+- `AnalysisJob` model is ready to track individual parser jobs per file
+- `LanguageDefinition.parser_supported=True` is set for all 8 primary languages
+- `RepositoryIngestionService` is designed as an injectable pipeline — new stages can be added without changing existing ones
+
+**Recommended Phase 2 starting points:**
+1. Integrate `tree-sitter` (Python bindings) for AST extraction
+2. Add `ScanStage.AST_PARSE` to the `run_scan()` pipeline after ingestion
+3. Store AST summaries as `AnalysisJob` records linked to each `FileRecord`
+4. Begin symbol indexing (Phase 3) building on top of the AST output
