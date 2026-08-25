@@ -1,0 +1,57 @@
+# ============================================================
+#  IBM BOB — .gitattributes
+#  Normalises line endings: LF in repo, OS-native on checkout
+# ============================================================
+
+# Auto-detect text files and normalise
+* text=auto
+
+# Explicitly use LF for cross-platform scripts and source files
+*.py    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.mjs   text eol=lf
+*.cjs   text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.json  text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.toml  text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.ini   text eol=lf
+*.cfg   text eol=lf
+*.sql   text eol=lf
+*.sh    text eol=lf
+*.env   text eol=lf
+
+# Dockerfiles — LF only
+Dockerfile      text eol=lf
+Dockerfile.*    text eol=lf
+.dockerignore   text eol=lf
+
+# Makefile — must use LF (tabs are required)
+Makefile        text eol=lf
+
+# True binary files — do not touch line endings
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.svg    binary
+*.webp   binary
+*.woff   binary
+*.woff2  binary
+*.eot    binary
+*.ttf    binary
+*.otf    binary
+*.pdf    binary
+*.zip    binary
+*.gz     binary
+*.tar    binary
+*.db     binary
+*.sqlite binary

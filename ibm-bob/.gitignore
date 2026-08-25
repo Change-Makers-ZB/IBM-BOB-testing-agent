@@ -1,0 +1,176 @@
+# ============================================================
+#  IBM BOB — Root .gitignore
+#  Covers: Python/FastAPI, Node.js/Next.js, SQLite, IDEs,
+#          Docker artifacts, OS files, secrets
+# ============================================================
+
+
+# ─────────────────────────────────────────────
+#  SECRETS & ENV FILES  (never commit these)
+# ─────────────────────────────────────────────
+.env
+.env.*
+!.env.example          # keep the example template
+apps/api/.env
+apps/api/.env.*
+apps/web/.env.local
+apps/web/.env.*.local
+
+
+# ─────────────────────────────────────────────
+#  NODE / NEXT.JS
+# ─────────────────────────────────────────────
+**/node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/build/
+apps/web/.turbo/
+
+# Next.js cache & type file (auto-generated)
+apps/web/next-env.d.ts
+apps/web/tsconfig.tsbuildinfo
+
+# npm / pnpm / yarn lock — keep package-lock.json but skip others if mixed
+# (comment out the line below if you want to commit package-lock.json)
+# apps/web/package-lock.json
+
+
+# ─────────────────────────────────────────────
+#  PYTHON / FASTAPI / UVICORN
+# ─────────────────────────────────────────────
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+apps/api/.venv/
+apps/api/venv/
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+*.egg
+*.whl
+MANIFEST
+.eggs/
+pip-wheel-metadata/
+
+# pytest
+.pytest_cache/
+**/.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.coveragerc
+nosetests.xml
+test-results/
+junit.xml
+
+# mypy / pyright type caches
+.mypy_cache/
+.pyright/
+pyrightconfig.json
+
+# ruff / flake8
+.ruff_cache/
+
+# uv
+.uv/
+uv.lock
+
+
+# ─────────────────────────────────────────────
+#  SQLITE DATABASES  (runtime data)
+# ─────────────────────────────────────────────
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+
+# ─────────────────────────────────────────────
+#  DOCKER
+# ─────────────────────────────────────────────
+# Keep docker-compose.yml — only ignore generated volumes/overrides
+docker-compose.override.yml
+
+
+# ─────────────────────────────────────────────
+#  IDE & EDITORS
+# ─────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json   # optional: share recommended extensions
+.idea/
+*.iml
+*.iws
+*.ipr
+.fleet/
+*.sublime-project
+*.sublime-workspace
+.history/
+
+
+# ─────────────────────────────────────────────
+#  OS FILES
+# ─────────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.Trash-*
+.nfs*
+
+
+# ─────────────────────────────────────────────
+#  LOGS & TEMP FILES
+# ─────────────────────────────────────────────
+*.log
+*.log.*
+logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+
+
+# ─────────────────────────────────────────────
+#  ALEMBIC (keep migrations, ignore temp files)
+# ─────────────────────────────────────────────
+# DO NOT ignore apps/api/alembic/ — migrations should be committed
+
+
+# ─────────────────────────────────────────────
+#  MISC TEST / SCRATCH FILES
+# ─────────────────────────────────────────────
+apps/api/test_cors.py
+apps/api/e2e_test.py
+apps/api/test_ibmbob.db
+scratch/

@@ -1,0 +1,249 @@
+# IBM BOB — Phase 1 Implementation Plan
+
+## Overview
+
+Greenfield project. The workspace currently contains only a `prompt gallery/` folder with no existing code.
+
+Phase 1 establishes the **engineering foundation and repository ingestion pipeline** — no AI reasoning or AST parsing yet.
+
+---
+
+## Workspace Analysis
+
+- **Location**: `d:\Dhanush\OWN PROJECT\IBM BOB testing agent\`
+- **Existing code**: None
+- **Target root**: `d:\Dhanush\OWN PROJECT\IBM BOB testing agent\ibm-bob\`
+
+---
+
+## Architecture Decisions
+
+| Decision | Choice | Rationale |
+|---|---|---|
+| Monorepo tooling | None (manual) | Keeps deps minimal at Phase 1 |
+| Backend framework | FastAPI + uvicorn | Async, typed, auto-docs |
+| DB ORM | SQLAlchemy 2.x async | Modern async-native |
+| Migrations | Alembic | Industry standard |
+| Task execution | Background tasks (FastAPI) | Temporal deferred to Phase 9+ |
+| Job queue | In-memory + DB status | Redis deferred to later |
+| Frontend | Next.js 14 App Router | Per spec |
+| Styling | Tailwind CSS + shadcn/ui | Per spec |
+| Python package mgr | uv / pip | Standard |
+
+---
+
+## Open Questions
+
+> [!IMPORTANT]
+> **No blocking questions** — all engineering decisions have been made with reasonable defaults per the spec. The plan below is ready to execute.
+
+---
+
+## Proposed Changes
+
+All files are **NEW** — greenfield build.
+
+---
+
+### Root Monorepo
+
+#### [NEW] `ibm-bob/README.md`
+#### [NEW] `ibm-bob/.env.example`
+#### [NEW] `ibm-bob/docker-compose.yml`
+#### [NEW] `ibm-bob/Makefile`
+#### [NEW] `ibm-bob/LICENSE`
+
+---
+
+### Backend — `apps/api/`
+
+#### Core Application
+- `app/main.py` — FastAPI app factory, middleware, exception handlers, router registration
+- `app/config/settings.py` — Pydantic Settings (env-driven), all limits defined here
+- `app/config/database.py` — SQLAlchemy async engine, session factory
+- `app/config/logging.py` — Structured JSON logging setup
+
+#### Database Models (`app/models/`)
+- `project.py` — Project (UUID PK, name, description, timestamps)
+- `repository.py` — Repository (FK→Project, source_type, local_path, metadata)
+- `scan.py` — Scan (FK→Repository, status, stage, progress, started_at, completed_at)
+- `analysis_job.py` — AnalysisJob (FK→Scan, status, metadata, error)
+- `file_record.py` — FileRecord (FK→Scan, path, language, classification, size, lines, sha256)
+
+#### Schemas (`app/schemas/`)
+- `project.py`, `repository.py`, `scan.py`, `analysis_job.py`, `file_record.py`
+- `common.py` — PaginatedResponse, ErrorResponse, HealthResponse
+
+#### Repositories (`app/repositories/`)
+- `project_repository.py`
+- `repository_repository.py`
+- `scan_repository.py`
+- `file_repository.py`
+
+#### Services (`app/services/`)
+- `project_service.py`
+- `repository_service.py`
+- `scan_service.py`
+- `analysis_job_service.py`
+
+#### API Routes (`app/api/v1/`)
+- `projects.py` — POST/GET/GET{id}/DELETE
+- `repositories.py` — POST/GET/GET{id}
+- `scans.py` — POST/GET{id}/status/manifest
+- `health.py` — /health, /ready
+
+#### Ingestion Engine (`app/ingestion/`)
+- `repository_source.py` — Abstract RepositorySource base
+- `local_directory_source.py` — LocalDirectorySource implementation
+- `ingestion_service.py` — RepositoryIngestionService orchestrator
+
+#### Language Detection (`app/analysis/language/`)
+- `language_definition.py` — LanguageDefinition dataclass
+- `language_registry.py` — LanguageRegistry (registry pattern)
+- `language_detector.py` — LanguageDetector
+- `languages/` — One file per language (python.py, javascript.py, typescript.py, java.py, csharp.py, go.py, cpp.py, dart.py, html.py, css.py, json.py, yaml.py, sql.py, markdown.py)
+
+#### File Classification (`app/analysis/classification/`)
+- `file_classifier.py` — FileClassifier (SOURCE/TEST/CONFIG/DOC/ASSET/GENERATED/DEPENDENCY/UNKNOWN)
+- `classification_rules.py` — Rules for path patterns, filenames
+
+#### Exclusion Engine (`app/analysis/exclusion/`)
+- `exclusion_rule.py` — ExclusionRule dataclass
+- `exclusion_policy.py` — ExclusionPolicy
+- `exclusion_engine.py` — ExclusionEngine
+
+#### Manifest (`app/analysis/manifest/`)
+- `manifest_builder.py` — RepositoryManifest + FileRecord builders
+- `manifest_models.py` — Pydantic models for manifest
+
+#### Pipeline (`app/analysis/pipeline/`)
+- `pipeline.py` — AnalysisPipeline with stage enum
+- `stages/` — ingest.py, classify.py, language_detect.py, manifest_generate.py, persist.py
+
+#### Common (`app/common/`)
+- `exceptions.py` — All domain exceptions
+- `security.py` — Path traversal checks, safe path resolution
+- `hashing.py` — SHA-256 calculation
+- `line_counter.py` — Fast line counting
+
+#### Alembic migrations (`alembic/`)
+- `env.py`, `alembic.ini`, `versions/001_initial.py`
+
+#### Tests (`tests/`)
+- `unit/test_language_detector.py`
+- `unit/test_file_classifier.py`
+- `unit/test_exclusion_engine.py`
+- `unit/test_path_security.py`
+- `unit/test_manifest_builder.py`
+- `unit/test_hashing.py`
+- `unit/test_line_counter.py`
+- `integration/test_projects_api.py`
+- `integration/test_repositories_api.py`
+- `integration/test_scans_api.py`
+- `conftest.py` — fixtures, async db setup
+- `fixtures/` — sample repo trees for testing
+
+---
+
+### Frontend — `apps/web/`
+
+#### Pages
+- `app/page.tsx` → redirects to `/dashboard`
+- `app/dashboard/page.tsx` — Overview: projects, repos, recent scans
+- `app/projects/page.tsx` — Project list
+- `app/projects/[projectId]/page.tsx` — Project detail + repositories
+- `app/repositories/[repositoryId]/page.tsx` — Repo detail + file stats + language dist
+- `app/scans/[scanId]/page.tsx` — Scan detail + progress + manifest
+
+#### Components (`components/`)
+- `ui/` — shadcn/ui base components
+- `dashboard/StatsCard.tsx`, `RecentScans.tsx`, `LanguageBreakdown.tsx`
+- `repository/DirectoryTree.tsx`, `FileClassificationChart.tsx`
+- `scan/ScanProgress.tsx`, `ManifestSummary.tsx`, `ScanStatusBadge.tsx`
+- `layout/Sidebar.tsx`, `Header.tsx`, `Shell.tsx`
+
+#### Lib
+- `lib/api.ts` — typed API client
+- `lib/utils.ts` — formatting helpers
+
+---
+
+### Infrastructure
+
+- `infrastructure/docker/api/Dockerfile`
+- `infrastructure/docker/web/Dockerfile`
+- `infrastructure/postgres/init.sql`
+
+---
+
+### Packages (Stubs for future phases)
+
+- `packages/analysis-core/README.md`
+- `packages/parser-core/README.md`
+- `packages/graph-core/README.md`
+- `packages/shared-types/README.md`
+
+---
+
+### Documentation
+
+- `docs/architecture/overview.md`
+- `docs/architecture/analysis-pipeline.md`
+- `docs/architecture/language-support.md`
+- `docs/architecture/security.md`
+- `docs/api/README.md`
+- `docs/decisions/ADR-001-initial-architecture.md`
+
+---
+
+### Sample Project
+
+```
+examples/sample-project/
+├── backend/
+│   ├── main.py
+│   ├── models/user.py
+│   └── services/auth.py
+├── frontend/
+│   ├── src/App.tsx
+│   └── src/components/Button.tsx
+├── tests/
+│   ├── test_main.py
+│   └── test_auth.py
+├── config/
+│   ├── settings.yaml
+│   └── .env.example
+├── docs/
+│   └── README.md
+├── node_modules/    ← excluded
+├── dist/            ← excluded
+└── .git/            ← excluded
+```
+
+---
+
+## Verification Plan
+
+### Automated Tests
+```bash
+cd ibm-bob/apps/api
+pytest tests/ -v --tb=short
+```
+
+### Services Check
+```bash
+docker compose up -d
+curl http://localhost:8000/health
+curl http://localhost:3000
+```
+
+### End-to-End Scan
+```bash
+# POST project → POST repository → POST scan → GET scan/status → GET scan/manifest
+```
+
+### Manual Verification
+- Frontend dashboard loads with real data
+- File tree renders correctly
+- Language distribution chart shows real percentages
+- Scan progress updates correctly

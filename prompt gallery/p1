@@ -1,0 +1,1189 @@
+the bellow given is the architecture of our project nanba...
+
+                    ┌─────────────────────┐
+                    │      IBM BOB        │
+                    │ Software Intelligence│
+                    └──────────┬──────────┘
+                               │
+                ┌──────────────▼──────────────┐
+                │     Repository Engine       │
+                └──────────────┬──────────────┘
+                               │
+                ┌──────────────▼──────────────┐
+                │     Parser / AST Engine     │
+                └──────────────┬──────────────┘
+                               │
+          ┌────────────────────┼────────────────────┐
+          ▼                    ▼                    ▼
+     Symbol Graph         Call Graph            CFG
+          │                    │                    │
+          └────────────────────┼────────────────────┘
+                               ▼
+                       Data Flow Engine
+                               │
+                               ▼
+                    Code Knowledge Graph
+                               │
+              ┌────────────────┼────────────────┐
+              ▼                ▼                ▼
+        Logic Engine      Security Engine    QA Engine
+              │                │                │
+              └────────────────┼────────────────┘
+                               ▼
+                       AI Reasoning Engine
+                               │
+                               ▼
+                    Test / Risk / Insight
+                               │
+                               ▼
+                         IBM BOB UI
+
+
+PHASE 0  → Architecture + engineering foundation
+PHASE 1  → Repository ingestion + language detection
+PHASE 2  → AST / CST parsing
+PHASE 3  → Symbol + dependency analysis
+PHASE 4  → Control Flow Graph
+PHASE 5  → Data Flow Analysis
+PHASE 6  → Call Graph + Code Knowledge Graph
+PHASE 7  → Logic/Risk Detection Engine
+PHASE 8  → AI reasoning engine
+PHASE 9  → RAG + Graph-RAG
+PHASE 10 → Test-case intelligence
+PHASE 11 → Runtime analysis
+PHASE 12 → Security intelligence
+PHASE 13 → Full QA intelligence
+PHASE 14 → Dashboard / UX
+PHASE 15 → Distributed scanning
+PHASE 16 → Enterprise security + multi-tenancy
+PHASE 17 → Benchmarking + evaluation
+PHASE 18 → Production hardening
+the now the bellow content is the phasee 1 of th e development progess nanba...
+
+You are the principal software architect and senior staff engineer responsible for building a production-grade AI-powered Software Logic Intelligence and QA Analysis Platform.
+
+PROJECT NAME:
+IBM BOB — AI Software Logic Intelligence Engine
+
+PRIMARY OBJECTIVE:
+
+Build a software intelligence platform capable of ingesting an entire software repository and progressively understanding:
+
+1. Repository structure
+2. Programming languages
+3. Files and modules
+4. Classes
+5. Functions and methods
+6. Imports
+7. Symbols
+8. References
+9. Dependencies
+10. Call relationships
+11. Control flow
+12. Data flow
+13. Business logic
+14. Security-sensitive flows
+15. Potential defects
+16. Risky execution paths
+17. Missing test scenarios
+18. Runtime behavior
+19. Change impact
+20. QA testing opportunities
+
+IMPORTANT:
+
+This project must NOT be implemented as a simple LLM wrapper.
+
+The architecture must combine:
+
+- Compiler/program-analysis technology
+- AST/CST parsing
+- Symbol analysis
+- Dependency analysis
+- Control-flow analysis
+- Data-flow analysis
+- Graph intelligence
+- Vector retrieval
+- LLM reasoning
+- Runtime evidence
+- QA intelligence
+
+The LLM is a reasoning layer, NOT the source of truth for program structure.
+
+==================================================
+CORE ENGINEERING PRINCIPLES
+==================================================
+
+1. Production-quality architecture
+2. Strong separation of concerns
+3. Modular services
+4. Extensible language support
+5. Type safety
+6. Testability
+7. Observability
+8. Security by design
+9. Deterministic analysis wherever possible
+10. AI only where reasoning is required
+11. No hardcoded assumptions about a single repository
+12. No fake analysis results
+13. No placeholder functionality presented as complete
+14. Every major component must have tests
+15. Every API must have validation
+16. Every analysis operation must be traceable
+17. Design for large repositories from the beginning
+
+==================================================
+INITIAL TECHNOLOGY STACK
+==================================================
+
+FRONTEND:
+
+- React
+- TypeScript
+- Next.js
+- Tailwind CSS
+- shadcn/ui
+- Monaco Editor
+- React Flow / Cytoscape.js for graph visualization
+
+BACKEND:
+
+- Python 3.12+
+- FastAPI
+- Pydantic
+- SQLAlchemy
+- Alembic
+
+CODE ANALYSIS:
+
+- Tree-sitter
+- Tree-sitter language grammars
+- Language-specific analyzers where required
+- LSP integration architecture
+- AST/CST abstraction
+
+DATA:
+
+- PostgreSQL
+- Neo4j
+- Qdrant
+- Redis
+
+ASYNC PROCESSING:
+
+- Temporal architecture
+
+INFRASTRUCTURE:
+
+- Docker
+- Docker Compose for development
+- Kubernetes-ready architecture
+
+OBSERVABILITY:
+
+- Structured logging
+- OpenTelemetry-compatible architecture
+- Health checks
+- Metrics-ready architecture
+
+TESTING:
+
+- pytest
+- pytest-asyncio
+- HTTP/API tests
+- unit tests
+- integration tests
+
+==================================================
+PHASE 1 OBJECTIVE
+==================================================
+
+DO NOT implement the complete AI logic analyzer yet.
+
+Phase 1 must create the engineering foundation and repository ingestion pipeline.
+
+The system must be capable of:
+
+1. Creating a project
+2. Registering a repository
+3. Uploading or importing source code
+4. Scanning repository structure
+5. Detecting programming languages
+6. Identifying source files
+7. Ignoring unnecessary files
+8. Creating a repository manifest
+9. Persisting repository metadata
+10. Starting an analysis job
+11. Tracking analysis status
+12. Returning scan results through an API
+13. Displaying the repository in the frontend
+14. Preparing the architecture for future AST analysis
+
+==================================================
+REPOSITORY STRUCTURE
+==================================================
+
+Create a clean monorepo.
+
+Use this structure:
+
+/ibm-bob
+│
+├── apps/
+│   │
+│   ├── web/
+│   │   ├── app/
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── lib/
+│   │   ├── hooks/
+│   │   ├── types/
+│   │   ├── public/
+│   │   ├── tests/
+│   │   ├── package.json
+│   │   └── ...
+│   │
+│   └── api/
+│       ├── app/
+│       │   ├── main.py
+│       │   ├── config/
+│       │   ├── api/
+│       │   ├── models/
+│       │   ├── schemas/
+│       │   ├── services/
+│       │   ├── repositories/
+│       │   ├── workers/
+│       │   ├── analysis/
+│       │   ├── ingestion/
+│       │   ├── common/
+│       │   └── ...
+│       ├── tests/
+│       ├── pyproject.toml
+│       └── ...
+│
+├── packages/
+│   │
+│   ├── analysis-core/
+│   │
+│   ├── parser-core/
+│   │
+│   ├── graph-core/
+│   │
+│   ├── shared-types/
+│   │
+│   └── ui/
+│
+├── infrastructure/
+│   ├── docker/
+│   ├── postgres/
+│   ├── neo4j/
+│   ├── qdrant/
+│   ├── redis/
+│   └── kubernetes/
+│
+├── docs/
+│   ├── architecture/
+│   ├── api/
+│   ├── analysis/
+│   └── decisions/
+│
+├── examples/
+│   ├── python-sample/
+│   ├── javascript-sample/
+│   └── typescript-sample/
+│
+├── scripts/
+│
+├── .env.example
+├── docker-compose.yml
+├── README.md
+├── Makefile
+└── LICENSE
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Implement the following logical layers.
+
+----------------------------------------------
+LAYER 1 — API
+----------------------------------------------
+
+FastAPI application.
+
+Responsibilities:
+
+- Authentication-ready architecture
+- Project APIs
+- Repository APIs
+- Scan APIs
+- Analysis status APIs
+- Health APIs
+
+Do NOT place business logic directly inside route handlers.
+
+Routes must call services.
+
+----------------------------------------------
+LAYER 2 — SERVICE
+----------------------------------------------
+
+Create services such as:
+
+ProjectService
+RepositoryService
+ScanService
+AnalysisJobService
+
+Services orchestrate application behavior.
+
+----------------------------------------------
+LAYER 3 — REPOSITORY
+----------------------------------------------
+
+Database access must be isolated.
+
+Create repository interfaces/classes for:
+
+ProjectRepository
+RepositoryRepository
+ScanRepository
+FileRepository
+
+Use SQLAlchemy.
+
+----------------------------------------------
+LAYER 4 — INGESTION ENGINE
+----------------------------------------------
+
+Create:
+
+RepositoryIngestionService
+
+Responsibilities:
+
+- Accept repository source
+- Validate repository
+- Walk directory tree
+- Identify files
+- Ignore excluded paths
+- Detect languages
+- Calculate file metadata
+- Calculate hashes
+- Produce repository manifest
+
+----------------------------------------------
+LAYER 5 — LANGUAGE DETECTION
+----------------------------------------------
+
+Create a language detection subsystem.
+
+Initially support:
+
+Python
+JavaScript
+TypeScript
+Java
+C#
+Go
+C++
+Dart
+HTML
+CSS
+JSON
+YAML
+SQL
+Markdown
+
+The architecture must allow new languages to be added without modifying the entire system.
+
+Use a registry pattern.
+
+Example conceptual interface:
+
+LanguageDetector
+LanguageDefinition
+LanguageRegistry
+
+Each language definition should contain:
+
+- language name
+- extensions
+- filenames
+- parser availability
+- source-code classification
+- priority
+
+----------------------------------------------
+LAYER 6 — FILE CLASSIFICATION
+----------------------------------------------
+
+Classify files into:
+
+SOURCE
+TEST
+CONFIGURATION
+DOCUMENTATION
+ASSET
+GENERATED
+DEPENDENCY
+UNKNOWN
+
+Create an extensible classifier.
+
+Do not simply classify everything based on extension.
+
+Use path and filename patterns too.
+
+Examples:
+
+tests/
+__tests__/
+*.test.ts
+*.spec.ts
+
+should be recognized as test-related.
+
+----------------------------------------------
+LAYER 7 — EXCLUSION ENGINE
+----------------------------------------------
+
+Create configurable exclusion rules.
+
+Default exclusions:
+
+.git
+node_modules
+dist
+build
+coverage
+.venv
+venv
+__pycache__
+target
+.gradle
+.idea
+.vscode
+.next
+.cache
+
+Allow user configuration later.
+
+Do not hardcode the exclusions throughout the codebase.
+
+Create:
+
+ExclusionPolicy
+ExclusionRule
+ExclusionEngine
+
+----------------------------------------------
+LAYER 8 — REPOSITORY MANIFEST
+----------------------------------------------
+
+Generate a structured manifest.
+
+Example conceptual structure:
+
+RepositoryManifest
+
+- repository_id
+- scan_id
+- total_files
+- source_files
+- test_files
+- configuration_files
+- languages
+- directories
+- total_lines
+- total_bytes
+- generated_files
+- ignored_files
+- file_records
+
+FileRecord:
+
+- path
+- relative_path
+- extension
+- language
+- classification
+- size
+- line_count
+- sha256
+- is_generated
+- is_test
+- parser_supported
+
+----------------------------------------------
+LAYER 9 — ANALYSIS PIPELINE
+----------------------------------------------
+
+Create an analysis pipeline abstraction.
+
+Pipeline:
+
+INGEST
+  ↓
+CLASSIFY
+  ↓
+LANGUAGE_DETECTION
+  ↓
+MANIFEST_GENERATION
+  ↓
+PERSIST_RESULTS
+
+Future stages:
+
+AST_PARSE
+  ↓
+SYMBOL_INDEX
+  ↓
+DEPENDENCY_GRAPH
+  ↓
+CALL_GRAPH
+  ↓
+CFG
+  ↓
+DATA_FLOW
+  ↓
+LOGIC_ANALYSIS
+  ↓
+AI_REASONING
+  ↓
+TEST_GENERATION
+
+For Phase 1 only implement the stages necessary for repository ingestion.
+
+However, the architecture must already support future stages.
+
+----------------------------------------------
+LAYER 10 — ANALYSIS JOB SYSTEM
+----------------------------------------------
+
+Create a job abstraction.
+
+Job statuses:
+
+QUEUED
+RUNNING
+COMPLETED
+FAILED
+CANCELLED
+
+Track:
+
+- job id
+- project id
+- repository id
+- scan id
+- status
+- progress
+- current stage
+- started_at
+- completed_at
+- error
+- metadata
+
+The API must allow clients to query scan progress.
+
+==================================================
+DATABASE MODEL
+==================================================
+
+Create PostgreSQL models for:
+
+Project
+Repository
+Scan
+AnalysisJob
+FileRecord
+
+Relationships:
+
+Project
+  ↓
+Repository
+  ↓
+Scan
+  ↓
+AnalysisJob
+
+Scan
+  ↓
+FileRecord
+
+Use UUID primary keys.
+
+Add created_at and updated_at.
+
+Use migrations with Alembic.
+
+Do not use database auto-creation hacks in production code.
+
+==================================================
+API
+==================================================
+
+Implement REST APIs.
+
+PROJECTS:
+
+POST /api/v1/projects
+GET /api/v1/projects
+GET /api/v1/projects/{project_id}
+DELETE /api/v1/projects/{project_id}
+
+REPOSITORIES:
+
+POST /api/v1/projects/{project_id}/repositories
+GET /api/v1/projects/{project_id}/repositories
+GET /api/v1/repositories/{repository_id}
+
+SCANS:
+
+POST /api/v1/repositories/{repository_id}/scans
+GET /api/v1/scans/{scan_id}
+GET /api/v1/scans/{scan_id}/status
+GET /api/v1/scans/{scan_id}/manifest
+
+HEALTH:
+
+GET /health
+GET /ready
+
+Use proper HTTP status codes.
+
+Use Pydantic schemas.
+
+Validate all input.
+
+Return consistent error responses.
+
+==================================================
+REPOSITORY INPUT
+==================================================
+
+Phase 1 should support:
+
+1. Local directory ingestion
+
+Design the abstraction so that future phases can support:
+
+2. Git repository URL
+3. GitHub
+4. GitLab
+5. Bitbucket
+6. ZIP upload
+7. CI/CD artifact
+8. Container filesystem
+
+Create:
+
+RepositorySource
+
+with implementations:
+
+LocalDirectorySource
+
+Future:
+
+GitSource
+ZipSource
+GitHubSource
+GitLabSource
+
+Do NOT implement external Git providers yet.
+
+==================================================
+SECURITY
+==================================================
+
+Treat repository code as untrusted input.
+
+Never execute repository code during ingestion.
+
+Never import arbitrary repository modules.
+
+Never run arbitrary scripts.
+
+Prevent:
+
+- path traversal
+- symlink attacks
+- malicious archive paths
+- oversized files
+- excessive recursion
+- resource exhaustion
+
+Create configurable limits:
+
+MAX_FILE_SIZE
+MAX_TOTAL_REPOSITORY_SIZE
+MAX_FILES
+MAX_DIRECTORY_DEPTH
+
+Use safe path resolution.
+
+==================================================
+FRONTEND
+==================================================
+
+Create a professional developer/QA dashboard.
+
+Pages:
+
+/dashboard
+
+/projects
+
+/projects/[projectId]
+
+/repositories/[repositoryId]
+
+/scans/[scanId]
+
+Dashboard should show:
+
+Projects
+Repositories
+Latest scans
+Scan status
+Languages
+File count
+Source files
+Test files
+Repository size
+
+Repository page:
+
+Show:
+
+- repository information
+- language distribution
+- file statistics
+- directory tree
+- latest scan
+- scan history
+
+Scan page:
+
+Show:
+
+- scan ID
+- status
+- progress
+- current stage
+- files analyzed
+- languages detected
+- scan duration
+- manifest summary
+
+Use reusable components.
+
+Do not create fake charts with fake data.
+
+If data doesn't exist, show an appropriate empty state.
+
+==================================================
+LANGUAGE STATISTICS
+==================================================
+
+Calculate:
+
+- file count per language
+- line count per language
+- percentage of repository
+- source/test ratio
+
+Use real scan data.
+
+==================================================
+OBSERVABILITY
+==================================================
+
+Every scan must have structured logs.
+
+Example:
+
+scan_started
+repository_ingestion_started
+file_discovered
+file_classified
+language_detected
+manifest_generated
+scan_completed
+scan_failed
+
+Include:
+
+- scan_id
+- repository_id
+- project_id
+- stage
+- timestamp
+
+Do not log source code contents.
+
+Do not log secrets.
+
+==================================================
+ERROR HANDLING
+==================================================
+
+Implement centralized exception handling.
+
+Define domain exceptions:
+
+ProjectNotFoundError
+RepositoryNotFoundError
+ScanNotFoundError
+InvalidRepositoryError
+RepositoryTooLargeError
+UnsupportedRepositoryError
+IngestionError
+
+Return safe API messages.
+
+Do not expose stack traces to users.
+
+==================================================
+TESTING REQUIREMENTS
+==================================================
+
+Do not finish Phase 1 without tests.
+
+Unit tests:
+
+- language detection
+- file classification
+- exclusion engine
+- path safety
+- repository manifest
+- hash calculation
+- line counting
+
+Integration tests:
+
+- project creation
+- repository registration
+- scan creation
+- scan status
+- manifest retrieval
+
+Create fixture repositories:
+
+Python
+JavaScript
+TypeScript
+Java
+C#
+Go
+Dart
+
+Include nested directories.
+
+Include test directories.
+
+Include ignored directories.
+
+Include generated files.
+
+==================================================
+SAMPLE REPOSITORY
+==================================================
+
+Create examples/sample-project containing:
+
+backend/
+frontend/
+tests/
+config/
+docs/
+node_modules/
+dist/
+.git/
+
+Include representative source files.
+
+The analyzer must correctly identify:
+
+source code
+tests
+configuration
+documentation
+ignored directories
+
+==================================================
+DOCKER
+==================================================
+
+Create development Docker Compose services:
+
+postgres
+neo4j
+qdrant
+redis
+api
+web
+
+The Phase 1 application does not need to use Neo4j or Qdrant yet.
+
+However, they should be available for future phases.
+
+Provide health checks.
+
+Use environment variables.
+
+Create .env.example.
+
+Never commit secrets.
+
+==================================================
+CODE QUALITY
+==================================================
+
+Use:
+
+- type hints everywhere
+- docstrings for public interfaces
+- clear naming
+- small functions
+- dependency injection
+- configuration management
+- interfaces for replaceable components
+- no circular dependencies
+
+Avoid:
+
+- giant files
+- giant functions
+- global mutable state
+- magic strings
+- duplicated logic
+- hardcoded paths
+- hardcoded database credentials
+- fake services
+- TODO placeholders presented as functionality
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/architecture/overview.md
+
+docs/architecture/analysis-pipeline.md
+
+docs/architecture/language-support.md
+
+docs/architecture/security.md
+
+docs/api/README.md
+
+docs/decisions/ADR-001-initial-architecture.md
+
+README.md
+
+README must explain:
+
+- what the project does
+- architecture
+- setup
+- development
+- testing
+- Docker usage
+- API
+- supported languages
+- current limitations
+- roadmap
+
+==================================================
+DEFINITION OF DONE
+==================================================
+
+Phase 1 is complete ONLY when:
+
+[ ] Monorepo exists
+
+[ ] Backend starts successfully
+
+[ ] Frontend starts successfully
+
+[ ] PostgreSQL works
+
+[ ] Docker Compose works
+
+[ ] Project CRUD works
+
+[ ] Repository registration works
+
+[ ] Local repository ingestion works
+
+[ ] Files are safely discovered
+
+[ ] Exclusion rules work
+
+[ ] Languages are detected
+
+[ ] Tests are detected
+
+[ ] File classifications work
+
+[ ] Repository manifest is generated
+
+[ ] Scan jobs work
+
+[ ] Scan status is available
+
+[ ] Real scan statistics appear in UI
+
+[ ] API documentation works
+
+[ ] Unit tests pass
+
+[ ] Integration tests pass
+
+[ ] No secrets are committed
+
+[ ] No repository code is executed
+
+[ ] Security limits exist
+
+[ ] Logging exists
+
+[ ] Health endpoints work
+
+[ ] README works
+
+[ ] Architecture documentation exists
+
+==================================================
+CRITICAL DEVELOPMENT RULE
+==================================================
+
+DO NOT move to Phase 2 automatically.
+
+After implementing Phase 1:
+
+1. Run all tests.
+2. Run linting.
+3. Run type checking.
+4. Start all services.
+5. Perform an end-to-end scan of examples/sample-project.
+6. Verify database records.
+7. Verify frontend results.
+8. Verify API responses.
+9. Fix all errors.
+10. Produce a final Phase 1 implementation report.
+
+The report must contain:
+
+- What was implemented
+- Files created
+- Architecture decisions
+- APIs created
+- Database schema
+- Tests created
+- Test results
+- Known limitations
+- Security considerations
+- Performance considerations
+- Recommended Phase 2 work
+
+Do NOT generate Phase 2 code yet.
+
+==================================================
+FUTURE ARCHITECTURE — DO NOT IMPLEMENT YET
+==================================================
+
+The architecture must leave room for:
+
+PHASE 2:
+AST/CST parsing
+
+PHASE 3:
+Symbol indexing
+
+PHASE 4:
+Dependency graph
+
+PHASE 5:
+Control Flow Graph
+
+PHASE 6:
+Data Flow Analysis
+
+PHASE 7:
+Call Graph
+
+PHASE 8:
+Code Knowledge Graph
+
+PHASE 9:
+Logic Risk Engine
+
+PHASE 10:
+AI Reasoning
+
+PHASE 11:
+Graph-RAG
+
+PHASE 12:
+Automatic Test Case Generation
+
+PHASE 13:
+Runtime Analysis
+
+PHASE 14:
+Security Intelligence
+
+PHASE 15:
+Change Impact Analysis
+
+PHASE 16:
+QA Intelligence
+
+==================================================
+IMPORTANT FINAL INSTRUCTION
+==================================================
+
+Before writing code:
+
+1. Inspect the current workspace.
+2. Determine whether a project already exists.
+3. Do not destroy existing work.
+4. If existing code exists, analyze it first.
+5. Create an implementation plan.
+6. Identify architectural conflicts.
+7. Then implement Phase 1.
+
+Do not ask unnecessary questions.
+
+Make reasonable engineering decisions when information is missing.
+
+Prefer maintainability and correctness over speed.
+
+Do not claim something works until it has actually been tested.
+
+At the end, provide:
+
+PHASE 1 STATUS:
+COMPLETE / BLOCKED
+
+TEST STATUS:
+PASS / FAIL
+
+SERVICES:
+API:
+WEB:
+POSTGRES:
+NEO4J:
+QDRANT:
+REDIS:
+
+Then provide the exact commands required to run the project locally.
+
+STOP after Phase 1.
