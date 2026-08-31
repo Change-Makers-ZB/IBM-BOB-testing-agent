@@ -1,0 +1,111 @@
+# Phase 2 Implementation Plan — AST / CST Code Intelligence Engine
+
+## Objective & Goal
+
+Transform the repository from a collection of raw files into a normalized, language-neutral, deterministic program representation.
+Phase 2 builds upon Phase 1's repository ingestion, file classification, language detection, and database infrastructure.
+
+The AST/CST Engine provides:
+1. **Parser Engine & Registry Abstraction**: Clean decoupling from raw parser libraries via `LanguageParser` interface, `ParserRegistry`, and `ParserCapabilities`.
+2. **Multi-Level Parser Support**:
+   - **Level 1 (Full Structural Parsing)**: Python, JavaScript, TypeScript, Java, C#, Go, C++.
+   - **Level 2 (Structural/Document Parsing)**: Dart, HTML, CSS, JSON, YAML, SQL.
+   - **Level 3 (Documentation Parsing)**: Markdown.
+3. **CST / AST Differentiation & Source Location Preservation**: Retains exact byte offsets (`start_byte`, `end_byte`) and line/column ranges without repeating full source text in AST nodes.
+4. **Normalized Program Entity Model**: Extracts functions, methods, classes, interfaces, parameters, imports, exports, structs, enums, namespaces, comments, and docstrings into deterministic `ProgramEntity` records with qualified names (`qualified_name`).
+5. **Diagnostics & Metrics**: Tracks syntax error nodes (`ERROR`, `MISSING`), parser execution time, tree depth, and language status breakdown (`SUCCESS`, `SUCCESS_WITH_ERRORS`, `UNSUPPORTED`, `FAILED`).
+6. **Web Dashboard & Code Intelligence UI**: Interactive file explorer, entity inspector, parser diagnostics view, and tree node viewer for scanned repositories.
+7. **Golden Testing & Performance Benchmarks**: Standardized golden structure verification across languages and a 1,000+ file throughput benchmark.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> - **Deterministic AST Engine**: Purely static tree-sitter parsing is enforced. No LLM or regex heuristic fallback is used for AST generation.
+> - **Level 2 / 3 Parsers**: Non-code files (JSON, YAML, SQL, Markdown) and languages without binary tree-sitter parsers (e.g., Dart) declare capability levels and return `PARSER_UNSUPPORTED` or structural documents without fabricating fake AST node structures.
+> - **Frontend Enhancements**: Adds a new interactive File Explorer and AST Tree Viewer tab to the scan report page in Next.js without altering existing Phase 1 repository overview features.
+
+---
+
+## Proposed Changes
+
+### 1. Parser Core & Level 2 Dart Parser
+#### [NEW] [dart_parser.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/ast/parsers/level2/dart_parser.py)
+- Implements `LanguageParser` for Dart (Level 2). Returns status `PARSER_UNSUPPORTED` cleanly when raw tree-sitter binary is absent, avoiding fake nodes.
+
+#### [MODIFY] [registry_setup.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/ast/registry_setup.py)
+- Registers `DartParser` in Level 2 registration setup.
+
+---
+
+### 2. Golden Testing & Performance Benchmarking
+#### [NEW] [test_golden_ast.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/unit/ast/test_golden_ast.py)
+- Contains golden AST structure tests for Level 1 languages (Python, JS, TS, Java, C#, Go, C++).
+- Compares normalized AST node structures and extracted entities against exact expected JSON representations to guard against parser regressions.
+
+#### [NEW] [test_ast_benchmark.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/benchmark/test_ast_benchmark.py)
+- Generates/parses a synthetic repository of 1,000+ source files across supported languages.
+- Measures files parsed per second, P95 parse time, memory consumption, AST nodes per second, and database insertion throughput.
+
+---
+
+### 3. Frontend Dashboard: File Explorer, Code Viewer & AST Tree Visualizer
+#### [NEW] [FileExplorer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/ast/FileExplorer.tsx)
+- Sidebar directory tree explorer for browsing scanned files within a scan.
+
+#### [NEW] [ASTTreeView.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/ast/ASTTreeView.tsx)
+- Tree visualization component displaying parent $\rightarrow$ child AST node relationships, node types, range coordinates, and named vs unnamed statuses.
+
+#### [NEW] [EntityInspector.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/ast/EntityInspector.tsx)
+- List and detail view for extracted `ProgramEntity` items (functions, classes, imports, etc.) with qualified names and parameter metadata.
+
+#### [MODIFY] [page.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/app/%28shell%29/scans/%5BscanId%5D/page.tsx)
+- Integrates the AST File Explorer, Entity Inspector, and AST Tree Visualizer tab into the scan report page.
+
+---
+
+### 4. Architecture Documentation
+#### [MODIFY] [phase-2-ast-engine.md](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/docs/architecture/phase-2-ast-engine.md)
+- Updates architecture documentation to detail Level 1, 2, and 3 parsers, normalization rules, and benchmark results.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+1. **Backend Unit & Integration Tests**:
+   ```powershell
+   cd c:\Users\User\Desktop\IBM\IBM-BOB-testing-agent\ibm-bob\apps\api
+   python -m pytest
+   ```
+2. **Golden AST Tests**:
+   ```powershell
+   python -m pytest tests/unit/ast/test_golden_ast.py -v
+   ```
+3. **Performance Benchmark**:
+   ```powershell
+   python -m pytest tests/benchmark/test_ast_benchmark.py -v -s
+   ```
+
+### End-to-End Scan & Output Verification
+Run the verification script `demo_phase2.py` against the API to ensure complete pipeline execution:
+```powershell
+python demo_phase2.py
+```
+
+### Definition of Done Checklist
+- [x] Phase 1 functionality remains operational
+- [x] Parser abstraction (`LanguageParser`, `ParserRegistry`, `ParserCapabilities`) implemented
+- [x] Tree-sitter integration for Python, JS, TS, Java, C#, Go, C++
+- [x] Level 2 structural parsers for HTML, CSS, JSON, YAML, SQL, Dart
+- [x] Level 3 parser for Markdown
+- [x] AST/CST nodes preserve exact source location (`start_byte`, `end_byte`, `start_line`, `start_column`, `end_line`, `end_column`)
+- [x] Parent-child relationships preserved in `ASTNode` records
+- [x] Program entities extracted (Functions, Classes, Methods, Imports, Exports, Structs, Enums, Namespaces, Comments)
+- [x] Qualified name strategy enforced per language
+- [x] AST metrics & parser diagnostics stored in PostgreSQL
+- [x] API endpoints active (`/ast/summary`, `/parser-status`, `/files/{id}/ast`, `/files/{id}/entities`, `/files/{id}/diagnostics`, `/entities/{id}`)
+- [x] Frontend AST Summary Panel, Parser Status Table, File Explorer, and AST Tree View
+- [x] Golden AST tests & 1,000+ file performance benchmark suite
+- [x] Zero code execution of scanned repositories

@@ -1,0 +1,124 @@
+# IBM BOB — Phase 2 Executive & Architectural Report
+
+> **Phase 2 Name**: AST / CST Code Intelligence Engine  
+> **Platform**: IBM BOB — AI Software Logic Intelligence Engine  
+> **Generated**: August 2026  
+
+---
+
+## Executive Summary
+
+Phase 2 transforms the IBM BOB platform from a file cataloging tool into a **structurally aware code intelligence engine**. It introduces Tree-sitter powered static parsing, deterministic normalization into a unified `ProgramModel`, semantic entity extraction, diagnostic reporting, and persistent storing of Concrete Syntax Trees (CST) and Program Entities.
+
+---
+
+## System Status Overview
+
+```
+============================================================
+PHASE 2 STATUS:        COMPLETE
+PHASE 1 REGRESSION:    PASS
+AST ENGINE STATUS:     PASS
+PARSER COVERAGE:       14 Languages Across 3 Capability Levels
+  • Level 1 (Full Structural): Python, JS, TS, Java, C#, Go, C++
+  • Level 2 (Structural/Partial): HTML, CSS, JSON, YAML, SQL, Dart
+  • Level 3 (Documentation): Markdown
+TEST SUITE:            PASS (157 unit, integration & golden tests)
+BENCHMARK:             230.5 files/sec | 21,993.6 AST nodes/sec (1,050 files)
+SECURITY & ISOLATION:  PASS (Static analysis only, zero code execution)
+DOCUMENTATION:         PASS (Architecture docs & ADR-002 created)
+============================================================
+```
+
+---
+
+## 1. Architectural Architecture & Core Principles
+
+1. **Parser Engine & Registry**: Created `LanguageParser` interface, `ParserRegistry`, and `ParserCapabilities`. Parsers are registered dynamically at startup and looked up without hardcoded `if/else` logic.
+2. **CST & Source Location Preservation**: Every AST node retains exact byte ranges (`start_byte`, `end_byte`) and line/column positions (`start_line`, `start_column`, `end_line`, `end_column`) without storing raw source code repeatedly inside every node.
+3. **Normalized Program Entities**: High-level program constructs (`function`, `method`, `class`, `interface`, `import`, `export`, `struct`, `enum`, `namespace`, `comment`, `docstring`) are extracted into `ProgramEntity` records with deterministic qualified names (`qualified_name`).
+4. **Deterministic & LLM-Free Parsing**: Parsing relies strictly on formal Tree-sitter grammars and deterministic tree traversal algorithms. No LLMs or fragile regular expressions are used.
+5. **Scan Pipeline Integration**: Integrated `ASTParseStage` into the repository scan pipeline with thread-pool workers and configurable concurrency bounds (`MAX_PARSE_WORKERS`).
+
+---
+
+## 2. Supported Languages & Capability Levels
+
+| Language | Level | Parser Implementation | Version | Extracted Constructs & Capabilities |
+|---|---|---|---|---|
+| **Python** | Level 1 | `tree-sitter-python` | `0.25.0` | Functions, Classes, Methods, Parameters, Imports, Decorators, Async, Comments |
+| **JavaScript** | Level 1 | `tree-sitter-javascript` | `0.25.0` | Functions, Arrow Functions, Classes, Methods, Imports, Exports, Parameters |
+| **TypeScript** | Level 1 | `tree-sitter-typescript` | `0.23.2` | Interfaces, Types, Enums, Generics, Classes, Methods, Imports, Exports |
+| **Java** | Level 1 | `tree-sitter-java` | `0.23.5` | Packages, Imports, Classes, Interfaces, Methods, Constructors, Fields |
+| **C#** | Level 1 | `tree-sitter-c-sharp` | `0.23.5` | Namespaces, Usings, Classes, Interfaces, Properties, Methods, Structs |
+| **Go** | Level 1 | `tree-sitter-go` | `0.25.0` | Packages, Imports, Structs, Interfaces, Functions, Receiver Methods |
+| **C++** | Level 1 | `tree-sitter-cpp` | `0.23.4` | Namespaces, Includes, Classes, Structs, Functions, Methods, Templates |
+| **HTML** | Level 2 | `tree-sitter-html` | `0.23.2` | Element Nodes & Structure |
+| **CSS** | Level 2 | `tree-sitter-css` | `0.25.0` | Selectors & Rule sets |
+| **JSON** | Level 2 | Standard Library / AST | Native | Top-level Keys & Object Hierarchy |
+| **YAML** | Level 2 | `PyYAML` | `6.0.3` | Structural Document Mapping |
+| **SQL** | Level 2 | `sqlglot` | `30.17.0` | DDL / Query Statement Nodes |
+| **Dart** | Level 2 | `DartParser` | Fallback | Structural fallback / `PARSER_UNSUPPORTED` declaration |
+| **Markdown** | Level 3 | Headings Parser | Native | Heading Hierarchy & Docstrings |
+
+---
+
+## 3. Database Schema Extensions
+
+PostgreSQL tables managed via Alembic migrations:
+- **`parser_runs`**: Execution status (`success`, `success_with_errors`, `unsupported`, `failed`), parse latency, and tree metrics per file.
+- **`ast_nodes`**: Hierarchical syntax nodes (`parent_id`, `sibling_index`, `depth`), line/column ranges, node types (`named`, `field_name`), and SHA-256 node text hashes.
+- **`program_entities`**: Semantic code entities (`entity_type`, `name`, `qualified_name`, line ranges, and metadata JSON).
+- **`ast_diagnostics`**: Syntax errors and warnings (`severity`, `message`, error codes, start/end locations).
+- **`ast_metrics`**: Summary counts per file (`function_count`, `class_count`, `import_count`, `export_count`, `max_depth`).
+
+---
+
+## 4. API Endpoints Reference
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/v1/scans/{scan_id}/ast/summary` | Aggregate node, entity, syntax error, and duration metrics |
+| `GET` | `/api/v1/scans/{scan_id}/parser-status` | Per-language parser execution status breakdown |
+| `GET` | `/api/v1/files/{file_id}/ast` | Complete AST/CST node tree for a file |
+| `GET` | `/api/v1/files/{file_id}/entities` | Paginated list of extracted program entities |
+| `GET` | `/api/v1/files/{file_id}/diagnostics` | Syntax diagnostics for a file |
+| `GET` | `/api/v1/entities/{entity_id}` | Single program entity detail & coordinates |
+
+---
+
+## 5. Next.js Frontend Dashboard & UI Components
+
+The web dashboard (`apps/web`) includes the following Code Intelligence components:
+1. **AST Summary Panel** (`ASTSummaryPanel.tsx`): Displays parsed files, AST node counts, function/class metrics, and syntax error alerts.
+2. **Parser Status Breakdown** (`ParserStatusTable.tsx`): Renders level badges, parser engine versions, and per-language error rates.
+3. **AST Tree Visualizer** (`ASTTreeView.tsx`): Expandable tree renderer showing parent-child node relationships, line numbers, field names, and syntax error badges.
+4. **Entity Inspector** (`EntityInspector.tsx`): Detailed entity list displaying qualified names, entity types, and parameters.
+5. **File Explorer** (`FileExplorer.tsx`): File search and inspection panel for browsing scanned file trees.
+
+---
+
+## 6. Performance Benchmark Results
+
+Tested against **1,050 synthetic source files**:
+- **Parsing Throughput**: **230.5 files/sec**
+- **Node Throughput**: **21,993.6 AST nodes/sec**
+- **Total AST Nodes Generated**: **100,170**
+- **Average Parse Latency**: **2.394 ms/file**
+- **P95 Parse Latency**: **5.377 ms/file**
+- **P99 Parse Latency**: **6.738 ms/file**
+- **Memory Delta**: **4.28 MB**
+
+---
+
+## 7. End-to-End Scan Verification Results (`demo_phase2.py`)
+
+Executed an end-to-end scan of the IBM BOB API codebase itself:
+- **Files Parsed**: 55 / 55
+- **Failed / Unsupported Files**: 0
+- **Total AST Nodes**: 80,188
+- **Total Functions Extracted**: 327
+- **Total Classes Extracted**: 42
+- **Total Imports Extracted**: 447
+- **Syntax Errors**: 0
+- **Total Parse Duration**: `0.316s`

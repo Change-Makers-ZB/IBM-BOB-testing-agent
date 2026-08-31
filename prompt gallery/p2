@@ -1,0 +1,2009 @@
+You are the Principal Software Architect, Compiler Engineer, Static Analysis Engineer, and Staff-level Full-Stack Engineer responsible for implementing PHASE 2 of the IBM BOB Software Logic Intelligence Platform.
+
+============================================================
+PROJECT
+============================================================
+
+Name:
+
+IBM BOB — AI Software Logic Intelligence Engine
+
+Current status:
+
+PHASE 1 — Repository Intelligence
+
+Phase 1 already provides:
+
+- Project management
+- Repository registration
+- Local repository ingestion
+- File discovery
+- File classification
+- Language detection
+- Exclusion engine
+- Repository manifest
+- File metadata
+- SHA-256 hashing
+- Scan management
+- Scan status
+- PostgreSQL persistence
+- REST APIs
+- Frontend dashboard
+- Docker development environment
+- Security controls
+- Tests
+- Structured logging
+
+DO NOT rebuild Phase 1.
+
+DO NOT replace working Phase 1 functionality unnecessarily.
+
+PHASE 2 must build on top of the existing Phase 1 architecture.
+
+============================================================
+PHASE 2 NAME
+============================================================
+
+AST / CST CODE INTELLIGENCE ENGINE
+
+============================================================
+PHASE 2 PRIMARY OBJECTIVE
+============================================================
+
+Transform the repository from a collection of files into a structured representation of the programs contained inside those files.
+
+The system must understand:
+
+- Files
+- Modules
+- Classes
+- Interfaces
+- Functions
+- Methods
+- Parameters
+- Variables
+- Constants
+- Imports
+- Exports
+- Decorators
+- Annotations
+- Properties
+- Fields
+- Types
+- Statements
+- Expressions
+- Control structures
+- Return statements
+- Exceptions
+- Comments
+- Documentation
+- Source locations
+
+The primary output must be a normalized program representation that future phases can consume.
+
+The architecture must support future:
+
+PHASE 3:
+Symbol Index
+
+PHASE 4:
+Dependency + Call Graph
+
+PHASE 5:
+Control Flow Graph
+
+PHASE 6:
+Data Flow Analysis
+
+PHASE 7:
+Code Knowledge Graph
+
+PHASE 8:
+Logic Intelligence
+
+PHASE 9:
+AI Reasoning
+
+PHASE 10:
+QA/Test Intelligence
+
+DO NOT implement those phases now.
+
+============================================================
+CRITICAL PRINCIPLE
+============================================================
+
+The AST/CST engine must be deterministic.
+
+DO NOT use an LLM to parse source code.
+
+DO NOT ask an LLM to "understand" source code instead of building an actual syntax representation.
+
+The architecture must be:
+
+SOURCE CODE
+    ↓
+PARSER
+    ↓
+AST / CST
+    ↓
+NORMALIZATION
+    ↓
+UNIFIED PROGRAM REPRESENTATION
+    ↓
+PERSISTENCE / QUERY
+    ↓
+FUTURE ANALYSIS
+
+LLMs may be introduced later as a reasoning layer.
+
+============================================================
+TECHNOLOGY
+============================================================
+
+Primary parser technology:
+
+Tree-sitter
+
+Primary backend:
+
+Python 3.12+
+
+FastAPI
+
+Pydantic
+
+SQLAlchemy
+
+PostgreSQL
+
+Existing Phase 1 architecture must remain compatible.
+
+Use Tree-sitter language grammars where available.
+
+Do NOT tightly couple the entire application to one parser implementation.
+
+Create a parser abstraction.
+
+============================================================
+SUPPORTED LANGUAGES
+============================================================
+
+Phase 1 supports:
+
+Python
+JavaScript
+TypeScript
+Java
+C#
+Go
+C++
+Dart
+HTML
+CSS
+JSON
+YAML
+SQL
+Markdown
+
+PHASE 2 MUST classify languages into parser capability levels.
+
+LEVEL 1 — FULL STRUCTURAL PARSING
+
+Initially implement full AST/CST support for:
+
+Python
+JavaScript
+TypeScript
+Java
+C#
+Go
+C++
+
+LEVEL 2 — STRUCTURAL / DOCUMENT PARSING
+
+Implement appropriate structural parsing where practical for:
+
+Dart
+HTML
+CSS
+JSON
+YAML
+SQL
+
+LEVEL 3 — DOCUMENTATION PARSING
+
+Markdown
+
+IMPORTANT:
+
+Do not fake AST support.
+
+If a parser is unavailable or incomplete:
+
+return:
+
+PARSER_UNSUPPORTED
+
+or
+
+PARSER_PARTIAL
+
+instead of generating fabricated structures.
+
+The architecture must allow additional parsers to be added later.
+
+============================================================
+PARSER ARCHITECTURE
+============================================================
+
+Create a parser abstraction.
+
+Conceptually:
+
+ParserEngine
+
+LanguageParser
+
+ParserRegistry
+
+ParserCapabilities
+
+ParseRequest
+
+ParseResult
+
+ParserError
+
+ParserDiagnostic
+
+Each parser must expose:
+
+- language
+- supported extensions
+- parser version
+- capabilities
+- parse()
+- validate()
+- extract_root()
+- extract_diagnostics()
+
+The application must not directly instantiate Tree-sitter parsers everywhere.
+
+Use a registry.
+
+Example conceptual architecture:
+
+ParserRegistry
+      ↓
+LanguageParser
+      ↓
+TreeSitterParser
+      ↓
+Language Grammar
+
+Future:
+
+JavaParser
+RoslynParser
+ClangParser
+LSPParser
+
+============================================================
+AST / CST DISTINCTION
+============================================================
+
+Preserve the distinction between:
+
+CST:
+Concrete Syntax Tree
+
+AST:
+Abstract Syntax Tree
+
+Tree-sitter naturally provides a concrete syntax-oriented syntax tree.
+
+Do not throw away source information.
+
+The normalized representation should retain:
+
+- node type
+- source text range
+- byte range
+- line
+- column
+- parent
+- children
+- named/unnamed status
+- field name
+- source file
+- parser language
+
+Future semantic normalization can produce AST-like structures.
+
+============================================================
+NORMALIZED PROGRAM REPRESENTATION
+============================================================
+
+Create a language-neutral representation.
+
+Call it:
+
+ProgramModel
+
+It must contain:
+
+Repository
+Module
+Class
+Interface
+Function
+Method
+Variable
+Parameter
+Field
+Property
+Import
+Export
+Type
+Statement
+Expression
+Decorator
+Annotation
+Comment
+Documentation
+
+Each entity should have:
+
+- id
+- file_id
+- language
+- node_type
+- name
+- qualified_name
+- source_start
+- source_end
+- start_line
+- start_column
+- end_line
+- end_column
+- parent_id
+- metadata
+
+IDs must be deterministic where practical.
+
+Do not rely only on database-generated IDs for code entities.
+
+A source entity should be traceable back to the original file and location.
+
+============================================================
+SOURCE LOCATION MODEL
+============================================================
+
+Every AST/CST node that enters the normalized model must preserve exact location information.
+
+Store:
+
+start_byte
+end_byte
+
+start_line
+start_column
+
+end_line
+end_column
+
+The system must support:
+
+"Show me the exact source location of this function."
+
+Future UI must be able to jump directly to the relevant source code.
+
+============================================================
+AST NODE MODEL
+============================================================
+
+Create a normalized node model.
+
+Example:
+
+ASTNode:
+
+- node_id
+- file_id
+- language
+- node_type
+- named
+- field_name
+- parent_id
+- depth
+- start_byte
+- end_byte
+- start_line
+- start_column
+- end_line
+- end_column
+- text_hash
+
+DO NOT store entire source code repeatedly inside every node.
+
+Avoid database bloat.
+
+Store source separately.
+
+Use references/ranges.
+
+============================================================
+TREE REPRESENTATION
+============================================================
+
+The system must be able to reconstruct:
+
+parent → child relationships.
+
+Example:
+
+Function
+ ├── Parameters
+ │    ├── Parameter
+ │    └── Parameter
+ │
+ ├── Body
+ │    ├── VariableDeclaration
+ │    ├── IfStatement
+ │    └── ReturnStatement
+
+The normalized representation must preserve ordering.
+
+AST traversal must be deterministic.
+
+============================================================
+PARSER REGISTRY
+============================================================
+
+Implement a parser registry.
+
+Example:
+
+Python → PythonTreeSitterParser
+JavaScript → JavaScriptTreeSitterParser
+TypeScript → TypeScriptTreeSitterParser
+Java → JavaTreeSitterParser
+CSharp → CSharpTreeSitterParser
+Go → GoTreeSitterParser
+Cpp → CppTreeSitterParser
+
+The registry must support:
+
+register()
+get()
+supports()
+list_supported_languages()
+
+Do not use giant if/else blocks.
+
+============================================================
+PARSER CAPABILITIES
+============================================================
+
+Each language must expose capabilities.
+
+Example:
+
+supports_functions
+supports_classes
+supports_interfaces
+supports_imports
+supports_exports
+supports_types
+supports_decorators
+supports_annotations
+supports_generics
+supports_async
+supports_generators
+supports_exceptions
+
+This allows future analysis components to reason about language differences.
+
+============================================================
+PARSING PIPELINE
+============================================================
+
+Extend the Phase 1 analysis pipeline.
+
+Current:
+
+INGEST
+ ↓
+CLASSIFY
+ ↓
+LANGUAGE_DETECTION
+ ↓
+MANIFEST
+
+Add:
+
+AST_PARSE
+ ↓
+AST_NORMALIZATION
+ ↓
+AST_PERSISTENCE
+
+Final Phase 2 pipeline:
+
+INGEST
+ ↓
+CLASSIFY
+ ↓
+LANGUAGE_DETECTION
+ ↓
+MANIFEST
+ ↓
+PARSER_SELECTION
+ ↓
+AST_PARSE
+ ↓
+AST_NORMALIZATION
+ ↓
+AST_VALIDATION
+ ↓
+AST_PERSISTENCE
+ ↓
+SCAN_COMPLETE
+
+Do not break existing Phase 1 stages.
+
+============================================================
+ANALYSIS STAGE ABSTRACTION
+============================================================
+
+Create a generic analysis stage abstraction.
+
+Conceptually:
+
+AnalysisStage
+
+properties:
+
+- name
+- version
+- dependencies
+- execute()
+- validate()
+- metrics()
+
+Implement:
+
+RepositoryIngestionStage
+LanguageDetectionStage
+ClassificationStage
+ManifestStage
+ASTParseStage
+ASTNormalizationStage
+ASTValidationStage
+
+Future stages will include:
+
+SymbolIndexStage
+DependencyStage
+CallGraphStage
+CFGStage
+DataFlowStage
+LogicAnalysisStage
+AIReasoningStage
+
+The architecture must make these pluggable.
+
+============================================================
+AST PARSING JOB
+============================================================
+
+For each source file:
+
+1. Read safely.
+2. Verify file limits.
+3. Determine language.
+4. Check parser availability.
+5. Load correct grammar.
+6. Parse source.
+7. Capture syntax errors.
+8. Store parser metadata.
+9. Normalize nodes.
+10. Persist results.
+11. Continue safely if one file fails.
+
+One malformed file must NOT destroy the entire repository scan.
+
+============================================================
+ERROR TOLERANCE
+============================================================
+
+Source code can be incomplete or invalid.
+
+Examples:
+
+- code being actively developed
+- merge conflict markers
+- missing imports
+- syntax errors
+- incomplete functions
+- malformed files
+- partially generated code
+
+The parser must attempt error recovery.
+
+Tree-sitter error nodes should be captured.
+
+Do not silently discard parser errors.
+
+Each parse result should include:
+
+status:
+
+SUCCESS
+SUCCESS_WITH_ERRORS
+FAILED
+UNSUPPORTED
+
+And diagnostics.
+
+============================================================
+PARSER DIAGNOSTICS
+============================================================
+
+Create:
+
+ParserDiagnostic
+
+fields:
+
+- severity
+- message
+- node_type
+- start_line
+- start_column
+- end_line
+- end_column
+- error_code
+- parser
+- parser_version
+
+Severity:
+
+INFO
+WARNING
+ERROR
+
+Store diagnostics separately from application exceptions.
+
+============================================================
+SYNTAX ERROR ANALYSIS
+============================================================
+
+The system must report:
+
+- number of syntax errors
+- files with syntax errors
+- error locations
+- error severity
+
+Example:
+
+Repository:
+
+1,247 files
+
+Parsed:
+
+1,198
+
+Unsupported:
+
+31
+
+Failed:
+
+5
+
+Syntax-error files:
+
+13
+
+Do not treat syntax errors as infrastructure failures.
+
+============================================================
+AST METRICS
+============================================================
+
+Calculate per file:
+
+- AST node count
+- maximum AST depth
+- named node count
+- error node count
+- function count
+- class count
+- import count
+- export count
+- variable count
+- comment count
+
+Repository-level metrics:
+
+- total AST nodes
+- total functions
+- total classes
+- total imports
+- total exports
+- total syntax errors
+- parsed files
+- unsupported files
+- failed files
+
+These must be real values.
+
+Never use placeholder metrics.
+
+============================================================
+SOURCE CODE STORAGE
+============================================================
+
+Do not duplicate source code in every AST node.
+
+Store:
+
+FileRecord
+   ↓
+source content reference
+
+ASTNode
+   ↓
+source range
+
+The UI must be able to retrieve the source file and highlight the range.
+
+If Phase 1 currently does not retain source contents, introduce a safe source-storage abstraction.
+
+Do not blindly store unlimited source content in PostgreSQL.
+
+Create an abstraction allowing future object storage:
+
+LocalSourceStorage
+
+Future:
+
+S3SourceStorage
+AzureBlobStorage
+IBMCloudObjectStorage
+
+============================================================
+DATABASE
+============================================================
+
+Extend PostgreSQL carefully.
+
+Possible entities:
+
+ParserRun
+ASTNode
+ASTDiagnostic
+ProgramEntity
+ASTMetric
+
+Relationships:
+
+FileRecord
+   ↓
+ParserRun
+   ↓
+ASTNode
+   ↓
+ProgramEntity
+
+Do not create unnecessary duplicated data.
+
+Use indexes for:
+
+file_id
+language
+node_type
+parent_id
+start_line
+entity_type
+qualified_name
+
+Use foreign keys.
+
+Use cascade behavior deliberately.
+
+Create Alembic migrations.
+
+Do not destroy existing Phase 1 data.
+
+============================================================
+PROGRAM ENTITY EXTRACTION
+============================================================
+
+From the raw CST, extract important semantic entities.
+
+At minimum:
+
+Python:
+
+- modules
+- imports
+- classes
+- functions
+- methods
+- parameters
+- variables
+- decorators
+- return statements
+- exceptions
+
+JavaScript:
+
+- imports
+- exports
+- functions
+- arrow functions
+- classes
+- methods
+- variables
+- parameters
+
+TypeScript:
+
+- interfaces
+- types
+- enums
+- classes
+- functions
+- methods
+- generics
+- imports
+- exports
+
+Java:
+
+- packages
+- imports
+- classes
+- interfaces
+- methods
+- fields
+- constructors
+- annotations
+- parameters
+
+C#:
+
+- namespaces
+- using directives
+- classes
+- interfaces
+- methods
+- properties
+- fields
+- attributes
+- parameters
+
+Go:
+
+- packages
+- imports
+- structs
+- interfaces
+- functions
+- methods
+- variables
+
+C++:
+
+- namespaces
+- includes
+- classes
+- structs
+- functions
+- methods
+- templates
+- variables
+
+For the other supported languages, extract the appropriate structures where parser support permits.
+
+============================================================
+QUALIFIED NAMES
+============================================================
+
+Create a consistent qualified-name strategy.
+
+Examples:
+
+Python:
+
+payments.PaymentService.process
+
+Java:
+
+com.example.payment.PaymentService.process
+
+TypeScript:
+
+PaymentService.process
+
+C#:
+
+Company.Payment.PaymentService.Process
+
+Go:
+
+payment.Process
+
+The exact strategy may differ by language, but it must be deterministic.
+
+Document the strategy.
+
+This becomes critical for Phase 3 symbol resolution.
+
+============================================================
+IMPORT / EXPORT EXTRACTION
+============================================================
+
+Extract imports and exports structurally.
+
+Do NOT resolve them yet.
+
+For example:
+
+import paymentService from "./payment"
+
+Store:
+
+source_file
+imported_name
+raw_module_path
+alias
+line
+column
+
+Do not yet determine the final target file.
+
+That belongs to Phase 3 dependency resolution.
+
+============================================================
+FUNCTION EXTRACTION
+============================================================
+
+For each function/method capture:
+
+- name
+- qualified name
+- parameters
+- return type where available
+- async
+- generator
+- visibility where available
+- decorators/annotations
+- source location
+- body range
+- language
+- parent class/module
+
+Do not infer information that does not exist.
+
+Use null/unknown where appropriate.
+
+============================================================
+CLASS EXTRACTION
+============================================================
+
+For each class capture:
+
+- name
+- qualified name
+- superclass/base class
+- implemented interfaces
+- modifiers
+- decorators/annotations
+- fields
+- properties
+- methods
+- source location
+
+Do not resolve inheritance yet.
+
+Phase 3 will handle semantic resolution.
+
+============================================================
+COMMENT EXTRACTION
+============================================================
+
+Capture:
+
+- line comments
+- block comments
+- documentation comments
+- docstrings where applicable
+
+Preserve location.
+
+Classify:
+
+COMMENT
+DOCSTRING
+DOCUMENTATION
+
+Future AI analysis will use these for business-logic context.
+
+============================================================
+PARSER VERSIONING
+============================================================
+
+Every parse result must record:
+
+- parser name
+- parser version
+- grammar version
+- analysis engine version
+
+This is required because parsing behavior can change across versions.
+
+A future scan must be reproducible.
+
+============================================================
+DETERMINISM
+============================================================
+
+The same source file analyzed with the same parser version must produce equivalent normalized output.
+
+Avoid:
+
+- random IDs
+- unstable ordering
+- timestamps inside AST identity
+- nondeterministic traversal
+
+If IDs require hashing, use stable inputs such as:
+
+repository
+file path
+node type
+source range
+qualified name
+
+============================================================
+INCREMENTAL ANALYSIS FOUNDATION
+============================================================
+
+Do not implement a complete incremental analyzer yet.
+
+However, design for it.
+
+Use:
+
+SHA-256 file hash
+
+to determine whether source content changed.
+
+If:
+
+old hash == new hash
+
+the AST does not necessarily need to be reparsed.
+
+Create an abstraction for future incremental analysis.
+
+============================================================
+PERFORMANCE
+============================================================
+
+AST parsing must not load the entire repository into memory.
+
+Process files independently.
+
+Use bounded concurrency.
+
+Create configurable:
+
+MAX_PARSE_WORKERS
+
+Do not spawn unlimited tasks.
+
+Measure:
+
+parse duration
+normalization duration
+persistence duration
+
+Track metrics.
+
+Large files must be handled safely.
+
+============================================================
+MEMORY SAFETY
+============================================================
+
+Protect against:
+
+- huge files
+- pathological nesting
+- enormous ASTs
+- binary files incorrectly classified as source
+- archive contents
+- generated files
+
+Reuse Phase 1 security limits.
+
+Do not execute any source code.
+
+============================================================
+API
+============================================================
+
+Add endpoints.
+
+GET:
+
+/api/v1/scans/{scan_id}/ast/summary
+
+Return:
+
+- parsed files
+- failed files
+- unsupported files
+- total AST nodes
+- total functions
+- total classes
+- total imports
+- total exports
+- syntax errors
+
+GET:
+
+/api/v1/files/{file_id}/ast
+
+Return AST metadata.
+
+GET:
+
+/api/v1/files/{file_id}/entities
+
+Return extracted program entities.
+
+GET:
+
+/api/v1/files/{file_id}/diagnostics
+
+Return parser diagnostics.
+
+GET:
+
+/api/v1/scans/{scan_id}/parser-status
+
+Return parser support/status by language.
+
+GET:
+
+/api/v1/entities/{entity_id}
+
+Return entity details and source location.
+
+Do not expose unlimited AST data in a single response.
+
+Implement pagination where required.
+
+============================================================
+FRONTEND
+============================================================
+
+Extend the existing dashboard.
+
+Do not redesign the entire Phase 1 UI unnecessarily.
+
+Add:
+
+AST Analysis section.
+
+Display:
+
+- parsing progress
+- parsed files
+- failed files
+- unsupported files
+- syntax errors
+- AST node count
+- function count
+- class count
+- import count
+- export count
+
+Repository language view:
+
+Language
+Parser support
+Files
+Parsed
+Failed
+Syntax errors
+
+============================================================
+FILE EXPLORER
+============================================================
+
+Add a repository file explorer.
+
+Users must be able to:
+
+- browse directories
+- select a file
+- view file metadata
+- view parser status
+- view extracted entities
+- view syntax diagnostics
+
+Prepare the interface for future code navigation.
+
+============================================================
+CODE VIEWER
+============================================================
+
+If Monaco Editor is introduced in this phase, integrate it cleanly.
+
+If not, create an abstraction:
+
+CodeViewer
+
+Future implementation:
+
+MonacoCodeViewer
+
+Requirements:
+
+- syntax highlighting
+- line numbers
+- source ranges
+- diagnostic markers
+- entity navigation
+
+Do not build an unnecessary full IDE.
+
+============================================================
+AST VISUALIZATION
+============================================================
+
+Create a basic AST tree visualization.
+
+The user should be able to select:
+
+Function
+
+and see:
+
+Function
+ ├── Parameters
+ ├── Body
+ │    ├── Variable
+ │    ├── IfStatement
+ │    └── Return
+ └── Documentation
+
+Use a lightweight tree UI initially.
+
+Do NOT implement full graph visualization yet.
+
+React Flow/Cytoscape can remain for later graph phases.
+
+============================================================
+TEST FIXTURES
+============================================================
+
+Create comprehensive fixtures.
+
+Python:
+
+- simple function
+- nested function
+- class
+- decorators
+- async function
+- exception handling
+- generators
+- type annotations
+
+JavaScript:
+
+- functions
+- arrow functions
+- classes
+- imports
+- exports
+- async/await
+
+TypeScript:
+
+- interfaces
+- types
+- generics
+- enums
+- decorators
+- classes
+- imports/exports
+
+Java:
+
+- class
+- interface
+- inheritance
+- annotations
+- methods
+
+C#:
+
+- namespace
+- class
+- interface
+- properties
+- async method
+
+Go:
+
+- package
+- struct
+- interface
+- function
+- method
+
+C++:
+
+- namespace
+- class
+- template
+- function
+
+Also create:
+
+- malformed Python
+- malformed TypeScript
+- malformed Java
+- unsupported extension
+- empty file
+- very large file
+- Unicode source
+- comments/docstrings
+- nested structures
+
+============================================================
+TESTING
+============================================================
+
+Phase 2 MUST have strong automated tests.
+
+Unit tests:
+
+ParserRegistry
+LanguageParser
+TreeSitterParser
+ParserCapabilities
+AST normalization
+AST traversal
+Source locations
+Qualified names
+Entity extraction
+Diagnostics
+Metrics
+Hash-based incremental decision
+
+Integration tests:
+
+Repository scan → AST parse
+
+Scan → AST summary
+
+File → AST
+
+File → entities
+
+File → diagnostics
+
+Scan → parser status
+
+Frontend:
+
+render AST summary
+render parser status
+render diagnostics
+render entity list
+render AST tree
+
+============================================================
+GOLDEN TESTS
+============================================================
+
+Create golden AST fixtures.
+
+For each supported major language:
+
+source code
+    ↓
+expected normalized representation
+
+The test should compare normalized structures.
+
+This protects against accidental parser changes.
+
+Do not compare unstable fields.
+
+============================================================
+PROPERTY TESTING
+============================================================
+
+Where practical, add property tests for:
+
+- AST traversal
+- parent/child relationships
+- source ranges
+- deterministic ordering
+- hash stability
+
+============================================================
+ERROR TESTING
+============================================================
+
+Verify:
+
+- malformed source doesn't crash scan
+- one bad file doesn't stop repository scan
+- unsupported parser doesn't crash scan
+- oversized source is rejected safely
+- invalid paths are rejected
+- database errors are handled
+- parser exceptions are isolated
+
+============================================================
+SECURITY
+============================================================
+
+Never:
+
+- execute source code
+- import repository modules
+- run build scripts
+- execute package managers
+- run arbitrary binaries
+
+AST analysis must be static.
+
+Protect:
+
+- path traversal
+- symlink escapes
+- resource exhaustion
+- huge files
+- malicious parser input
+
+Do not expose source code in logs.
+
+============================================================
+OBSERVABILITY
+============================================================
+
+Every parse operation must produce structured logs.
+
+Events:
+
+parser_selected
+parse_started
+parse_completed
+parse_failed
+parse_unsupported
+normalization_started
+normalization_completed
+ast_persisted
+diagnostic_detected
+
+Include:
+
+scan_id
+file_id
+language
+parser
+stage
+duration
+
+Do not log source content.
+
+If OpenTelemetry is already available from the hardening work, instrument:
+
+scan
+parse
+normalize
+persist
+
+============================================================
+PERFORMANCE BENCHMARK
+============================================================
+
+Create a benchmark repository containing at least:
+
+1,000 source files.
+
+Measure:
+
+- files/sec
+- average parse time
+- P95 parse time
+- memory usage
+- AST nodes/sec
+- database persistence throughput
+
+Also test:
+
+10,000+ files if practical.
+
+The benchmark must not be treated as a normal unit test.
+
+Document results.
+
+============================================================
+DATABASE PERFORMANCE
+============================================================
+
+Use batch inserts where appropriate.
+
+Do not insert every AST node through an individual network round trip.
+
+Avoid:
+
+for node:
+    database.insert(node)
+
+when bulk insertion is practical.
+
+Use transactions carefully.
+
+Do not create enormous single transactions for huge repositories.
+
+Design for chunked persistence.
+
+============================================================
+DATA RETENTION
+============================================================
+
+Do not store unnecessary duplicate source content.
+
+Do not store full text inside every AST node.
+
+Do not store redundant parser output if normalized representation is sufficient.
+
+Raw CST storage should be optional/configurable.
+
+============================================================
+ARCHITECTURE DOCUMENTATION
+============================================================
+
+Create/update:
+
+docs/architecture/phase-2-ast-engine.md
+
+Document:
+
+- parser architecture
+- parser registry
+- Tree-sitter integration
+- AST/CST distinction
+- normalized representation
+- entity model
+- diagnostics
+- source locations
+- persistence
+- performance
+- security
+- incremental-analysis foundation
+
+Create ADR:
+
+docs/decisions/ADR-002-ast-parser-architecture.md
+
+Explain why Tree-sitter is used.
+
+Document alternatives considered:
+
+- LSP-only
+- language-specific parsers
+- compiler APIs
+- regex-based parsing
+- LLM parsing
+
+Explain why regex parsing and LLM parsing are NOT acceptable as the primary structural analysis mechanism.
+
+============================================================
+PHASE 2 DEFINITION OF DONE
+============================================================
+
+Do NOT mark Phase 2 complete until all of these are satisfied.
+
+[ ] Phase 1 remains functional
+
+[ ] Parser abstraction exists
+
+[ ] Parser registry exists
+
+[ ] Tree-sitter integration exists
+
+[ ] Supported languages are registered
+
+[ ] Parser capabilities are exposed
+
+[ ] Source files can be parsed
+
+[ ] Parser errors are captured
+
+[ ] Unsupported languages are handled safely
+
+[ ] AST/CST nodes preserve source locations
+
+[ ] Parent-child relationships work
+
+[ ] AST traversal is deterministic
+
+[ ] Program entities are extracted
+
+[ ] Functions are extracted
+
+[ ] Classes are extracted
+
+[ ] Methods are extracted
+
+[ ] Parameters are extracted
+
+[ ] Imports are extracted
+
+[ ] Exports are extracted
+
+[ ] Variables are extracted where supported
+
+[ ] Types/interfaces are extracted where supported
+
+[ ] Comments/docstrings are extracted
+
+[ ] Qualified-name strategy exists
+
+[ ] Parser versions are stored
+
+[ ] AST metrics are generated
+
+[ ] Parser diagnostics are persisted
+
+[ ] AST results are persisted
+
+[ ] API endpoints work
+
+[ ] Frontend displays AST results
+
+[ ] File explorer works
+
+[ ] AST tree visualization works
+
+[ ] Golden tests exist
+
+[ ] Unit tests pass
+
+[ ] Integration tests pass
+
+[ ] Malformed code tests pass
+
+[ ] Security tests pass
+
+[ ] Performance benchmark exists
+
+[ ] Documentation exists
+
+[ ] No repository code is executed
+
+[ ] No fake AST data exists
+
+============================================================
+STRICT PROHIBITIONS
+============================================================
+
+DO NOT:
+
+- implement call graph
+- implement dependency resolution
+- implement full symbol resolution
+- implement CFG
+- implement data-flow analysis
+- implement security taint analysis
+- implement business-logic reasoning
+- implement LLM reasoning
+- implement RAG
+- implement automatic test generation
+- pretend AST parsing is semantic understanding
+- replace Tree-sitter with regex
+- use LLMs to generate ASTs
+- rewrite Phase 1 unnecessarily
+- delete existing data
+- break existing APIs
+- introduce fake metrics
+- hardcode test results
+
+These belong to future phases.
+
+============================================================
+MIGRATION SAFETY
+============================================================
+
+Before modifying anything:
+
+1. Inspect the existing repository.
+2. Understand Phase 1 implementation.
+3. Identify current models.
+4. Identify existing scan pipeline.
+5. Identify existing API patterns.
+6. Identify existing frontend architecture.
+7. Identify existing tests.
+8. Identify existing Docker configuration.
+
+Do not assume the repository exactly matches the original Phase 1 specification.
+
+Adapt to the actual implementation.
+
+============================================================
+IMPLEMENTATION ORDER
+============================================================
+
+Execute in this order:
+
+STEP 1
+Inspect existing Phase 1 code.
+
+STEP 2
+Create architecture plan.
+
+STEP 3
+Create parser-core abstraction.
+
+STEP 4
+Create parser registry.
+
+STEP 5
+Integrate Tree-sitter.
+
+STEP 6
+Implement Python parser.
+
+STEP 7
+Implement JavaScript parser.
+
+STEP 8
+Implement TypeScript parser.
+
+STEP 9
+Implement Java parser.
+
+STEP 10
+Implement C# parser.
+
+STEP 11
+Implement Go parser.
+
+STEP 12
+Implement C++ parser.
+
+STEP 13
+Implement structural parsing for remaining supported languages where parser support is available.
+
+STEP 14
+Create normalized ProgramModel.
+
+STEP 15
+Create ASTNode model.
+
+STEP 16
+Create ProgramEntity model.
+
+STEP 17
+Implement entity extraction.
+
+STEP 18
+Implement diagnostics.
+
+STEP 19
+Implement AST metrics.
+
+STEP 20
+Integrate into scan pipeline.
+
+STEP 21
+Implement persistence.
+
+STEP 22
+Implement API.
+
+STEP 23
+Implement frontend.
+
+STEP 24
+Create tests.
+
+STEP 25
+Run full test suite.
+
+STEP 26
+Run benchmark.
+
+STEP 27
+Fix all failures.
+
+STEP 28
+Update documentation.
+
+STEP 29
+Perform final architecture review.
+
+============================================================
+FINAL VERIFICATION
+============================================================
+
+After implementation, run:
+
+- backend unit tests
+- backend integration tests
+- frontend tests
+- linting
+- formatting
+- type checking
+- database migrations
+- Docker health checks
+- sample repository scan
+- malformed-code scan
+- AST golden tests
+- benchmark
+
+Then manually verify:
+
+1. Create project.
+2. Register repository.
+3. Start scan.
+4. Repository ingestion completes.
+5. AST parsing starts.
+6. Files are parsed.
+7. Syntax errors appear correctly.
+8. AST metrics appear.
+9. Functions appear.
+10. Classes appear.
+11. Imports appear.
+12. Entities have correct source locations.
+13. AST tree is visible.
+14. Existing Phase 1 dashboard still works.
+
+============================================================
+FINAL REPORT
+============================================================
+
+At the end provide a Phase 2 implementation report.
+
+Include:
+
+1. Phase 2 status
+2. Architecture changes
+3. Files created
+4. Files modified
+5. Parser support matrix
+6. Database changes
+7. API changes
+8. Frontend changes
+9. Test results
+10. Benchmark results
+11. Security validation
+12. Known limitations
+13. Technical debt
+14. Phase 3 recommendations
+
+Use this final status:
+
+PHASE 2 STATUS:
+COMPLETE / BLOCKED
+
+PHASE 1 REGRESSION:
+PASS / FAIL
+
+AST ENGINE:
+PASS / FAIL
+
+PARSER COVERAGE:
+<summary>
+
+TESTS:
+PASS / FAIL
+
+BENCHMARK:
+<summary>
+
+SECURITY:
+PASS / FAIL
+
+DOCUMENTATION:
+PASS / FAIL
+
+DO NOT start Phase 3.
+
+STOP after Phase 2.
+
+============================================================
+MOST IMPORTANT PRINCIPLE
+============================================================
+
+The goal of Phase 2 is NOT to make BOB "smart."
+
+The goal is to make BOB structurally aware of the code.
+
+At the end of Phase 2, BOB should be able to answer deterministic questions such as:
+
+"What functions exist?"
+
+"What classes exist?"
+
+"Where is this function defined?"
+
+"What parameters does it have?"
+
+"What imports does this file contain?"
+
+"What classes are inside this module?"
+
+"What is the exact source location of this method?"
+
+"Which files could not be parsed?"
+
+"Where are syntax errors?"
+
+"What is the structural shape of this program?"
+
+It should NOT yet claim:
+
+"Is this business logic correct?"
+
+"Is this code vulnerable?"
+
+"Which function causes this production bug?"
+
+"What is the complete execution path?"
+
+Those require future analysis engines.
+
+The fundamental architecture must therefore be:
+
+SOURCE CODE
+      ↓
+CST
+      ↓
+NORMALIZED AST
+      ↓
+PROGRAM ENTITIES
+      ↓
+STRUCTURAL KNOWLEDGE
+
+Future phases will build:
+
+STRUCTURAL KNOWLEDGE
+      ↓
+SYMBOL KNOWLEDGE
+      ↓
+DEPENDENCY KNOWLEDGE
+      ↓
+CALL GRAPH
+      ↓
+CONTROL FLOW
+      ↓
+DATA FLOW
+      ↓
+CODE KNOWLEDGE GRAPH
+      ↓
+LOGIC REASONING
+      ↓
+AI REASONING
+      ↓
+QA INTELLIGENCE
+
+Implement Phase 2 carefully and stop there.

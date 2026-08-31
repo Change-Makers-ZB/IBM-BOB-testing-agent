@@ -1,0 +1,166 @@
+# Implementation Plan — Phase 6: Data Flow Intelligence Engine
+
+Phase 6 introduces a static, deterministic **Data Flow Intelligence Engine** to the IBM BOB platform. Building upon Phase 1 (Ingestion), Phase 2 (AST/CST Parsing), Phase 3 (Symbol Indexing & Scope Resolution), Phase 4 (Call Graph Analysis), and Phase 5 (Control Flow Intelligence Engine), Phase 6 tracks how data values originate (definitions), transform, move between symbols (assignments, parameters, returns, field assignments, collections, closures), and are consumed (uses).
+
+The engine operates 100% statically without executing code or using LLM approximations.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Deterministic Static Analysis Only**: Phase 6 does not execute repository code, run build tools, or invoke LLMs. All data flow relationships, reaching definitions, and live ranges are computed deterministically via worklist fixpoint algorithms over Phase 5 CFGs and Phase 3/4 Symbol & Call Graphs.
+
+> [!NOTE]
+> **Extensible Foundation**: Full taint analysis, vulnerability rule checking, SMT-based symbolic execution, and AI reasoning are explicitly out-of-scope for Phase 6 and will build on top of Phase 6 data-flow graphs in future phases.
+
+---
+
+## Open Questions
+
+> [!NOTE]
+> 1. **Default Interprocedural Bounded Call Depth**: We propose a default interprocedural propagation depth limit of `max_depth = 5` for caller parameter and return value flow to ensure fast response times on large repositories. Would you prefer a higher default limit or configurable per-scan settings?
+> 2. **Neo4j Graph Projection**: If Neo4j is enabled in the environment, should Phase 6 automatically project `FLOWS_TO`, `ARGUMENT_TO`, `PARAMETER_TO`, `RETURNS_TO`, and `CLOSURE_CAPTURE` edges alongside PostgreSQL persistence? (Default: Yes, optional feature toggle).
+
+---
+
+## Proposed Changes
+
+### Component 1: Data Flow Analysis Engine (`apps/api/app/analysis/dataflow/`)
+
+#### [NEW] [dataflow_model.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/dataflow_model.py)
+In-memory domain dataclasses:
+- `DataDefinition`: Definition ID, scan ID, CFG ID, block ID, symbol ID, source node ID, definition type (15 types), source location, metadata.
+- `DataUse`: Use ID, scan ID, CFG ID, block ID, symbol ID, source node ID, use type (11 types), source location, metadata.
+- `DataFlowEdge`: Source/target entity ID, edge type (16 types), symbol IDs, node IDs, confidence level (`EXACT`, `HIGH`, `MEDIUM`, `LOW`), resolution status (`RESOLVED`, `POSSIBLE`, `AMBIGUOUS`, `UNKNOWN`, `DYNAMIC`, `UNSUPPORTED`).
+- `DataFlowFact`: Fact ID, analysis type (`REACHING_DEFINITIONS`, `LIVE_VARIABLES`, `DEF_USE`, `USE_DEF`, etc.), state dict, metadata.
+- `VariableLifetime`: Symbol ID, start/end block IDs, first definition, last use, live blocks, dead ranges.
+- `ClosureCapture`: Capture ID, outer/inner/captured symbol IDs, capture type.
+- `FunctionDataFlowSummary`: Symbol ID, parameters, return dependencies, global reads/writes, field reads/writes, data flow edges.
+
+#### [NEW] [engine.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/engine.py)
+Reusable worklist fixpoint engine:
+- `DataFlowAnalysis` abstract class defining analysis direction (`FORWARD`, `BACKWARD`), initial state, transfer function, join operator (`UNION`, `INTERSECTION`), and equality check.
+- `DataFlowEngine` fixpoint solver implementing work queue, change tracking, convergence state (`CONVERGED`, `NON_CONVERGED`), and max iteration safeguards.
+
+#### [NEW] [def_use_extractor.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/def_use_extractor.py)
+AST & CFG Statement Extractor:
+- Extracts definitions (assignments, parameters, destructuring, loop variables, exception handlers, imports, returns, fields, collections).
+- Extracts uses (reads, conditions, call arguments, returns, receivers, indexes, attributes, iteration, exception catches).
+
+#### [NEW] [reaching_definitions.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/reaching_definitions.py)
+Forward data-flow analysis:
+- Implements transfer function $OUT[B] = GEN[B] \cup (IN[B] - KILL[B])$.
+- Computes reaching definitions for all CFG basic blocks.
+
+#### [NEW] [live_variables.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/live_variables.py)
+Backward data-flow analysis:
+- Implements transfer function $LIVE\_IN[B] = USE[B] \cup (LIVE\_OUT[B] - DEF[B])$.
+- Calculates live variable sets per block and determines variable lifetime intervals.
+
+#### [NEW] [interprocedural.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/interprocedural.py)
+Bounded interprocedural analysis using Phase 4 Call Graph:
+- Connects caller arguments to callee parameters.
+- Connects callee return statements to caller assignment targets.
+- Captures closure variable sharing and global variable read/write dependencies.
+
+#### [NEW] [metrics.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/metrics.py)
+Data Flow Metrics & Diagnostic Analyzer:
+- Identifies uninitialized variable uses (`POSSIBLE_UNINITIALIZED_USE`).
+- Identifies dead definitions (`DEAD_DEFINITION`, `OVERWRITTEN_DEFINITION`) and dead stores (`VALUE_NOT_USED`).
+- Calculates Data Flow Complexity Index.
+
+#### [NEW] [data_flow_stage.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/dataflow/pipeline/data_flow_stage.py)
+Pipeline Stage 6 class (`DataFlowAnalysisStage`) executing extraction, reaching definitions, live variables, interprocedural analysis, metrics computation, and database persistence.
+
+---
+
+### Component 2: Relational Database Models & Persistence Layer (`apps/api/app/`)
+
+#### [NEW] [data_flow.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/data_flow.py)
+PostgreSQL / SQLite SQLAlchemy ORM models:
+- `DataDefinitionModel` (`data_definitions` table)
+- `DataUseModel` (`data_uses` table)
+- `DefUseEdgeModel` (`def_use_edges` table)
+- `DataFlowEdgeModel` (`data_flow_edges` table)
+- `DataFlowFactModel` (`data_flow_facts` table)
+- `DataFlowSummaryModel` (`data_flow_summaries` table)
+- `VariableLifetimeModel` (`variable_lifetimes` table)
+- `ClosureCaptureModel` (`closure_captures` table)
+- `DataFlowMetricModel` (`data_flow_metrics` table)
+
+#### [MODIFY] [__init__.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/__init__.py)
+- Register all Phase 6 ORM models in `__all__`.
+
+#### [NEW] [data_flow_repository.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/repositories/data_flow_repository.py)
+- `DataFlowRepository` async class for bulk inserting and querying data-flow entities, facts, lifetime ranges, uninitialized uses, dead definitions, and summaries.
+
+---
+
+### Component 3: REST API & Service Integration (`apps/api/app/`)
+
+#### [NEW] [data_flow.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/schemas/data_flow.py)
+- Pydantic V2 response schemas for all Phase 6 API endpoints.
+
+#### [NEW] [data_flow.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/api/v1/data_flow.py)
+- 13 REST API endpoints under `/api/v1`:
+  - `GET /api/v1/scans/{scan_id}/data-flow/summary`
+  - `GET /api/v1/scans/{scan_id}/data-flow/definitions`
+  - `GET /api/v1/scans/{scan_id}/data-flow/uses`
+  - `GET /api/v1/scans/{scan_id}/data-flow/edges`
+  - `GET /api/v1/symbols/{symbol_id}/data-flow`
+  - `GET /api/v1/symbols/{symbol_id}/definitions`
+  - `GET /api/v1/symbols/{symbol_id}/uses`
+  - `GET /api/v1/symbols/{symbol_id}/lifetime`
+  - `GET /api/v1/functions/{symbol_id}/data-flow-summary`
+  - `GET /api/v1/cfgs/{cfg_id}/data-flow`
+  - `GET /api/v1/scans/{scan_id}/data-flow/uninitialized`
+  - `GET /api/v1/scans/{scan_id}/data-flow/dead-definitions`
+  - `GET /api/v1/scans/{scan_id}/data-flow/dead-stores`
+
+#### [MODIFY] [main.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/main.py)
+- Register `data_flow.router`, `scans_router`, `symbols_router`, and `functions_router` under `/api/v1`.
+
+#### [MODIFY] [scan_service.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/services/scan_service.py)
+- Wire `DataFlowAnalysisStage` into the scan pipeline execution loop after Phase 5 (`CFG`).
+
+---
+
+### Component 4: Next.js Web Frontend (`apps/web/`)
+
+#### [MODIFY] [api.ts](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/lib/api.ts)
+- Add Phase 6 TypeScript interfaces and `dataFlowApi` client object.
+
+#### [NEW] [DataFlowSummaryPanel.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/dataflow/DataFlowSummaryPanel.tsx)
+- Summary panel showing Total Definitions, Uses, Def-Use Chains, Live Variables, Uninitialized Uses, Dead Stores, and Parameter/Return Flows.
+
+#### [NEW] [DataFlowExplorer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/dataflow/DataFlowExplorer.tsx)
+- Interactive explorer component for inspecting definitions, uses, flow chains, variable lifetimes, and combined control+data flow graphs.
+
+#### [MODIFY] [page.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/app/(shell)/scans/[scanId]/page.tsx)
+- Integrate `DataFlowSummaryPanel` and `DataFlowExplorer` into the scan details report page.
+
+#### [MODIFY] [DownloadReportButton.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/app/(shell)/scans/[scanId]/DownloadReportButton.tsx)
+- Add Phase 6 Data Flow section to generated PDF reports.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Run full pytest test suite for Phase 6:
+  ```powershell
+  python -m pytest apps/api/tests/unit/dataflow
+  ```
+- Run full regression suite across Phase 1–6:
+  ```powershell
+  python -m pytest apps/api/tests
+  ```
+
+### Manual & Verification Script
+- Run standalone end-to-end verification script:
+  ```powershell
+  python demo_phase6.py
+  ```
+- Verify API endpoints respond cleanly:
+  `http://localhost:8000/api/v1/scans/{scan_id}/data-flow/summary`

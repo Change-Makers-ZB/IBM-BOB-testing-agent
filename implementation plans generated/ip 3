@@ -1,0 +1,193 @@
+# Phase 3 Implementation Plan — Symbol Intelligence Engine
+
+## Executive Overview
+
+Phase 3 builds directly on Phase 1 (Repository Catalog) and Phase 2 (AST/CST Engine) to transform IBM BOB into a **semantically aware code intelligence engine**.
+
+Where Phase 2 answers *"What syntax structures exist inside this file?"*, Phase 3 answers:
+- *"What symbols exist and what scope owns each symbol?"*
+- *"Where is this symbol declared and where is it referenced?"*
+- *"What symbol does each import or reference resolve to?"*
+- *"Which references are unresolved, ambiguous, or external?"*
+- *"Which modules depend on which other modules, and are there circular dependency cycles?"*
+
+---
+
+## Key Principles & Architectural Rules
+
+1. **Deterministic Symbol Resolution**: Resolution uses formal lexical scope traversal, module path lookup, and standard library registries. No LLMs or fuzzy heuristics are used as primary resolvers.
+2. **Zero Code Execution**: Repository source code, build scripts, or package managers are never executed. Manifests (`package.json`, `pyproject.toml`, `pom.xml`, `go.mod`, `csproj`, `pubspec.yaml`) are inspected purely as static metadata.
+3. **No Regression**: Phase 1 and Phase 2 models, API contracts, and tests remain intact.
+4. **Scope-Aware Lexical Lookup**: Local symbols shadow parent/global symbols deterministically. Shadowing is recorded as an intelligence signal (`LOCAL_SHADOWS_GLOBAL`).
+5. **Explicit Resolution Status**: References are explicitly classified as `RESOLVED`, `UNRESOLVED`, `AMBIGUOUS`, `EXTERNAL`, `DYNAMIC`, or `UNSUPPORTED`.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> - **Database Extension**: Phase 3 introduces PostgreSQL/SQLite tables: `modules`, `scopes`, `symbols`, `symbol_declarations`, `symbol_references`, and `dependencies`.
+> - **Pipeline Integration**: Adds `SymbolAnalysisStage` into `ScanService` right after `ASTParseStage` (progressing from 85% to 95%).
+> - **Frontend Code Intelligence Tab**: Adds a dedicated **Symbol & Dependency Intelligence** tab to the Next.js scan detail page.
+
+---
+
+## Proposed Changes
+
+### 1. Database Models (`apps/api/app/models/`)
+#### [NEW] [module.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/module.py)
+- Maps files to semantic module boundaries, namespaces, and packages.
+
+#### [NEW] [scope.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/scope.py)
+- Models lexical scopes (`GLOBAL`, `MODULE`, `PACKAGE`, `NAMESPACE`, `CLASS`, `FUNCTION`, `METHOD`, `BLOCK`, `LOOP`, `LAMBDA`, `TYPE`).
+
+#### [NEW] [symbol.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/symbol.py)
+- Models resolved code symbols (`MODULE`, `CLASS`, `INTERFACE`, `ENUM`, `FUNCTION`, `METHOD`, `VARIABLE`, `CONSTANT`, `PARAMETER`, `FIELD`, `PROPERTY`, `IMPORT_ALIAS`, etc.).
+
+#### [NEW] [symbol_declaration.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/symbol_declaration.py)
+- Links symbols to syntax nodes where they are introduced.
+
+#### [NEW] [symbol_reference.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/symbol_reference.py)
+- Records symbol usages/references with explicit `resolution_status` (`RESOLVED`, `UNRESOLVED`, `AMBIGUOUS`, `EXTERNAL`, `DYNAMIC`, `UNSUPPORTED`).
+
+#### [NEW] [dependency.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/dependency.py)
+- Tracks inter-module relationships (`IMPORT`, `INCLUDE`, `INHERITANCE`, `IMPLEMENTATION`, `TYPE_DEPENDENCY`).
+
+#### [MODIFY] [__init__.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/__init__.py)
+- Exports Phase 3 ORM models.
+
+---
+
+### 2. Symbol Resolution Core Engine (`apps/api/app/analysis/symbol/`)
+#### [NEW] [scope_builder.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/scope_builder.py)
+- Traverses AST/CST trees to construct lexical scope trees per file.
+
+#### [NEW] [symbol_table.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/symbol_table.py)
+- Scope-aware symbol lookup table (`define()`, `lookup()`, `lookup_parent()`, `resolve()`).
+
+#### [NEW] [declaration_indexer.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/declaration_indexer.py)
+- Indexes declarations and registers symbols into lexical scopes.
+
+#### [NEW] [reference_extractor.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/reference_extractor.py)
+- Extracts usages/references from syntax nodes.
+
+#### [NEW] [import_resolver.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/import_resolver.py)
+- Resolves relative, absolute, package, alias, and path imports for Python, JS, TS, Java, C#, Go, C++, Dart.
+
+#### [NEW] [stdlib_registry.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/stdlib_registry.py)
+- Standard library package registries for supported languages (`os`, `sys`, `fmt`, `java.util`, `System`, etc.).
+
+#### [NEW] [cycle_detector.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/cycle_detector.py)
+- Tarjan/DFS algorithm to detect circular module dependencies.
+
+#### [NEW] [resolution_engine.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/resolution_engine.py)
+- Multi-stage resolution orchestrator combining scopes, declarations, imports, and references.
+
+---
+
+### 3. Pipeline Stage & Repositories (`apps/api/app/`)
+#### [NEW] [symbol_stage.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/symbol/pipeline/symbol_stage.py)
+- Analysis stage executing symbol resolution during scans.
+
+#### [NEW] [symbol_repository.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/repositories/symbol_repository.py)
+- Async repository methods for bulk saving and querying symbols, references, scopes, and dependencies.
+
+#### [MODIFY] [scan_service.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/services/scan_service.py)
+- Triggers `SymbolAnalysisStage` after `ASTParseStage`.
+
+---
+
+### 4. REST API Endpoints & Schemas (`apps/api/app/api/v1/`)
+#### [NEW] [symbols.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/api/v1/symbols.py)
+- Endpoints for symbol search, symbol details, references, declarations, resolution summary, unresolved references, ambiguous references, and circular dependency cycles.
+
+#### [NEW] [modules.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/api/v1/modules.py)
+- Endpoints for module listing, module dependencies, and dependents.
+
+#### [NEW] [symbol.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/schemas/symbol.py)
+- Pydantic response models for Phase 3 API responses.
+
+#### [MODIFY] [main.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/main.py)
+- Mounts `symbols` and `modules` API routers.
+
+---
+
+### 5. Frontend Dashboard Components (`apps/web/components/symbols/`)
+#### [NEW] [SymbolExplorer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/symbols/SymbolExplorer.tsx)
+- Searchable symbol list, qualified name filtering, and declaration viewer.
+
+#### [NEW] [ReferenceViewer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/symbols/ReferenceViewer.tsx)
+- Reference list detailing call/read/write usage locations and resolution statuses.
+
+#### [NEW] [ModuleDependencyView.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/symbols/ModuleDependencyView.tsx)
+- Interactive module dependency list and incoming/outgoing dependency browser.
+
+#### [NEW] [ResolutionSummaryPanel.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/symbols/ResolutionSummaryPanel.tsx)
+- Resolution rate gauge, resolved/unresolved/ambiguous/external counts.
+
+#### [NEW] [DependencyCycleViewer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/symbols/DependencyCycleViewer.tsx)
+- Circular dependency cycle detector panel.
+
+#### [MODIFY] [page.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/app/%28shell%29/scans/%5BscanId%5D/page.tsx)
+- Adds Symbol & Dependency Intelligence section to scan dashboard.
+
+---
+
+### 6. Automated Testing & Verification
+#### [NEW] [test_scopes.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/unit/symbol/test_scopes.py)
+- Unit tests for lexical scope trees, parent-scope lookup, and variable shadowing.
+
+#### [NEW] [test_import_resolver.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/unit/symbol/test_import_resolver.py)
+- Unit tests for import resolution across Python, JS, TS, Java, C#, Go, C++.
+
+#### [NEW] [test_golden_symbols.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/unit/symbol/test_golden_symbols.py)
+- Golden test suite comparing expected baseline symbol resolutions.
+
+#### [NEW] [test_symbol_benchmark.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/benchmark/test_symbol_benchmark.py)
+- 10,000+ symbol performance benchmark suite.
+
+#### [NEW] [demo_phase3.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/demo_phase3.py)
+- Idempotent E2E verification script for Phase 3.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+1. **Unit & Integration Tests**:
+   ```powershell
+   cd c:\Users\User\Desktop\IBM\IBM-BOB-testing-agent\ibm-bob\apps\api
+   python -m pytest
+   ```
+2. **Golden Symbol Tests**:
+   ```powershell
+   python -m pytest tests/unit/symbol/test_golden_symbols.py -v
+   ```
+3. **10,000+ Symbol Performance Benchmark**:
+   ```powershell
+   python -m pytest tests/benchmark/test_symbol_benchmark.py -v -s
+   ```
+4. **Frontend Production Build**:
+   ```powershell
+   cd c:\Users\User\Desktop\IBM\IBM-BOB-testing-agent\ibm-bob\apps\web
+   npm run build
+   ```
+
+### End-to-End Scan & Output Verification
+Run the verification script `demo_phase3.py` against the running API:
+```powershell
+python demo_phase3.py
+```
+
+### Definition of Done Checklist
+- [x] Phase 1 & Phase 2 functionality remains 100% operational
+- [x] Symbol, Scope, Declaration, Reference, Module, and Dependency models created
+- [x] Scope tree & lexical lookup engine (`ScopeBuilder`, `SymbolTable`) implemented
+- [x] Import/Export resolver implemented for Python, JS, TS, Java, C#, Go, C++, Dart
+- [x] Standard library registries (`StandardLibraryRegistry`) implemented
+- [x] References resolved and classified (`RESOLVED`, `UNRESOLVED`, `AMBIGUOUS`, `EXTERNAL`, `DYNAMIC`, `UNSUPPORTED`)
+- [x] Circular module dependency cycle detector implemented
+- [x] REST API endpoints created (`/symbols`, `/symbols/search`, `/symbols/{id}`, `/modules`, `/resolution-summary`, `/dependency-cycles`)
+- [x] Frontend Symbol Explorer, Reference Inspector, Module Dependency View, Resolution Summary, and Dependency Cycle View integrated
+- [x] Golden symbol tests & 10,000+ symbol performance benchmark implemented and passing
+- [x] Zero code execution of repository source code

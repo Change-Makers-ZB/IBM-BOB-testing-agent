@@ -1,0 +1,125 @@
+# IBM BOB — Phase 4 Master Implementation Plan
+## Call Graph Intelligence Engine
+
+Phase 4 transforms the symbol, reference, and module dependency models from Phase 3 into a **deterministic static Call Graph Engine**.
+
+It identifies possible caller $\rightarrow$ callee relationships across functions, methods, constructors, super calls, callbacks, async calls, and imported symbols without executing repository code or using non-deterministic LLMs.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> - **Pure Static Analysis**: All call graph edges and resolution states are computed deterministically using AST syntax trees, scope hierarchies, and Phase 3 symbol tables.
+> - **Zero Code Execution**: No user repository source code, build tools, or package managers will be executed.
+> - **Backward Compatibility**: Phase 1, Phase 2, and Phase 3 database schemas, services, API endpoints, and tests will remain 100% operational without breaking changes.
+
+---
+
+## Proposed Changes
+
+### Component 1: Database ORM Models (`apps/api/app/models/`)
+
+#### [NEW] [call_site.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/call_site.py)
+- Defines `CallSite` ORM model, `CallKind` enum (`FUNCTION_CALL`, `METHOD_CALL`, `CONSTRUCTOR_CALL`, `STATIC_METHOD_CALL`, `SUPER_CALL`, `CALLBACK`, `ASYNC_CALL`, `EXTERNAL_CALL`, `UNKNOWN_CALL`), `CallResolutionStatus` enum, and `DispatchKind` enum (`DIRECT`, `STATIC`, `VIRTUAL`, `INTERFACE`, `INHERITED`, `DYNAMIC`, `UNKNOWN`).
+
+#### [NEW] [call_edge.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/call_edge.py)
+- Defines `CallEdge` ORM model and `EdgeType` enum (`DIRECT`, `STATIC`, `VIRTUAL`, `DYNAMIC`, `CALLBACK`, `CONSTRUCTOR`, `SUPER`, `EXTERNAL`, `UNKNOWN`).
+
+#### [MODIFY] [__init__.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/__init__.py)
+- Register and export `CallSite`, `CallEdge`, `CallKind`, `CallResolutionStatus`, `DispatchKind`, and `EdgeType`.
+
+---
+
+### Component 2: Core Call Graph Analysis Engine (`apps/api/app/analysis/callgraph/`)
+
+#### [NEW] [call_site_detector.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/call_site_detector.py)
+- Detects call expression nodes in ASTs for caller contexts (functions, methods, classes, module initializations).
+
+#### [NEW] [call_resolver.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/call_resolver.py)
+- Resolves call sites to target callee symbols using Phase 3 symbol tables, import resolvers, stdlib registry, and type hints.
+- Handles direct function calls, method calls, constructors, static methods, super calls, aliases, callbacks, and async calls.
+
+#### [NEW] [call_graph_builder.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/call_graph_builder.py)
+- Constructs `CallSite` and `CallEdge` graphs.
+- Computes graph metrics: Fan-in, Fan-out, cycle count, strongly connected components (SCC), entry points, and reachability.
+
+#### [NEW] [entry_point_detector.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/entry_point_detector.py)
+- Identifies main entry points (`if __name__ == '__main__'`, `main()`, CLI entry points).
+
+#### [NEW] [reachability.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/reachability.py)
+- Bounded path search algorithms (`find_path`, `find_all_paths`, `find_callers`, `find_callees`).
+
+#### [NEW] [pipeline/call_graph_stage.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/pipeline/call_graph_stage.py)
+- Async pipeline stage executed automatically during repository scans.
+
+#### [NEW] [repositories/call_graph_repository.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/repositories/call_graph_repository.py)
+- Database repository for Phase 4 call site and call edge persistence and querying.
+
+#### [MODIFY] [scan_service.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/services/scan_service.py)
+- Integrate `CallGraphAnalysisStage` after `SymbolAnalysisStage`.
+
+---
+
+### Component 3: API Layer (`apps/api/app/api/v1/` & `app/schemas/`)
+
+#### [NEW] [call_graph.py (schemas)](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/schemas/call_graph.py)
+- Pydantic models for call sites, call edges, call graph summaries, paths, cycles, and entry points.
+
+#### [NEW] [call_graph.py (router)](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/api/v1/call_graph.py)
+- REST endpoints for call graph summaries, call sites, callers, callees, paths, cycles, and entry points.
+
+#### [MODIFY] [main.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/main.py)
+- Mount Phase 4 Call Graph API routers.
+
+---
+
+### Component 4: Next.js Web Dashboard (`apps/web/`)
+
+#### [NEW] [CallGraphSummaryPanel.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/callgraph/CallGraphSummaryPanel.tsx)
+- Metric cards for Call Sites, Resolved Calls, Max Fan-In, Max Fan-Out, and Cycle Count.
+
+#### [NEW] [CallGraphExplorer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/callgraph/CallGraphExplorer.tsx)
+- Searchable caller-callee relationship table with dispatch badges, kind filters, and location links.
+
+#### [NEW] [CallPathViewer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/callgraph/CallPathViewer.tsx)
+- Bounded path search inspector between source and target symbols.
+
+#### [MODIFY] [api.ts](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/lib/api.ts)
+- Add typed API SDK methods for `callGraphApi`.
+
+#### [MODIFY] [page.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/app/%28shell%29/scans/%5BscanId%5D/page.tsx)
+- Render Phase 4 Call Graph Intelligence section in scan detail report.
+
+#### [MODIFY] [DownloadReportButton.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/app/%28shell%29/scans/%5BscanId%5D/DownloadReportButton.tsx)
+- Include Phase 4 call graph metrics and call edge tables in printable PDF.
+
+---
+
+### Component 5: Verification & Tests (`apps/api/tests/`)
+
+#### [NEW] [test_call_site_detector.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/unit/callgraph/test_call_site_detector.py)
+#### [NEW] [test_call_resolver.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/unit/callgraph/test_call_resolver.py)
+#### [NEW] [test_call_graph_builder.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/unit/callgraph/test_call_graph_builder.py)
+#### [NEW] [test_call_graph_benchmark.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/tests/benchmark/test_call_graph_benchmark.py)
+#### [NEW] [demo_phase4.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/demo_phase4.py)
+
+---
+
+### Component 6: Documentation
+
+#### [NEW] [phase-4-call-graph.md](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/docs/architecture/phase-4-call-graph.md)
+#### [NEW] [ADR-004-call-graph-architecture.md](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/docs/decisions/ADR-004-call-graph-architecture.md)
+
+---
+
+## Verification Plan
+
+### Automated Tests
+1. **Backend Test Suite**: Run `python -m pytest` across all unit, integration, and benchmark tests.
+2. **20,000+ Call Sites Benchmark**: Run `test_call_graph_benchmark.py`.
+3. **Frontend Production Build**: Run `npm run build` in `apps/web`.
+
+### Manual / E2E Verification
+1. Run `python demo_phase4.py` against running FastAPI backend to trigger a full scan through Phase 1 $\rightarrow$ Phase 2 $\rightarrow$ Phase 3 $\rightarrow$ Phase 4 and query call graph endpoints.
+2. Inspect web UI dashboard rendering at `http://localhost:3002/scans/{scan_id}` with `browser_subagent`.

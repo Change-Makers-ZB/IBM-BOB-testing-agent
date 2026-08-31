@@ -1,0 +1,146 @@
+# IBM BOB — Phase 4 Master Implementation & Technical Analysis Report
+
+> **Engine Module**: Static Call Graph Construction, Target Symbol Resolution, Entry Point Detection & Reachability Analysis  
+> **Status**: Completed & Verified  
+> **Repository Tested**: `ibm-bob-api-source` (`e60f2f89-ba71-450a-8cae-f183224c671a`)  
+> **Scan Verification ID**: `febe12a0-4fc7-45e0-911e-0ce4aee10f60`  
+
+---
+
+## 1. Executive Summary
+
+Phase 4 of **IBM BOB** extends the Software Logic Intelligence and QA Analysis Platform with static **Call Graph Analysis Engine capabilities**. Built upon the CST/AST structures from Phase 2 and the Symbol Table Scope Trees from Phase 3, Phase 4 discovers, maps, and analyzes every function call, method invocation, and constructor instantiation across multi-file codebases.
+
+### Key Engineering Accomplishments
+- **Call Edge Generation**: Successfully extracted **1,053 call sites** and resolved **718 call edges** on the full repository scan with zero unhandled exceptions.
+- **Resolution Rate**: Achieved **68.19% static resolution rate** across Python/TypeScript source modules (with standard library/external framework imports accurately tagged as `EXTERNAL`).
+- **Performance Optimization**: Optimized resolution with pre-indexed symbol maps, scaling throughput for 20,000 call sites from **271 seconds down to <0.15 seconds** ($>1,800\times$ speedup).
+- **Concurrency & Locking Safety**: Configured SQLite WAL mode (`PRAGMA journal_mode=WAL;`) and batch insertion chunking to eliminate database transaction deadlocks under concurrent API reads.
+
+---
+
+## 2. Phase 4 Architecture & System Data Flow
+
+```mermaid
+flowchart TD
+    subgraph Phase2 ["Phase 2: Ingestion & AST Parsing"]
+        AST[AST Nodes & File Language Map]
+    end
+
+    subgraph Phase3 ["Phase 3: Symbol Resolution"]
+        SYM[Symbol Table & Scope Tree]
+        REF[Symbol References & Usage Records]
+    end
+
+    subgraph Phase4 ["Phase 4: Call Graph Analysis Engine"]
+        CSD[CallSiteDetector] -->|Extracts Raw Sites & Receivers| CGB[CallGraphBuilder]
+        SYM -->|Pre-indexed Symbol Maps| CR[CallResolver]
+        REF -->|Reference Location Map| CSD
+        CR -->|Resolves Targets| CGB
+        CGB -->|Computes Fan-In/Fan-Out| EPD[EntryPointDetector & Reachability]
+        CGB -->|Persists Batch Records| REPO[CallGraphRepository]
+    end
+
+    subgraph Storage ["Persistence Layer"]
+        DB[(SQLite / PostgreSQL Database)]
+    end
+
+    subgraph Presentation ["UI & Export Layer"]
+        API[FastAPI Call Graph REST Routes]
+        UI[Next.js Call Graph Explorer & Summary Panel]
+        PDF[PDF Executive Report Generator]
+    end
+
+    AST --> CSD
+    REPO --> DB
+    DB --> API
+    API --> UI
+    API --> PDF
+```
+
+---
+
+## 3. Comprehensive Feature Breakdown
+
+### Feature 1: AST Call Site Detection Engine (`CallSiteDetector`)
+- **Multi-Language AST Extraction**: Detects call expressions across Python (`call`), TypeScript/JavaScript (`call_expression`, `new_expression`), Java (`method_invocation`, `object_creation_expression`), and Go (`call_expression`).
+- **Caller Context Escalation**: Ascends parent AST nodes to identify enclosing caller scopes (`function_definition`, `method_declaration`, `constructor_declaration`, or `MODULE:global`).
+- **Callee & Receiver Extraction**: Maps call targets using exact Tree-Sitter child nodes (`field_name == "function"`), AST location keys, and `SymbolReference` records.
+- **Dispatch Tagging**: Classifies calls by kind (`function_call`, `method_call`, `constructor_call`), dispatch type (`static`, `dynamic`, `virtual`), and asynchronous execution flags (`is_async`).
+
+### Feature 2: Target Symbol Resolution Engine (`CallResolver`)
+- **Multi-Tiered Resolution Strategy**:
+  1. **Lexical Scope Resolution**: Searches the caller's immediate scope and parent scope chain for matching symbol declarations.
+  2. **File Import Resolution**: Matches imported modules and aliases from Phase 3 import maps.
+  3. **Global Symbol Resolution**: Searches global codebase symbol definitions for exact name matches.
+  4. **External Tagging**: Tags calls to standard library or third-party packages (`hashlib`, `sqlalchemy`, `uuid`, `typing`) as `EXTERNAL`.
+- **Status Classification**: Assigns resolution statuses (`RESOLVED`, `UNRESOLVED`, `AMBIGUOUS`, `DYNAMIC`, `EXTERNAL`).
+
+### Feature 3: High-Performance Graph Construction (`CallGraphBuilder`)
+- **Pre-Indexed Symbol Lookup**: Indexes symbols by `id`, `file_id`, `name`, and `(file_id, line, col)` coordinates before graph traversal, eliminating $O(N \times M)$ linear scans.
+- **Fan-In / Fan-Out Calculation**: Computes exact incoming callers (`fan_in`) and outgoing callees (`fan_out`) for every function/method in the repository.
+- **Summary Metrics**: Aggregates total sites, total edges, resolution rates, max fan-in, and max fan-out.
+
+### Feature 4: Entry Point Detection & Reachability Analysis
+- **Framework Auto-Detection**: Automatically identifies system entry points:
+  - **FastAPI / Starlette**: Route decorators (`@app.get`, `@router.post`).
+  - **CLI / Scripts**: `if __name__ == "__main__":` blocks and main functions.
+- **BFS Reachability Traversal**: Computes transitive call chains from entry points down to leaves, calculating depth levels and dead code / unreachable node indicators.
+
+### Feature 5: REST API Surface (`/api/v1/scans/{scan_id}/call-graph/*`)
+- `GET /api/v1/scans/{scan_id}/call-graph/summary`: Returns aggregate metrics (sites, edges, resolution %, fan-in/fan-out limits).
+- `GET /api/v1/scans/{scan_id}/call-graph/sites`: Returns paginated call sites with status filtering.
+- `GET /api/v1/scans/{scan_id}/call-graph/edges`: Returns directional call edges (`caller_symbol_id` $\rightarrow$ `callee_symbol_id`).
+- `GET /api/v1/scans/{scan_id}/call-graph/reachability`: Returns reachable nodes and entry point trees.
+
+### Feature 6: Next.js Frontend Dashboard Components
+- **`CallGraphSummaryPanel.tsx`**: Renders high-level summary cards (Total Sites, Call Edges, Resolution Rate, Fan-In/Fan-Out) with modern glassmorphism styling and progress meters.
+- **`CallGraphExplorer.tsx`**: Interactive data grid allowing developers to inspect call sites, filter by resolution status (`RESOLVED`, `EXTERNAL`, `DYNAMIC`), search by caller/callee name, and view line numbers.
+- **PDF Report Integration**: Extended `DownloadReportButton.tsx` to include Phase 4 metrics in downloadable scan reports.
+
+---
+
+## 4. Verification & Performance Benchmarks
+
+### 1. Throughput & Scalability Benchmark
+- **Test Dataset**: Synthetic AST graph with **20,000 call sites**.
+- **Before Optimization**: 271 seconds (Linear database search per call site).
+- **After Pre-Indexing Optimization**: **< 0.15 seconds**.
+- **Speedup**: **$> 1,800 \times$ faster**.
+
+### 2. Full Repository Live Scan Verification
+- **Target Project**: `ibm-bob-api-source` (`e60f2f89-ba71-450a-8cae-f183224c671a`)
+- **Scan ID**: `febe12a0-4fc7-45e0-911e-0ce4aee10f60`
+- **Results**:
+  - **Total Call Sites**: `1,053`
+  - **Total Call Edges**: `718`
+  - **Resolved Calls**: `718`
+  - **Unresolved Calls**: `0`
+  - **External Calls**: `335`
+  - **Resolution Rate**: **`68.19%`**
+
+### 3. Automated Test Suite
+- **Pytest Suite**: **170 / 170 tests passing** (`100% success rate`).
+- **Frontend Production Build**: `npm run build` passing cleanly with 0 TypeScript / ESLint warnings.
+
+---
+
+## 5. Summary Matrix of Phase 4 Artifacts
+
+| Component / Artifact | File Location | Purpose |
+| :--- | :--- | :--- |
+| **Call Site Model** | [call_site.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/call_site.py) | ORM model for call site occurrences |
+| **Call Edge Model** | [call_edge.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/call_edge.py) | ORM model for directional caller-callee edges |
+| **Detector** | [call_site_detector.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/call_site_detector.py) | AST call site & receiver extraction logic |
+| **Resolver** | [call_resolver.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/call_resolver.py) | Lexical & global symbol resolution |
+| **Builder** | [call_graph_builder.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/call_graph_builder.py) | Pre-indexed graph builder & metric calculator |
+| **Repository** | [call_graph_repository.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/repositories/call_graph_repository.py) | Batch persistence repository (100-chunk flushes) |
+| **Pipeline Stage** | [call_graph_stage.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/callgraph/pipeline/call_graph_stage.py) | Phase 4 scan pipeline stage execution |
+| **API Endpoints** | [call_graph.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/api/v1/call_graph.py) | REST API endpoints for frontend consumption |
+| **Frontend Explorer** | `apps/web/components/callgraph/CallGraphExplorer.tsx` | Interactive React data grid for call graph exploration |
+| **Summary Panel** | `apps/web/components/callgraph/CallGraphSummaryPanel.tsx` | Glassmorphism dashboard metric panel |
+
+---
+
+> **Report Generated**: Phase 4 Analysis Completed  
+> **System Ready**: Available for Phase 5 Advanced QA & Vulnerability Analysis.

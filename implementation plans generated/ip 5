@@ -1,0 +1,148 @@
+# Phase 5 — Control Flow Intelligence Engine Implementation Plan
+
+Implement Phase 5 of IBM BOB: a deterministic Control Flow Graph (CFG) Construction Engine, Basic Block Extractor, Dominator & Post-Dominator Analyzer, Bounded Path Enumerator, Cyclomatic Complexity Metrics Calculator, REST API, and Next.js Dashboard Visualizer.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Deterministic Static Analysis Guarantee**: Control Flow Graph (CFG) construction is strictly static, derived from AST structures, statement semantics, loop headers, and exception handlers. No LLM or dynamic execution is used to construct or guess CFGs.
+
+> [!NOTE]
+> **Phase Pipeline Order**: Phase 5 runs as Stage 5 (`cfg`) in the `ScanService` pipeline immediately after Phase 4 (`call_graph`), associating every CFG with the active `scan_id` and corresponding `symbol_id`.
+
+## Open Questions
+
+None. All requirements, data schemas, API routes, and visualization components are fully specified in the Phase 5 Master Prompt.
+
+---
+
+## Proposed Changes
+
+### 1. Database ORM Models (`apps/api/app/models/`)
+
+#### [NEW] [cfg.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/cfg.py)
+Define SQLAlchemy models for Phase 5 persistence:
+- `ControlFlowGraph`: `id`, `scan_id`, `symbol_id`, `file_id`, `name`, `entry_block_id`, `exit_block_id`, `total_blocks`, `total_edges`, `total_branches`, `cyclomatic_complexity`, `has_unreachable_blocks`, `metadata`
+- `CFGBlock`: `id`, `cfg_id`, `sequence_number`, `node_ids` (JSON), `statement_count`, `start_line`, `start_column`, `end_line`, `end_column`, `block_type` (`ENTRY`, `NORMAL`, `CONDITION`, `LOOP_HEADER`, `LOOP_BODY`, `LOOP_EXIT`, `SWITCH`, `CASE`, `EXCEPTION`, `FINALLY`, `RETURN`, `THROW`, `BREAK`, `CONTINUE`, `EXIT`, `UNREACHABLE`, `ASYNC`, `GENERATOR`), `is_entry`, `is_exit`, `metadata`
+- `CFGEdge`: `id`, `cfg_id`, `source_block_id`, `target_block_id`, `edge_type` (`SEQUENTIAL`, `TRUE_BRANCH`, `FALSE_BRANCH`, `LOOP_BACK`, `LOOP_EXIT`, `BREAK`, `CONTINUE`, `RETURN`, `THROW`, `EXCEPTION`, `CATCH`, `FINALLY`, `CASE`, `DEFAULT`, `MATCH`, `SHORT_CIRCUIT_TRUE`, `SHORT_CIRCUIT_FALSE`, `CONDITIONAL`, `ASYNC`, `GENERATOR`), `condition`, `condition_node_id`, `label`, `source_location`, `target_location`, `metadata`
+- `CFGBranch`: `id`, `cfg_id`, `condition_node_id`, `branch_type`, `true_target_block_id`, `false_target_block_id`, `source_line`, `source_column`, `metadata`
+- `CFGLoop`: `id`, `cfg_id`, `header_block_id`, `body_block_ids` (JSON), `exit_block_ids` (JSON), `back_edge_ids` (JSON), `nesting_level`, `metadata`
+
+#### [MODIFY] [__init__.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/models/__init__.py)
+Register new CFG ORM models.
+
+---
+
+### 2. Core CFG Domain & Analysis Engine (`apps/api/app/analysis/controlflow/`)
+
+#### [NEW] [cfg_model.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/cfg_model.py)
+Dataclasses for in-memory graph manipulation before database batch persistence:
+- `BasicBlock`, `ControlFlowEdge`, `ControlFlowGraph`, `ControlTransfer`, `Branch`, `Loop`, `PathCondition`, `CFGMetric`, `CFGDiagnostic`
+
+#### [NEW] [semantics/](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/semantics/)
+Language semantics abstraction interface and implementations:
+- `base_semantics.py`: Abstract `ControlFlowSemantics` defining statement types, branch constructs, loop semantics, exception structures, and return/yield/await nodes.
+- `python_semantics.py`: Semantics for Python (`if`, `elif`, `else`, `while`, `for`, `try/except/finally`, `with`, `raise`, `return`, `async/await`, `yield`, `match`, short-circuit `and`/`or`, ternary).
+- `javascript_semantics.py`: Semantics for JS/TS (`if/else`, `switch`, `for`, `for...of`, `for...in`, `while`, `do...while`, `try/catch/finally`, `throw`, `return`, `async/await`, `yield`, `&&`/`||`, ternary).
+- `java_semantics.py`: Semantics for Java/C#/Go/C++.
+
+#### [NEW] [cfg_builder.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/cfg_builder.py)
+Standard CFG Builder (`CFGBuilder`, `ASTCFGBuilder`):
+- Traverses executable unit AST nodes.
+- Splits basic blocks at entry, exit, branch conditions, loop headers, return, throw, break, continue, yield, await.
+- Builds explicit `TRUE_BRANCH` / `FALSE_BRANCH` edges, loop back-edges, exception edges, finally blocks, short-circuit boolean branches (`and`/`or`), and ternary expression joins.
+- Detects unreachable basic blocks disconnected from `ENTRY`.
+
+#### [NEW] [dominators.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/dominators.py)
+Dominator and Post-Dominator calculation algorithms:
+- Computes `dominators(B)`, `immediate_dominator(B)`, and `dominator_tree`.
+- Computes `post_dominators(B)`, `immediate_post_dominator(B)`, and `post_dominator_tree`.
+
+#### [NEW] [loop_analyzer.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/loop_analyzer.py)
+Natural loop detection algorithm:
+- Identifies back-edges (`target` dominates `source`), loop header blocks, loop bodies via reverse DFS, exit blocks, and nesting depth levels.
+
+#### [NEW] [path_analyzer.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/path_analyzer.py)
+Bounded path traversal engine:
+- Implements `find_all_paths(start, end, max_depth, max_paths, timeout)`, `is_reachable`, `count_paths`.
+- Protects against path explosion using cycle detection and memoization.
+
+#### [NEW] [metrics.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/metrics.py)
+Metrics calculator:
+- Cyclomatic Complexity: $M = E - N + 2P$ (where $E$ = edges, $N$ = blocks, $P$ = connected components).
+- Risk categorization (`LOW`, `MEDIUM`, `HIGH`, `VERY_HIGH`).
+
+#### [NEW] [pipeline/cfg_stage.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/analysis/controlflow/pipeline/cfg_stage.py)
+Phase 5 Pipeline Stage (`ControlFlowAnalysisStage`):
+- Fetches AST nodes and executable unit symbols for the scan.
+- Builds CFGs per function/method.
+- Calculates dominators, loops, and metrics.
+- Persists all records via `CFGRepository`.
+
+---
+
+### 3. Repository & Service Layer (`apps/api/app/repositories/` & `services/`)
+
+#### [NEW] [cfg_repository.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/repositories/cfg_repository.py)
+Database repository for saving and querying CFGs with batch chunking (100 items per flush).
+
+#### [MODIFY] [scan_service.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/services/scan_service.py)
+Integrate `ControlFlowAnalysisStage` into `ScanService.run_scan` as Stage 5.
+
+---
+
+### 4. REST API Routes & Schemas (`apps/api/app/api/v1/` & `schemas/`)
+
+#### [NEW] [cfg.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/schemas/cfg.py)
+Pydantic response models for CFG summary, blocks, edges, branches, loops, paths, dominators, and metrics.
+
+#### [NEW] [control_flow.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/api/v1/control_flow.py)
+Endpoints:
+- `GET /api/v1/scans/{scan_id}/cfg/summary`
+- `GET /api/v1/scans/{scan_id}/cfgs`
+- `GET /api/v1/symbols/{symbol_id}/cfg`
+- `GET /api/v1/cfgs/{cfg_id}`
+- `GET /api/v1/cfgs/{cfg_id}/blocks`
+- `GET /api/v1/cfgs/{cfg_id}/edges`
+- `GET /api/v1/cfgs/{cfg_id}/branches`
+- `GET /api/v1/cfgs/{cfg_id}/loops`
+- `GET /api/v1/cfgs/{cfg_id}/dominators`
+- `GET /api/v1/cfgs/{cfg_id}/post-dominators`
+- `GET /api/v1/cfgs/{cfg_id}/paths`
+- `GET /api/v1/cfgs/{cfg_id}/metrics`
+
+#### [MODIFY] [main.py](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/api/app/main.py)
+Mount Phase 5 Control Flow API routers.
+
+---
+
+### 5. Frontend Dashboard Components (`apps/web/components/cfg/`)
+
+#### [NEW] [CFGSummaryPanel.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/cfg/CFGSummaryPanel.tsx)
+Dashboard summary panel displaying Total CFGs, Basic Blocks, Edges, Branches, Loops, Unreachable Blocks, and Average Complexity.
+
+#### [NEW] [CFGExplorer.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/components/cfg/CFGExplorer.tsx)
+Interactive Control Flow Graph viewer allowing developers to select a function, view its CFG blocks/edges, inspect conditions, find bounded execution paths, and view dominator relationships.
+
+#### [MODIFY] [page.tsx](file:///c:/Users/User/Desktop/IBM/IBM-BOB-testing-agent/ibm-bob/apps/web/app/(shell)/scans/[scanId]/page.tsx)
+Embed Phase 5 Control Flow tab and components into scan report page.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- Run `python -m pytest tests/unit/controlflow/` covering:
+  - Sequential blocks, `if`/`else`/`elif`, ternary expressions, short-circuit `and`/`or` logic.
+  - `while` loops, `for` loops, `break`, `continue`, nested loops.
+  - `try`/`except`/`finally`, `return` in `try`, `raise`/`throw`.
+  - Dominator & Post-Dominator trees.
+  - Natural loop detection & nesting.
+  - Bounded path search & path explosion limits.
+  - Cyclomatic complexity ($M = E - N + 2$).
+- Run full regression suite `python -m pytest` (Phases 1–5, 170+ tests).
+
+### Live E2E Verification
+- Run `python demo_phase5.py` to trigger a full scan on `ibm-bob-api-source`.
+- Verify total CFGs generated, basic block count, edges, branches, and cyclomatic complexity.
+- Verify live dashboard at `http://localhost:3000/scans/[scanId]`.
