@@ -60,11 +60,11 @@ export function Sidebar() {
       <div className="px-4 py-4 border-t border-gray-800/60">
         <div className="glass-card p-3">
           <div className="flex items-center gap-2 mb-1">
-            <Layers className="w-3.5 h-3.5 text-brand-400" />
-            <span className="text-xs font-semibold text-brand-400">Phase 1</span>
+            <Layers className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="text-xs font-semibold text-cyan-400">Phase 8 Active</span>
           </div>
-          <p className="text-[10px] text-gray-500 leading-relaxed">
-            Repository Ingestion Pipeline active. AST parsing coming in Phase 2.
+          <p className="text-[10px] text-gray-400 leading-relaxed">
+            Logic Intelligence Engine (LIE) & Behavioral Analysis Active.
           </p>
         </div>
       </div>

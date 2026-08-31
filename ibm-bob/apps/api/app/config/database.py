@@ -27,21 +27,30 @@ class Base(DeclarativeBase):
     pass
 
 
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+
+@event.listens_for(Engine, "connect")
+def set_sqlite_pragma(dbapi_connection, connection_record):
+    try:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.close()
+    except Exception:
+        pass
+
 def _build_engine():
     settings = get_settings()
     url = settings.DATABASE_URL
 
-    # SQLite (tests/dev) does not support pool_size / max_overflow.
-    # Use StaticPool so all connections share the same in-process connection,
-    # which avoids SQLite's "database is locked" error when background tasks
-    # open a second session while the request session is still alive.
     is_sqlite = url.startswith("sqlite")
     if is_sqlite:
         from sqlalchemy.pool import StaticPool
         return create_async_engine(
             url,
             echo=False,
-            connect_args={"check_same_thread": False},
+            connect_args={"check_same_thread": False, "timeout": 30.0},
             poolclass=StaticPool,
         )
     return create_async_engine(

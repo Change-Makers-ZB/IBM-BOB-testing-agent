@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     # Database
     # -------------------------------------------------------------------------
     DATABASE_URL: str = (
-        "postgresql+asyncpg://ibmbob:changeme_in_production@localhost:5432/ibmbob"
+        "sqlite+aiosqlite:///./ibmbob_dev.db"
     )
 
     # -------------------------------------------------------------------------
@@ -88,6 +88,15 @@ class Settings(BaseSettings):
     MAX_TOTAL_REPOSITORY_SIZE_BYTES: int = 2_147_483_648  # 2 GB
     MAX_FILES: int = 100_000
     MAX_DIRECTORY_DEPTH: int = 50
+
+    # -------------------------------------------------------------------------
+    # Phase 2: AST Engine
+    # -------------------------------------------------------------------------
+    MAX_PARSE_WORKERS: int = 4                     # concurrent parse threads
+    AST_MAX_FILE_SIZE_BYTES: int = 10_485_760      # 10 MB — stricter than ingestion
+    AST_MAX_NODE_COUNT: int = 500_000              # safety cap per file
+    AST_STORE_RAW_NODES: bool = True               # set False to skip CST storage
+    ENGINE_VERSION: str = "0.2.0"                  # stored in ParserRun for reproducibility
 
     # -------------------------------------------------------------------------
     # Validation

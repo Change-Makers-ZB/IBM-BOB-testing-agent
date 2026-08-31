@@ -163,7 +163,7 @@ class ScanService:
 
         # Small sleep so the request session fully releases before we open ours.
         # Especially important with SQLite's StaticPool shared connection.
-        await asyncio.sleep(0.1)
+        await asyncio.sleep(0.3)
 
         async with AsyncSessionLocal() as session:
             scan_repo = ScanRepository(session)
@@ -254,11 +254,105 @@ class ScanService:
                 manifest_summary = {k: v for k, v in manifest_dict.items() if k != "file_records"}
                 await scan_repo.save_manifest(scan, manifest_summary)
 
-                # Mark complete
+                # ─────────────────────────────────────────────────────────────────────
+                # PHASE 2: AST Parse Stage
+                # ─────────────────────────────────────────────────────────────────────
                 await scan_repo.update_status(
-                    scan, ScanStatus.COMPLETED, stage=ScanStage.PERSIST_RESULTS, progress=100
+                    scan, ScanStatus.RUNNING, stage=ScanStage.AST_PARSE, progress=85
                 )
                 await session.commit()
+
+                from app.analysis.ast.pipeline.ast_parse_stage import ASTParseStage
+                from app.analysis.ast.pipeline.analysis_stage import StageContext
+
+                ast_stage = ASTParseStage(session)
+                await ast_stage.execute(StageContext(scan_id=scan.id, repository_id=repo.id))
+
+                # ─────────────────────────────────────────────────────────────────────
+                # PHASE 3: Symbol Intelligence Stage
+                # ─────────────────────────────────────────────────────────────────────
+                await scan_repo.update_status(
+                    scan, ScanStatus.RUNNING, stage=ScanStage.SYMBOL_INDEX, progress=95
+                )
+                await session.commit()
+
+                from app.analysis.symbol.pipeline.symbol_stage import SymbolAnalysisStage
+
+                symbol_stage = SymbolAnalysisStage(session)
+                await symbol_stage.execute(scan.id)
+
+                # ─────────────────────────────────────────────────────────────────────
+                # ─────────────────────────────────────────────────────────────────────
+                # PHASE 4: Call Graph Intelligence Stage
+                # ─────────────────────────────────────────────────────────────────────
+                await scan_repo.update_status(
+                    scan, ScanStatus.RUNNING, stage=ScanStage.CALL_GRAPH, progress=97
+                )
+                await session.commit()
+
+                from app.analysis.callgraph.pipeline.call_graph_stage import CallGraphAnalysisStage
+
+                call_graph_stage = CallGraphAnalysisStage(session)
+                await call_graph_stage.execute(scan.id)
+
+                # ─────────────────────────────────────────────────────────────────────
+                # PHASE 5: Control Flow Intelligence Stage
+                # ─────────────────────────────────────────────────────────────────────
+                await scan_repo.update_status(
+                    scan, ScanStatus.RUNNING, stage=ScanStage.CFG, progress=99
+                )
+                await session.commit()
+
+                from app.analysis.controlflow.pipeline.cfg_stage import ControlFlowAnalysisStage
+
+                cfg_stage = ControlFlowAnalysisStage(session)
+                await cfg_stage.execute(scan.id)
+
+                # ─────────────────────────────────────────────────────────────────────
+                # PHASE 6: Data Flow Intelligence Stage
+                # ─────────────────────────────────────────────────────────────────────
+                await scan_repo.update_status(
+                    scan, ScanStatus.RUNNING, stage=ScanStage.DATA_FLOW, progress=98
+                )
+                await session.commit()
+
+                from app.analysis.dataflow.pipeline.data_flow_stage import DataFlowAnalysisStage
+
+                data_flow_stage = DataFlowAnalysisStage(session)
+                await data_flow_stage.execute(scan.id)
+
+                # ─────────────────────────────────────────────────────────────────────
+                # PHASE 7: Unified Code Knowledge Graph (UCKG) Stage
+                # ─────────────────────────────────────────────────────────────────────
+                await scan_repo.update_status(
+                    scan, ScanStatus.RUNNING, stage=ScanStage.KNOWLEDGE_GRAPH, progress=99
+                )
+                await session.commit()
+
+                from app.analysis.uckg.pipeline.uckg_stage import KnowledgeGraphAnalysisStage
+
+                uckg_stage = KnowledgeGraphAnalysisStage(session)
+                await uckg_stage.execute(scan.id, repo.id)
+
+                # ─────────────────────────────────────────────────────────────────────
+                # PHASE 8: Logic Intelligence Stage
+                # ─────────────────────────────────────────────────────────────────────
+                await scan_repo.update_status(
+                    scan, ScanStatus.RUNNING, stage=ScanStage.LOGIC_ANALYSIS, progress=99
+                )
+                await session.commit()
+
+                from app.analysis.logic.pipeline.logic_stage import LogicAnalysisStage
+
+                logic_stage = LogicAnalysisStage(session)
+                await logic_stage.execute(str(scan.id), str(repo.id), str(repo.project_id) if repo.project_id else None)
+
+                # Mark complete
+                await scan_repo.update_status(
+                    scan, ScanStatus.COMPLETED, stage=ScanStage.LOGIC_ANALYSIS, progress=100
+                )
+                await session.commit()
+
 
                 log.info(
                     "scan_completed",

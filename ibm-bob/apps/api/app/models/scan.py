@@ -44,6 +44,7 @@ class ScanStage(str, Enum):
     CALL_GRAPH = "call_graph"
     CFG = "cfg"
     DATA_FLOW = "data_flow"
+    KNOWLEDGE_GRAPH = "knowledge_graph"
     LOGIC_ANALYSIS = "logic_analysis"
     AI_REASONING = "ai_reasoning"
     TEST_GENERATION = "test_generation"

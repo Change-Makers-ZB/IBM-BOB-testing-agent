@@ -17,7 +17,9 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import health, projects, repositories, scans
+from app.api.v1 import ai, ast, call_graph, control_flow, data_flow, defects, execution, health, knowledge_graph, logic, modules, predictions, projects, qa, quality, releases, repairs, reports, repositories, runtime, scans, symbols, test_engine
+
+
 from app.common.exceptions import (
     IngestionError,
     InvalidRepositoryError,
@@ -167,6 +169,37 @@ def create_application() -> FastAPI:
     app.include_router(projects.router, prefix="/api/v1", tags=["Projects"])
     app.include_router(repositories.router, prefix="/api/v1", tags=["Repositories"])
     app.include_router(scans.router, prefix="/api/v1", tags=["Scans"])
+    app.include_router(ast.router, prefix="/api/v1", tags=["AST"])
+    app.include_router(symbols.router, prefix="/api/v1", tags=["Symbols"])
+    app.include_router(symbols.scans_router, prefix="/api/v1", tags=["Symbols"])
+    app.include_router(modules.router, prefix="/api/v1", tags=["Modules"])
+    app.include_router(call_graph.router, prefix="/api/v1", tags=["Call Graph"])
+    app.include_router(call_graph.scans_router, prefix="/api/v1", tags=["Call Graph"])
+    app.include_router(call_graph.symbols_router, prefix="/api/v1", tags=["Call Graph"])
+    app.include_router(control_flow.router, prefix="/api/v1", tags=["Control Flow"])
+    app.include_router(control_flow.scans_router, prefix="/api/v1", tags=["Control Flow"])
+    app.include_router(control_flow.symbols_router, prefix="/api/v1", tags=["Control Flow"])
+    app.include_router(data_flow.router, prefix="/api/v1", tags=["Data Flow"])
+    app.include_router(data_flow.scans_router, prefix="/api/v1", tags=["Data Flow"])
+    app.include_router(data_flow.symbols_router, prefix="/api/v1", tags=["Data Flow"])
+    app.include_router(data_flow.functions_router, prefix="/api/v1", tags=["Data Flow"])
+    app.include_router(data_flow.cfgs_router, prefix="/api/v1", tags=["Data Flow"])
+    app.include_router(knowledge_graph.router, prefix="/api/v1", tags=["Knowledge Graph"])
+    app.include_router(knowledge_graph.scans_router, prefix="/api/v1", tags=["Knowledge Graph"])
+    app.include_router(logic.router, prefix="/api/v1", tags=["Logic Intelligence"])
+    app.include_router(ai.router, prefix="/api/v1", tags=["AI Code Reasoning Engine"])
+    app.include_router(qa.router, prefix="/api/v1", tags=["QA Intelligence Engine"])
+    app.include_router(test_engine.router, prefix="/api/v1", tags=["Intelligent Test Engine"])
+    app.include_router(execution.router, prefix="/api/v1", tags=["Secure Test Execution Engine"])
+    app.include_router(defects.router, prefix="/api/v1", tags=["Defect Intelligence Engine"])
+    app.include_router(repairs.router, prefix="/api/v1", tags=["Intelligent Code Repair Engine"])
+    app.include_router(quality.router, prefix="/api/v1", tags=["Continuous Quality Intelligence Engine"])
+    app.include_router(releases.router, prefix="/api/v1", tags=["Release Intelligence Engine"])
+    app.include_router(runtime.router, prefix="/api/v1", tags=["Runtime Intelligence Engine"])
+    app.include_router(predictions.router, prefix="/api/v1", tags=["Predictive Quality Engine"])
+    app.include_router(reports.router, prefix="/api/v1", tags=["Reports"])
+
+
 
     return app
 

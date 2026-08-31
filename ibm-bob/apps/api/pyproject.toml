@@ -34,6 +34,26 @@ dependencies = [
     "tenacity>=8.3.0",
     "structlog>=24.2.0",
     "rich>=13.7.0",
+
+    # Phase 2: AST / CST Engine — Tree-sitter core
+    "tree-sitter>=0.21.0",
+
+    # Phase 2: Level-1 language grammars
+    "tree-sitter-python>=0.21.0",
+    "tree-sitter-javascript>=0.21.0",
+    "tree-sitter-typescript>=0.21.0",
+    "tree-sitter-java>=0.21.0",
+    "tree-sitter-c-sharp>=0.21.0",
+    "tree-sitter-go>=0.21.0",
+    "tree-sitter-cpp>=0.21.0",
+
+    # Phase 2: Level-2 language grammars (best-effort; may be partial)
+    "tree-sitter-html>=0.20.0",
+    "tree-sitter-css>=0.21.0",
+
+    # Phase 2: Level-2 structural parsers
+    "sqlglot>=25.0.0",
+    "pyyaml>=6.0.0",
 ]
 
 [project.optional-dependencies]

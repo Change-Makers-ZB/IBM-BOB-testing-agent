@@ -14,8 +14,9 @@ import {
   FileX,
   ArrowLeft,
   Cpu,
+  Download,
 } from 'lucide-react';
-import { scansApi } from '@/lib/api';
+import { astApi, modulesApi, reportsApi, scansApi, symbolsApi } from '@/lib/api';
 import {
   cn,
   formatBytes,
@@ -26,7 +27,35 @@ import {
   statusColor,
 } from '@/lib/utils';
 import ScanPoller from './ScanPoller';
-import DownloadReportButton from './DownloadReportButton';
+import DownloadMenu from './DownloadMenu';
+import { ASTSummaryPanel } from '@/components/ast/ASTSummaryPanel';
+import { ParserStatusTable } from '@/components/ast/ParserStatusTable';
+import { FileExplorer } from '@/components/ast/FileExplorer';
+import { ResolutionSummaryPanel } from '@/components/symbols/ResolutionSummaryPanel';
+import { SymbolExplorer } from '@/components/symbols/SymbolExplorer';
+import { ModuleDependencyView } from '@/components/symbols/ModuleDependencyView';
+import { CallGraphSummaryPanel } from '@/components/callgraph/CallGraphSummaryPanel';
+import { CallGraphExplorer } from '@/components/callgraph/CallGraphExplorer';
+
+import { CFGSummaryPanel } from '@/components/cfg/CFGSummaryPanel';
+import { CFGExplorer } from '@/components/cfg/CFGExplorer';
+import { DataFlowSummaryPanel } from '@/components/dataflow/DataFlowSummaryPanel';
+import { DataFlowExplorer } from '@/components/dataflow/DataFlowExplorer';
+import { KnowledgeGraphSection } from '@/components/knowledgegraph/KnowledgeGraphSection';
+import LogicSummaryPanel from './LogicSummaryPanel';
+import LogicFindingsExplorer from './LogicFindingsExplorer';
+import { AIAnalystPanel } from './AIAnalystPanel';
+import { QADashboardPanel } from './QADashboardPanel';
+import { TestEngineDashboardPanel } from './TestEngineDashboardPanel';
+import ExecutionDashboardPanel from './ExecutionDashboardPanel';
+import DefectDashboardPanel from './DefectDashboardPanel';
+import RepairDashboardPanel from './RepairDashboardPanel';
+import QualityDashboardPanel from './QualityDashboardPanel';
+import ReleaseDashboardPanel from './ReleaseDashboardPanel';
+import RuntimeDashboardPanel from './RuntimeDashboardPanel';
+import PredictiveDashboardPanel from './PredictiveDashboardPanel';
+import ScanTabContainer from './ScanTabContainer';
+
 
 export const dynamic = 'force-dynamic';
 
@@ -78,6 +107,20 @@ function StatCard({
 export default async function ScanPage({ params }: Props) {
   let scan: any = null;
   let manifest: any = null;
+  let astSummary: any = null;
+  let parserStatus: any = null;
+  let resolutionSummary: any = null;
+  let symbolList: any[] = [];
+  let moduleList: any[] = [];
+  let dependencyList: any[] = [];
+  let callGraphSummary: any = null;
+  let callSites: any[] = [];
+  let callEdges: any[] = [];
+  let cfgSummary: any = null;
+  let dataFlowSummary: any = null;
+  let uckgSummary: any = null;
+  let logicSummary: any = null;
+  let logicFindings: any[] = [];
   let fetchError: string | null = null;
 
   try {
@@ -93,6 +136,39 @@ export default async function ScanPage({ params }: Props) {
     } catch {
       // manifest is optional
     }
+    try {
+      astSummary = await astApi.getSummary(params.scanId);
+      const res = await astApi.getParserStatus(params.scanId);
+      parserStatus = res.items;
+    } catch {
+      // AST data optional
+    }
+    try {
+      resolutionSummary = await symbolsApi.getResolutionSummary(params.scanId);
+      const symRes = await symbolsApi.list(params.scanId, 100);
+      symbolList = symRes.symbols;
+      moduleList = await modulesApi.listModules(params.scanId);
+      dependencyList = await modulesApi.listDependencies(params.scanId);
+    } catch {
+      // Phase 3 data optional
+    }
+    try {
+      const { callGraphApi, cfgApi, dataFlowApi, knowledgeGraphApi, logicApi } = await import('@/lib/api');
+      callGraphSummary = await callGraphApi.getSummary(params.scanId);
+      const sitesRes = await callGraphApi.listSites(params.scanId, 100);
+      callSites = sitesRes.call_sites;
+      const edgesRes = await callGraphApi.listEdges(params.scanId, 100);
+      callEdges = edgesRes.edges;
+      cfgSummary = await cfgApi.getSummary(params.scanId);
+      dataFlowSummary = await dataFlowApi.getSummary(params.scanId);
+      uckgSummary = await knowledgeGraphApi.getSummary(params.scanId);
+      logicSummary = await logicApi.getSummary(params.scanId);
+      const findingsRes = await logicApi.getFindings(params.scanId, { limit: 100 });
+      logicFindings = findingsRes.items;
+    } catch {
+      // Phase 4/5/6/7/8 data optional
+    }
+
   }
 
   // API unreachable
@@ -200,21 +276,27 @@ export default async function ScanPage({ params }: Props) {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            {manifest && manifestForClient && (
-              <DownloadReportButton
-                scan={{
-                  id: scan.id,
-                  status: scan.status,
-                  progress: scan.progress,
-                  current_stage: scan.current_stage,
-                  started_at: scan.started_at,
-                  created_at: scan.created_at,
-                  error_message: scan.error_message,
-                }}
-                manifest={manifestForClient}
-              />
-            )}
+          <div className="flex items-center gap-3 flex-shrink-0 flex-wrap">
+            <DownloadMenu
+              scanId={scan.id}
+              scan={{
+                id: scan.id,
+                status: scan.status,
+                progress: scan.progress,
+                current_stage: scan.current_stage,
+                started_at: scan.started_at,
+                created_at: scan.created_at,
+                error_message: scan.error_message,
+              }}
+              manifest={manifestForClient}
+              astSummary={astSummary}
+              resolutionSummary={resolutionSummary}
+              callGraphSummary={callGraphSummary}
+              cfgSummary={cfgSummary}
+              dataFlowSummary={dataFlowSummary}
+              symbols={symbolList}
+              dependencies={dependencyList}
+            />
             <Link
               href="/projects"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium
@@ -299,97 +381,29 @@ export default async function ScanPage({ params }: Props) {
 
       {/* ── Manifest: completed state ────────────────────────────── */}
       {manifest && (
-        <>
-          {/* ── Stats Grid ──────────────────────────────────────── */}
-          <div>
-            <h2 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-indigo-400" />
-              Repository Statistics
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <StatCard label="Total Files"   value={formatNumber(manifest.total_files)}          icon={Layers}   accent="indigo" />
-              <StatCard label="Source Files"  value={formatNumber(manifest.source_files)}         icon={FileCode}  accent="purple" />
-              <StatCard label="Test Files"    value={formatNumber(manifest.test_files)}           icon={Activity}  accent="emerald" />
-              <StatCard label="Config Files"  value={formatNumber(manifest.configuration_files)}  icon={HardDrive} accent="amber" />
-              <StatCard label="Total Lines"   value={formatNumber(manifest.total_lines)}          icon={AlignLeft} accent="sky" />
-              <StatCard label="Total Size"    value={formatBytes(manifest.total_bytes)}           icon={HardDrive} accent="teal" />
-              <StatCard label="Binary Files"  value={formatNumber(manifest.binary_files)}         icon={Binary}    accent="fuchsia" />
-              <StatCard label="Ignored Files" value={formatNumber(manifest.ignored_files)}        icon={FileX}     accent="rose" />
-            </div>
-          </div>
+        <ScanTabContainer
+          scanId={params.scanId}
+          repositoryId={scan.repository_id}
+          manifest={manifest}
+          astSummary={astSummary}
+          parserStatus={parserStatus || []}
+          files={[]}
+          resolutionSummary={resolutionSummary}
 
-          {/* ── Language Distribution ────────────────────────────── */}
-          {processedLangs.length > 0 && (
-            <div className="rounded-2xl bg-gradient-to-b from-[#12111c] to-[#0d0c18] ring-1 ring-white/10 overflow-hidden shadow-xl">
-              {/* Header */}
-              <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-purple-400" />
-                  Language Distribution
-                </h2>
-                <span className="text-xs text-gray-400 font-mono bg-white/5 px-3 py-1 rounded-lg">
-                  {formatNumber(totalLangLines)} total lines
-                </span>
-              </div>
-
-              <div className="p-6 space-y-6">
-                {/* Multi-segment bar */}
-                <div className="h-3 w-full bg-white/5 rounded-full overflow-hidden flex gap-0.5 p-0.5 ring-1 ring-white/10">
-                  {processedLangs.map((lang: any) => (
-                    <div
-                      key={lang.language}
-                      className="h-full transition-all duration-700 first:rounded-l-full last:rounded-r-full hover:opacity-80"
-                      style={{
-                        width: `${Math.max(lang.computedPct, 0.5)}%`,
-                        backgroundColor: languageColor(lang.language),
-                      }}
-                      title={`${lang.language}: ${lang.computedPct.toFixed(1)}% (${formatNumber(lang.line_count)} lines)`}
-                    />
-                  ))}
-                </div>
-
-                {/* Per-language rows */}
-                <div className="space-y-3">
-                  {processedLangs.map((lang: any) => (
-                    <div key={lang.language} className="group">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <div
-                            className="w-3 h-3 rounded-full flex-shrink-0 ring-1 ring-black/20"
-                            style={{ backgroundColor: languageColor(lang.language) }}
-                          />
-                          <span className="text-sm font-semibold text-gray-200">{lang.language}</span>
-                        </div>
-                        <div className="flex items-center gap-4 text-xs text-gray-500">
-                          <span>{formatNumber(lang.file_count)} files</span>
-                          <span className="font-mono">{formatNumber(lang.line_count)} lines</span>
-                          <span
-                            className="text-sm font-bold w-12 text-right"
-                            style={{ color: languageColor(lang.language) }}
-                          >
-                            {lang.computedPct.toFixed(1)}%
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-1.5 bg-white/5 rounded-full overflow-hidden ring-1 ring-white/5">
-                        <div
-                          className="h-full rounded-full transition-all duration-700 group-hover:opacity-80"
-                          style={{
-                            width: `${lang.computedPct}%`,
-                            backgroundColor: languageColor(lang.language),
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* PDF download is handled by DownloadReportButton (opens fresh window) */}
-        </>
+          symbolList={symbolList}
+          moduleList={moduleList}
+          dependencyList={dependencyList}
+          callGraphSummary={callGraphSummary}
+          callSites={callSites}
+          callEdges={callEdges}
+          cfgSummary={cfgSummary}
+          dataFlowSummary={dataFlowSummary}
+          uckgSummary={uckgSummary}
+          logicSummary={logicSummary}
+          logicFindings={logicFindings}
+        />
       )}
+
 
       {/* ── Back link ──────────────────────────────────────────── */}
       <div className="pt-2">
