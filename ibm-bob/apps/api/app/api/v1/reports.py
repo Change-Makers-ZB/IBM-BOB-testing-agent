@@ -22,12 +22,15 @@ router = APIRouter()
 
 def _get_report_path(filename: str) -> Path:
     candidates = [
-        Path(f"C:/Users/User/Desktop/IBM/{filename}"),
+        Path(__file__).resolve().parent.parent.parent / "reports" / filename,
+        Path(__file__).resolve().parent.parent / "reports" / filename,
         Path(__file__).resolve().parents[4] / filename,
         Path(__file__).resolve().parents[3] / filename,
         Path(__file__).resolve().parents[2] / filename,
         Path(__file__).resolve().parents[1] / filename,
         Path.cwd() / filename,
+        Path.cwd() / "ibm-bob" / filename,
+        Path.cwd() / "ibm-bob" / "apps" / "api" / "app" / "reports" / filename,
         Path.cwd().parent / filename,
         Path.cwd().parent.parent / filename,
         Path.cwd().parent.parent.parent / filename,
@@ -739,35 +742,94 @@ async def download_scan_markdown_report(
             detail=f"Scan {scan_id} not found",
         )
 
-    manifest = await scan_repo.get_manifest(scan_id)
-    ast_repo = ASTRepository(db)
-    ast_summary = await ast_repo.get_ast_summary(scan_id)
+    # 1. Manifest
+    manifest_data = scan.manifest or {}
 
-    sym_repo = SymbolRepository(db)
-    res_summary = await sym_repo.get_resolution_summary(scan_id)
+    # 2. Phase 2: AST Summary
+    ast_summary = None
+    try:
+        ast_repo = ASTRepository(db)
+        ast_summary = await ast_repo.get_summary_for_scan(scan_id)
+    except Exception:
+        ast_summary = None
 
-    cg_repo = CallGraphRepository(db)
-    cg_summary = await cg_repo.get_summary(scan_id)
+    # 3. Phase 3: Symbol Resolution Summary
+    res_summary = None
+    try:
+        sym_repo = SymbolRepository(db)
+        res_summary = await sym_repo.get_resolution_summary(scan_id)
+    except Exception:
+        res_summary = None
 
-    cfg_repo = CFGRepository(db)
-    cfg_summary = await cfg_repo.get_cfg_summary(scan_id)
+    # 4. Phase 4: Call Graph Summary
+    cg_summary = None
+    try:
+        cg_repo = CallGraphRepository(db)
+        cg_summary = await cg_repo.get_summary(scan_id)
+    except Exception:
+        cg_summary = None
 
-    df_repo = DataFlowRepository(db)
-    df_summary = await df_repo.get_summary(scan_id)
+    # 5. Phase 5: Control Flow Summary
+    cfg_summary = None
+    try:
+        cfg_repo = CFGRepository(db)
+        cfg_summary = await cfg_repo.get_cfg_summary(scan_id)
+    except Exception:
+        cfg_summary = None
 
-    from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
-    kg_repo = KnowledgeGraphRepository(db)
-    kg_snapshot = await kg_repo.get_snapshot(scan_id)
+    # 6. Phase 6: Data Flow Counts
+    df_definitions = df_uses = df_edges = 0
+    try:
+        from app.models.data_flow import DataDefinitionModel, DataUseModel, DataFlowEdgeModel
+        from sqlalchemy import select, func
+        df_definitions = (await db.execute(select(func.count(DataDefinitionModel.id)).where(DataDefinitionModel.scan_id == str(scan_id)))).scalar() or 0
+        df_uses = (await db.execute(select(func.count(DataUseModel.id)).where(DataUseModel.scan_id == str(scan_id)))).scalar() or 0
+        df_edges = (await db.execute(select(func.count(DataFlowEdgeModel.id)).where(DataFlowEdgeModel.scan_id == str(scan_id)))).scalar() or 0
+    except Exception:
+        df_definitions = df_uses = df_edges = 0
 
-    from app.repositories.logic_repository import LogicRepository
-    logic_repo = LogicRepository(db)
-    logic_metrics = await logic_repo.get_summary_metrics(scan_id)
+    # 7. Phase 7: Knowledge Graph Snapshot
+    kg_snapshot = None
+    try:
+        from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
+        kg_repo = KnowledgeGraphRepository(db)
+        kg_snapshot = await kg_repo.get_snapshot(scan_id)
+    except Exception:
+        kg_snapshot = None
 
+    # 8. Phase 8: Logic Intelligence Metrics
+    logic_metrics = None
+    try:
+        from app.repositories.logic_repository import LogicRepository
+        logic_repo = LogicRepository(db)
+        logic_metrics = await logic_repo.get_summary_metrics(scan_id)
+    except Exception:
+        logic_metrics = None
+
+    # 9. Phase 10: QA Intelligence Summary
+    qa_summary = None
+    try:
+        from app.repositories.qa_repository import QARepository
+        qa_repo = QARepository(db)
+        qa_summary = await qa_repo.get_summary(scan_id)
+    except Exception:
+        qa_summary = None
+
+    # 10. Phase 11: Test Engine Summary
+    test_summary = None
+    try:
+        from app.repositories.test_engine_repository import TestEngineRepository
+        test_repo = TestEngineRepository(db)
+        test_summary = await test_repo.get_summary(scan_id)
+    except Exception:
+        test_summary = None
+
+    scan_short_id = str(scan.id)[:8]
     content_lines = [
         f"# IBM BOB — Master Scan Analysis Report",
         f"",
         f"> **Scan ID**: `{scan.id}`  ",
-        f"> **Status**: `{scan.status.upper()}`  ",
+        f"> **Status**: `{str(scan.status).upper()}`  ",
         f"> **Current Stage**: `{scan.current_stage or 'completed'}`  ",
         f"> **Progress**: `{scan.progress}%`  ",
         f"",
@@ -779,75 +841,80 @@ async def download_scan_markdown_report(
         f"",
     ]
 
-    if manifest:
+    # Phase 1
+    if manifest_data:
         content_lines.extend([
             f"### Phase 1: Repository Ingestion & Manifest Stats",
-            f"- **Total Files**: {manifest.total_files:,}",
-            f"- **Source Files**: {manifest.source_files:,}",
-            f"- **Test Files**: {manifest.test_files:,}",
-            f"- **Total Lines of Code**: {manifest.total_lines:,}",
-            f"- **Total File Size**: {manifest.total_bytes:,} bytes",
+            f"- **Total Files**: {manifest_data.get('total_files', 0):,}",
+            f"- **Source Files**: {manifest_data.get('source_files', 0):,}",
+            f"- **Test Files**: {manifest_data.get('test_files', 0):,}",
+            f"- **Total Lines of Code**: {manifest_data.get('total_lines', 0):,}",
+            f"- **Total File Size**: {manifest_data.get('total_bytes', 0):,} bytes",
             f"",
         ])
 
+    # Phase 2
     if ast_summary:
         content_lines.extend([
             f"### Phase 2: AST Code Intelligence",
-            f"- **Parsed Files**: {ast_summary.parsed_files:,}",
-            f"- **Total AST Nodes**: {ast_summary.total_ast_nodes:,}",
-            f"- **Functions & Methods**: {ast_summary.total_functions:,}",
-            f"- **Classes & Structs**: {ast_summary.total_classes:,}",
-            f"- **Imports**: {ast_summary.total_imports:,}",
-            f"- **Syntax Diagnostics**: {ast_summary.total_syntax_errors:,}",
+            f"- **Parsed Files**: {ast_summary.get('parsed_files', 0):,}",
+            f"- **Total AST Nodes**: {ast_summary.get('total_ast_nodes', 0):,}",
+            f"- **Functions & Methods**: {ast_summary.get('total_functions', 0):,}",
+            f"- **Classes & Structs**: {ast_summary.get('total_classes', 0):,}",
+            f"- **Imports**: {ast_summary.get('total_imports', 0):,}",
+            f"- **Syntax Diagnostics**: {ast_summary.get('total_syntax_errors', 0):,}",
             f"",
         ])
 
+    # Phase 3
     if res_summary:
+        rate = res_summary.get('resolution_rate_percentage', 0.0)
         content_lines.extend([
             f"### Phase 3: Symbol & Scope Resolution Intelligence",
-            f"- **Total Indexed Symbols**: {res_summary.total_symbols:,}",
-            f"- **Total References**: {res_summary.total_references:,}",
-            f"- **Resolved References**: {res_summary.resolved_references:,}",
-            f"- **Unresolved References**: {res_summary.unresolved_references:,}",
-            f"- **Resolution Rate**: {res_summary.resolution_rate_percentage:.1f}%",
+            f"- **Total Indexed Symbols**: {res_summary.get('total_symbols', 0):,}",
+            f"- **Total References**: {res_summary.get('total_references', 0):,}",
+            f"- **Resolved References**: {res_summary.get('resolved_references', 0):,}",
+            f"- **Unresolved References**: {res_summary.get('unresolved_references', 0):,}",
+            f"- **Resolution Rate**: {float(rate):.1f}%",
             f"",
         ])
 
+    # Phase 4
     if cg_summary:
+        cg_rate = cg_summary.get('resolution_rate_percentage', 0.0)
         content_lines.extend([
             f"### Phase 4: Call Graph Intelligence",
-            f"- **Total Call Sites**: {cg_summary.total_call_sites:,}",
-            f"- **Total Call Edges**: {cg_summary.total_call_edges:,}",
-            f"- **Resolved Calls**: {cg_summary.resolved_calls:,}",
-            f"- **Resolution Rate**: {cg_summary.resolution_rate_percentage:.1f}%",
+            f"- **Total Call Sites**: {cg_summary.get('total_call_sites', 0):,}",
+            f"- **Total Call Edges**: {cg_summary.get('total_call_edges', 0):,}",
+            f"- **Resolved Calls**: {cg_summary.get('resolved_calls', 0):,}",
+            f"- **Resolution Rate**: {float(cg_rate):.1f}%",
             f"",
         ])
 
+    # Phase 5
     if cfg_summary:
+        avg_cc = cfg_summary.get('average_cyclomatic_complexity', 1.0)
         content_lines.extend([
             f"### Phase 5: Control Flow Intelligence",
-            f"- **Total CFGs**: {cfg_summary.total_cfgs:,}",
-            f"- **Basic Blocks**: {cfg_summary.total_basic_blocks:,}",
-            f"- **Control Flow Edges**: {cfg_summary.total_edges:,}",
-            f"- **Branches**: {cfg_summary.total_branches:,}",
-            f"- **Average Cyclomatic Complexity**: {cfg_summary.average_cyclomatic_complexity:.1f}",
+            f"- **Total CFGs**: {cfg_summary.get('total_cfgs', 0):,}",
+            f"- **Basic Blocks**: {cfg_summary.get('total_basic_blocks', 0):,}",
+            f"- **Control Flow Edges**: {cfg_summary.get('total_edges', 0):,}",
+            f"- **Branches**: {cfg_summary.get('total_branches', 0):,}",
+            f"- **Average Cyclomatic Complexity**: {float(avg_cc):.1f}",
             f"",
         ])
 
-    if df_summary:
+    # Phase 6
+    if df_definitions > 0 or df_uses > 0 or df_edges > 0:
         content_lines.extend([
             f"### Phase 6: Data Flow Intelligence",
-            f"- **Total Definitions**: {df_summary.total_definitions:,}",
-            f"- **Total Uses**: {df_summary.total_uses:,}",
-            f"- **Def-Use Chains**: {df_summary.total_def_use_edges:,}",
-            f"- **Reaching Definitions**: {df_summary.reaching_definition_count:,}",
-            f"- **Live Variables**: {df_summary.live_variable_count:,}",
-            f"- **Uninitialized Reads**: {df_summary.uninitialized_use_count:,}",
-            f"- **Dead Stores**: {df_summary.dead_store_count:,}",
-            f"- **Data Flow Complexity Index**: {df_summary.data_flow_complexity_index:.1f}",
+            f"- **Total Definitions**: {df_definitions:,}",
+            f"- **Total Uses**: {df_uses:,}",
+            f"- **Def-Use Chains**: {df_edges:,}",
             f"",
         ])
 
+    # Phase 7
     if kg_snapshot:
         content_lines.extend([
             f"### Phase 7: Unified Code Knowledge Graph (UCKG)",
@@ -860,6 +927,7 @@ async def download_scan_markdown_report(
             f"",
         ])
 
+    # Phase 8
     if logic_metrics:
         content_lines.extend([
             f"### Phase 8: Logic Intelligence Engine (LIE)",
@@ -873,13 +941,33 @@ async def download_scan_markdown_report(
             f"",
         ])
 
+    # Phase 10
+    if qa_summary:
+        content_lines.extend([
+            f"### Phase 10: QA & Boundary Intelligence",
+            f"- **Total Requirements**: {qa_summary.get('total_requirements', 0):,}",
+            f"- **Total Test Cases**: {qa_summary.get('total_test_cases', 0):,}",
+            f"- **Identified Gaps**: {qa_summary.get('total_gaps', 0):,}",
+            f"",
+        ])
+
+    # Phase 11
+    if test_summary:
+        content_lines.extend([
+            f"### Phase 11: Intelligent Test Generation",
+            f"- **Generated Test Artifacts**: {test_summary.get('total_artifacts', 0):,}",
+            f"- **Generated Code Artifacts**: {test_summary.get('total_code_artifacts', 0):,}",
+            f"- **Detected Test Smells**: {test_summary.get('total_smells', 0):,}",
+            f"",
+        ])
+
     content_lines.extend([
         f"---",
         f"Report generated by IBM BOB Software Logic Intelligence Engine.",
     ])
 
     report_text = "\n".join(content_lines)
-    filename = f"ibm-bob-scan-{scan.id[:8]}-report.md"
+    filename = f"ibm-bob-scan-{scan_short_id}-report.md"
     return Response(
         content=report_text,
         media_type="text/markdown",

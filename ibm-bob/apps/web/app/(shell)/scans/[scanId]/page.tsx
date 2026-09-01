@@ -245,10 +245,12 @@ export default async function ScanPage({ params }: Props) {
       <ScanPoller scanId={scan.id} status={scan.status} />
 
       {/* ── Hero Header ─────────────────────────────────────────────── */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0f0c29] via-[#1a1040] to-[#24243e] ring-1 ring-white/10 shadow-2xl p-8">
+      <div className="relative rounded-3xl bg-gradient-to-br from-[#0f0c29] via-[#1a1040] to-[#24243e] ring-1 ring-white/10 shadow-2xl p-8">
         {/* decorative blobs */}
-        <div className="absolute top-0 right-0 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-56 h-56 bg-indigo-600/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4 pointer-events-none" />
+        <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+          <div className="absolute top-0 right-0 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-56 h-56 bg-indigo-600/20 rounded-full blur-3xl translate-y-1/2 -translate-x-1/4 pointer-events-none" />
+        </div>
 
         <div className="relative flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
           <div className="flex items-start gap-4">

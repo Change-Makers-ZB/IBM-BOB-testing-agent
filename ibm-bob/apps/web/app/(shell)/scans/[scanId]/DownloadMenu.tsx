@@ -121,7 +121,7 @@ export default function DownloadMenu({
       </div>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-gray-900 border border-gray-800 shadow-2xl z-50 overflow-hidden ring-1 ring-white/10 backdrop-blur-xl">
+        <div className="absolute right-0 mt-2 w-84 sm:w-92 rounded-2xl bg-gray-900/95 border border-gray-800 shadow-2xl z-50 overflow-hidden ring-1 ring-white/10 backdrop-blur-2xl">
           <div className="px-4 py-3 border-b border-gray-800 bg-white/5 flex items-center justify-between">
             <span className="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
@@ -130,10 +130,15 @@ export default function DownloadMenu({
             <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded-full border border-cyan-800/50">
               18 Phases
             </span>
-
           </div>
 
-          <div className="p-2 space-y-1 max-h-[65vh] overflow-y-auto">
+          <div
+            className="p-2 space-y-1 max-h-[380px] sm:max-h-[420px] overflow-y-auto overscroll-contain"
+            style={{
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgb(55 65 81) transparent',
+            }}
+          >
             {/* Master Markdown Report */}
             <button
               onClick={handleDownloadMasterMd}
@@ -146,7 +151,7 @@ export default function DownloadMenu({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-bold text-white group-hover:text-purple-200">Master Scan Report (.md)</div>
-                <div className="text-[10px] text-gray-400">All phases combined for Scan `{scanId.substring(0, 8)}`</div>
+                <div className="text-[10px] text-gray-400 truncate">All phases combined for Scan `{scanId.substring(0, 8)}`</div>
               </div>
             </button>
 
@@ -162,11 +167,11 @@ export default function DownloadMenu({
                 key={p.name}
                 onClick={() => handleDownloadPhase(p.url, p.filename)}
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-medium
-                           text-gray-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+                           text-gray-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer group"
               >
                 <span className="text-sm">{p.icon}</span>
                 <span className="truncate flex-1">{p.name}</span>
-                <Download className="w-3.5 h-3.5 text-gray-500 hover:text-cyan-400 flex-shrink-0" />
+                <Download className="w-3.5 h-3.5 text-gray-500 group-hover:text-cyan-400 flex-shrink-0 transition-colors" />
               </button>
             ))}
           </div>
