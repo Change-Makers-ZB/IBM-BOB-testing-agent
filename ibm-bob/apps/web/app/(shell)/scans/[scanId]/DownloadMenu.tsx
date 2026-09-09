@@ -178,6 +178,7 @@ export default function DownloadMenu({
           </button>
         </div>
 
+<<<<<<< HEAD
         {isOpen && (
           <div className="absolute right-0 mt-2 w-96 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl z-[60] overflow-hidden ring-1 ring-white/10 backdrop-blur-xl">
             <div className="px-4 py-3 border-b border-slate-800 bg-white/5 flex items-center justify-between">
@@ -273,6 +274,62 @@ export default function DownloadMenu({
                 </div>
               ))}
             </div>
+=======
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-84 sm:w-92 rounded-2xl bg-gray-900/95 border border-gray-800 shadow-2xl z-50 overflow-hidden ring-1 ring-white/10 backdrop-blur-2xl">
+          <div className="px-4 py-3 border-b border-gray-800 bg-white/5 flex items-center justify-between">
+            <span className="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+              Downloadable Reports
+            </span>
+            <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded-full border border-cyan-800/50">
+              18 Phases
+            </span>
+          </div>
+
+          <div
+            className="p-2 space-y-1 max-h-[380px] sm:max-h-[420px] overflow-y-auto overscroll-contain"
+            style={{
+              scrollbarWidth: 'thin',
+              scrollbarColor: 'rgb(55 65 81) transparent',
+            }}
+          >
+            {/* Master Markdown Report */}
+            <button
+              onClick={handleDownloadMasterMd}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-xs font-semibold
+                         text-purple-300 bg-purple-950/30 hover:bg-purple-900/50 border border-purple-800/40
+                         transition-colors cursor-pointer group"
+            >
+              <div className="w-7 h-7 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400 flex-shrink-0 group-hover:scale-110 transition-transform">
+                <Download className="w-3.5 h-3.5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-white group-hover:text-purple-200">Master Scan Report (.md)</div>
+                <div className="text-[10px] text-gray-400 truncate">All phases combined for Scan `{scanId.substring(0, 8)}`</div>
+              </div>
+            </button>
+
+            <div className="my-1.5 border-t border-gray-800/80" />
+
+            {/* Individual Phase Reports */}
+            <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider px-3 py-1">
+              Phase Architectural Reports (.md)
+            </div>
+
+            {phases.map((p) => (
+              <button
+                key={p.name}
+                onClick={() => handleDownloadPhase(p.url, p.filename)}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-medium
+                           text-gray-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer group"
+              >
+                <span className="text-sm">{p.icon}</span>
+                <span className="truncate flex-1">{p.name}</span>
+                <Download className="w-3.5 h-3.5 text-gray-500 group-hover:text-cyan-400 flex-shrink-0 transition-colors" />
+              </button>
+            ))}
+>>>>>>> 2bb55325bd0c496214e44332dd9328bfc004b939
           </div>
         )}
       </div>
