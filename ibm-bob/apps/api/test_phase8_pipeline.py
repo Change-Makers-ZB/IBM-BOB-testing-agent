@@ -3,6 +3,7 @@ End-to-end test script for Phase 8 Logic Intelligence Engine (LIE) HTTP REST API
 """
 
 import time
+
 import requests
 
 BASE_URL = "http://127.0.0.1:8000/api/v1"
@@ -73,7 +74,7 @@ def test_phase8_pipeline():
     print(f"  - Low: {summary.get('low_findings')}")
     print(f"  - Info: {summary.get('info_findings')}")
 
-    print(f"[5/5] Querying Phase 8 Logic Findings...")
+    print("[5/5] Querying Phase 8 Logic Findings...")
     findings_resp = requests.get(f"{BASE_URL}/scans/{scan_id}/logic/findings?limit=10")
     assert findings_resp.status_code == 200, f"Failed logic findings: {findings_resp.text}"
     findings_data = findings_resp.json()

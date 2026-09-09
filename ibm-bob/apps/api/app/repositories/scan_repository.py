@@ -5,7 +5,7 @@ ScanRepository — database access for Scan records.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -87,9 +87,9 @@ class ScanRepository:
         if error_message is not None:
             scan.error_message = error_message
         if status == ScanStatus.RUNNING and scan.started_at is None:
-            scan.started_at = datetime.now(timezone.utc)
+            scan.started_at = datetime.now(UTC)
         if status in (ScanStatus.COMPLETED, ScanStatus.FAILED, ScanStatus.CANCELLED):
-            scan.completed_at = datetime.now(timezone.utc)
+            scan.completed_at = datetime.now(UTC)
         await self._session.flush()
         await self._session.refresh(scan)
         return scan

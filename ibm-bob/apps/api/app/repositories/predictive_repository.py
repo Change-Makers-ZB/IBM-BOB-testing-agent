@@ -4,11 +4,10 @@ Async database repository for Phase 18: Predictive Quality Intelligence & Risk F
 
 from __future__ import annotations
 
-import uuid
-from datetime import datetime, timedelta
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
-from sqlalchemy import select, func, update, delete
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.predictive_engine import (
@@ -28,12 +27,9 @@ from app.models.predictive_engine import (
     PredictionOutcome,
     PredictionType,
     PredictiveAuditEvent,
-    PriorityLevel,
     ProjectRiskProfile,
     RiskHotspot,
     RiskLevel,
-    RiskTrend,
-    TrendDirection,
 )
 
 

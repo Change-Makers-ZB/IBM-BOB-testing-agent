@@ -5,7 +5,7 @@ Feature Engineering Engine for Phase 18: Extraction & Provenance Tracking.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.predictive_engine import PredictionFeature

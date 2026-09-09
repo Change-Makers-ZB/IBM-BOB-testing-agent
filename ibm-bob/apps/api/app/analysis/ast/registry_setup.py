@@ -28,13 +28,13 @@ def _create_parser_registry() -> ParserRegistry:
     # TypeScript is registered before JavaScript so .tsx/.ts are not claimed by JS.
     # ─────────────────────────────────────────────────────────────────────
 
-    from app.analysis.ast.parsers.treesitter.python_parser import PythonParser
-    from app.analysis.ast.parsers.treesitter.typescript_parser import TypeScriptParser
-    from app.analysis.ast.parsers.treesitter.javascript_parser import JavaScriptParser
-    from app.analysis.ast.parsers.treesitter.java_parser import JavaParser
+    from app.analysis.ast.parsers.treesitter.cpp_parser import CppParser
     from app.analysis.ast.parsers.treesitter.csharp_parser import CSharpParser
     from app.analysis.ast.parsers.treesitter.go_parser import GoParser
-    from app.analysis.ast.parsers.treesitter.cpp_parser import CppParser
+    from app.analysis.ast.parsers.treesitter.java_parser import JavaParser
+    from app.analysis.ast.parsers.treesitter.javascript_parser import JavaScriptParser
+    from app.analysis.ast.parsers.treesitter.python_parser import PythonParser
+    from app.analysis.ast.parsers.treesitter.typescript_parser import TypeScriptParser
 
     _level1_parsers = [
         PythonParser(),
@@ -66,12 +66,12 @@ def _create_parser_registry() -> ParserRegistry:
     # Level 2 — Structural parsers (Tree-sitter or stdlib)
     # ─────────────────────────────────────────────────────────────────────
 
-    from app.analysis.ast.parsers.level2.html_parser import HTMLParser
     from app.analysis.ast.parsers.level2.css_parser import CSSParser
-    from app.analysis.ast.parsers.level2.json_parser import JSONParser
-    from app.analysis.ast.parsers.level2.yaml_parser import YAMLParser
-    from app.analysis.ast.parsers.level2.sql_parser import SQLParser
     from app.analysis.ast.parsers.level2.dart_parser import DartParser
+    from app.analysis.ast.parsers.level2.html_parser import HTMLParser
+    from app.analysis.ast.parsers.level2.json_parser import JSONParser
+    from app.analysis.ast.parsers.level2.sql_parser import SQLParser
+    from app.analysis.ast.parsers.level2.yaml_parser import YAMLParser
 
     _level2_parsers = [
         HTMLParser(),

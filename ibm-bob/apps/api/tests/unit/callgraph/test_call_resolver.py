@@ -1,6 +1,5 @@
 """Unit tests for CallResolver."""
 
-import pytest
 from app.analysis.callgraph.call_resolver import CallResolver
 from app.models.call_site import CallKind, CallResolutionStatus
 from app.models.symbol import Symbol, SymbolKind

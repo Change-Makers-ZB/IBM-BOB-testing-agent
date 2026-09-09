@@ -1,6 +1,5 @@
 """Golden test suite for Phase 3 symbol resolution baseline structure."""
 
-import pytest
 from app.analysis.ast.normalization.entity_extractor import RawEntity
 from app.analysis.symbol.resolution_engine import SymbolResolutionEngine
 

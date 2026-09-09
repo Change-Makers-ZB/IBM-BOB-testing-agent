@@ -6,7 +6,7 @@ Detects duplicated or dominated condition checks along a single execution path.
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class RedundantConditionRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         # Group nested IF statements in the same scope
         file_conditions = {}

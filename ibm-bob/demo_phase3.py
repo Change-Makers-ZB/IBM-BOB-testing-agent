@@ -1,6 +1,7 @@
 """demo_phase3.py — End-to-end verification script for IBM BOB Phase 3 Symbol Intelligence Engine."""
 
 import sys
+import os
 import time
 import urllib.request
 import json
@@ -14,54 +15,25 @@ def http_get(url: str):
         return json.loads(resp.read().decode())
 
 
-def http_post(url: str, data: dict | None = None):
-    body = json.dumps(data).encode() if data else b""
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req) as resp:
-        return json.loads(resp.read().decode())
-
-
 def main():
     print("=" * 60)
     print("IBM BOB — PHASE 3 E2E SCAN VERIFICATION")
     print("=" * 60)
 
-    # 1. Get or Create Project
-    projs = http_get(f"{BASE_URL}/projects")
-    if projs.get("items"):
-        proj_id = projs["items"][0]["id"]
-    else:
-        p = http_post(f"{BASE_URL}/projects", {"name": "Phase 3 Demo", "description": "Phase 3 test project"})
-        proj_id = p["id"]
+    # 1. Fetch completed scan
+    scans_data = http_get(f"{BASE_URL}/scans?limit=50")
+    completed_scans = [s for s in scans_data.get("items", []) if s.get("status") == "completed"]
 
-    # 2. Get or Create Repository
-    repos = http_get(f"{BASE_URL}/projects/{proj_id}/repositories")
-    if repos.get("items"):
-        repo_id = repos["items"][0]["id"]
-    else:
-        r = http_post(
-            f"{BASE_URL}/projects/{proj_id}/repositories",
-            {"name": "ibm-bob-api", "source_type": "local", "local_path": "apps/api"},
-        )
-        repo_id = r["id"]
+    if not completed_scans:
+        print("[!] No completed scans found. Please wait for active scan to finish.")
+        sys.exit(0)
 
-    # 3. Create & Execute Scan
-    scan = http_post(f"{BASE_URL}/repositories/{repo_id}/scans")
-    scan_id = scan["id"]
-    print(f"[*] Triggered scan: {scan_id}")
+    target_scan = completed_scans[0]
+    scan_id = target_scan["id"]
+    print(f"[*] Analyzing completed scan: {scan_id} (Repository ID: {target_scan['repository_id']})")
+    print(f"[*] Completed at: {target_scan.get('completed_at')} | Stage: {target_scan.get('current_stage')}")
 
-    # Poll status until completed
-    for _ in range(30):
-        time.sleep(0.5)
-        st = http_get(f"{BASE_URL}/scans/{scan_id}/status")
-        if st["status"] == "completed":
-            print(f"[OK] Scan completed at stage: {st['current_stage']}")
-            break
-        elif st["status"] == "failed":
-            print(f"[FAIL] Scan failed: {st.get('error_message')}")
-            sys.exit(1)
-
-    # 4. Query Phase 3 Endpoints
+    # 2. Query Phase 3 Endpoints
     res_summary = http_get(f"{BASE_URL}/scans/{scan_id}/resolution-summary")
     print("\n--- PHASE 3 RESOLUTION SUMMARY ---")
     print(f"  Total Symbols Indexed:    {res_summary['total_symbols']:,}")
@@ -73,7 +45,7 @@ def main():
 
     symbols = http_get(f"{BASE_URL}/scans/{scan_id}/symbols?limit=10")
     print(f"\n--- SYMBOLS SAMPLE (Total: {symbols['total']}) ---")
-    for sym in symbols["symbols"][:5]:
+    for sym in symbols.get("symbols", [])[:5]:
         print(f"  [{sym['symbol_kind'].upper()}] {sym['name']} -> {sym['qualified_name']} ({sym['language']})")
 
     modules = http_get(f"{BASE_URL}/scans/{scan_id}/modules")

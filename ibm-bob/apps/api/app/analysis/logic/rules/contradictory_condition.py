@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 import time
-from typing import List
+
 from app.analysis.logic.condition_solver import ConditionSolver
 from app.analysis.logic.rule import (
     AbstractLogicRule,
@@ -29,7 +29,7 @@ class ContradictoryConditionRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         # 1. Analyze single complex conditions with AND operators (e.g., x > 10 and x < 5)
         for entity in ctx.ast_entities:

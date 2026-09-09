@@ -11,7 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.execution_engine import (
     ExecutionJob,
-    ExecutionJobStatus,
     FailureAnalysis,
     FlakyTestRecord,
     RuntimeCoverage,

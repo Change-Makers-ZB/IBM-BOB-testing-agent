@@ -6,7 +6,7 @@ Detects possible null/None/nil/undefined dereference risks where nullable variab
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class NullDereferenceRiskRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         # 1. Identify nullable symbol definitions from Phase 6 Data Flow
         # e.g., definitions assigned None/null or returned from optional calls
@@ -48,7 +48,7 @@ class NullDereferenceRiskRule(AbstractLogicRule):
                         category=self.category,
                         title=f"Possible Null Dereference of '{duse.symbol_name}'",
                         description=f"Variable '{duse.symbol_name}' is dereferenced ({duse.use_type}) at line {duse.source_line} but may hold a null/None value.",
-                        reason=f"Definition assigned None/null without subsequent non-null assertion or guard condition.",
+                        reason="Definition assigned None/null without subsequent non-null assertion or guard condition.",
                         severity=self.severity,
                         confidence=0.85,
                         status=FindingStatus.PROBABLE.value,

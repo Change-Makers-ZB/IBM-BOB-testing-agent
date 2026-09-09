@@ -5,6 +5,7 @@ Multi-provider Observability Abstraction for OpenTelemetry, Prometheus, Logs, We
 from __future__ import annotations
 
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.runtime_engine.telemetry_ingestion_engine import TelemetryIngestionEngine

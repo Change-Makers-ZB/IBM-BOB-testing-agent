@@ -129,7 +129,7 @@ class MockDeterministicProvider(LLMProvider):
 
         elif mode_upper == "ARCHITECTURE":
             ans_lines = [
-                f"### System Architecture Overview",
+                "### System Architecture Overview",
                 "",
                 "#### Knowledge Graph Topology:",
                 f"- **Total Connected Entities**: {len(kg_nodes)} UCKG Nodes",

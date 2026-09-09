@@ -12,7 +12,7 @@ from datetime import datetime
 from enum import Enum
 
 import sqlalchemy as sa
-from sqlalchemy import DateTime, ForeignKey, JSON, String, Text, func
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
@@ -67,8 +67,8 @@ class Repository(Base):
     )
 
     # Relationships
-    project: Mapped["Project"] = relationship("Project", back_populates="repositories")  # noqa: F821
-    scans: Mapped[list["Scan"]] = relationship(  # noqa: F821
+    project: Mapped[Project] = relationship("Project", back_populates="repositories")  # noqa: F821
+    scans: Mapped[list[Scan]] = relationship(  # noqa: F821
         "Scan",
         back_populates="repository",
         cascade="all, delete-orphan",

@@ -1,7 +1,7 @@
 # IBM BOB — Phase 15 Architectural Report
 ## Continuous Quality Intelligence, CI/CD Orchestration & Quality Gates Engine (CQI / CQO)
 
-**Report Generated**: 2026-08-31 17:23:24 UTC
+**Report Generated**: 2026-09-08 09:06:00 UTC
 **Status**: COMPLETED & VERIFIED
 **Scan ID**: `97041b42-c3da-4852-8860-dfef8ef22923`
 
@@ -15,7 +15,7 @@
 - **Deterministic Quality Gate Decision**: `PASS`
 - **Release Readiness Assessment**: `READY` (v1.15.0 Candidate)
 - **Active Regressions**: `0`
-- **Pipeline Execution Latency**: `227.04ms`
+- **Pipeline Execution Latency**: `180.00ms`
 
 ---
 

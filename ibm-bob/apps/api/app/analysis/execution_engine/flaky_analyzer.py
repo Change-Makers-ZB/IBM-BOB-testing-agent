@@ -7,7 +7,6 @@ Tracks test outcome variance across repeated executions to identify non-determin
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from app.models.execution_engine import FlakyTestRecord
 

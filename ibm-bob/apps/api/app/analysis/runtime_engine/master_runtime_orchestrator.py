@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import time
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.runtime_engine.ai_incident_assistant import IncidentAssistant
@@ -14,7 +15,6 @@ from app.analysis.runtime_engine.incident_correlation_engine import IncidentCorr
 from app.analysis.runtime_engine.service_graph_engine import ServiceGraphEngine
 from app.analysis.runtime_engine.telemetry_ingestion_engine import TelemetryIngestionEngine
 from app.repositories.runtime_repository import RuntimeRepository
-
 
 STAGES = [
     "TELEMETRY_INGESTION",

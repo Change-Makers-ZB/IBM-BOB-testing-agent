@@ -8,16 +8,15 @@ and test generation request telemetry.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, List, Optional
 import uuid
+from datetime import UTC, datetime
+from enum import Enum
+from typing import Any
 
 from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
-    Enum as SQLEnum,
     Float,
     ForeignKey,
     Index,
@@ -25,7 +24,10 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
 
@@ -106,23 +108,23 @@ class TestArtifact(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     type: Mapped[TestArtifactType] = mapped_column(SQLEnum(TestArtifactType), default=TestArtifactType.TEST_CASE)
     language: Mapped[str] = mapped_column(String(50), default="python")
     framework: Mapped[str] = mapped_column(String(50), default="pytest")
-    file_path: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
-    target_symbol: Mapped[Optional[str]] = mapped_column(String(255), index=True, nullable=True)
-    target_file: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    file_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    target_symbol: Mapped[str | None] = mapped_column(String(255), index=True, nullable=True)
+    target_file: Mapped[str | None] = mapped_column(String(512), nullable=True)
     content: Mapped[Text] = mapped_column(Text, nullable=False)
     version: Mapped[str] = mapped_column(String(20), default="1.0")
     status: Mapped[TestGenerationStatus] = mapped_column(SQLEnum(TestGenerationStatus), default=TestGenerationStatus.DRAFT)
     generation_method: Mapped[TestGenerationMethod] = mapped_column(SQLEnum(TestGenerationMethod), default=TestGenerationMethod.AI_GENERATED)
     confidence: Mapped[float] = mapped_column(Float, default=0.90)
     risk: Mapped[str] = mapped_column(String(50), default="MEDIUM")
-    evidence_fingerprint: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    evidence_fingerprint: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
     __table_args__ = (
         Index("idx_ta_scan_status", "scan_id", "status"),
@@ -137,20 +139,20 @@ class TestDesign(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    artifact_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("test_artifacts.id", ondelete="CASCADE"), nullable=True)
+    artifact_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("test_artifacts.id", ondelete="CASCADE"), nullable=True)
     target_name: Mapped[str] = mapped_column(String(255), nullable=False)
     objective: Mapped[Text] = mapped_column(Text, nullable=False)
     test_type: Mapped[TestArtifactType] = mapped_column(SQLEnum(TestArtifactType), default=TestArtifactType.UNIT_TEST)
-    input_classes: Mapped[List[str]] = mapped_column(JSON, default=list)
-    preconditions: Mapped[List[str]] = mapped_column(JSON, default=list)
-    execution_path: Mapped[List[str]] = mapped_column(JSON, default=list)
+    input_classes: Mapped[list[str]] = mapped_column(JSON, default=list)
+    preconditions: Mapped[list[str]] = mapped_column(JSON, default=list)
+    execution_path: Mapped[list[str]] = mapped_column(JSON, default=list)
     expected_result: Mapped[Text] = mapped_column(Text, nullable=False)
     oracle_summary: Mapped[Text] = mapped_column(Text, nullable=False)
-    cleanup_steps: Mapped[List[str]] = mapped_column(JSON, default=list)
-    dependencies: Mapped[List[str]] = mapped_column(JSON, default=list)
+    cleanup_steps: Mapped[list[str]] = mapped_column(JSON, default=list)
+    dependencies: Mapped[list[str]] = mapped_column(JSON, default=list)
     risk_level: Mapped[str] = mapped_column(String(50), default="MEDIUM")
     evidence: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestDataRecord(Base):
@@ -160,14 +162,14 @@ class TestDataRecord(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    design_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    design_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     param_name: Mapped[str] = mapped_column(String(100), nullable=False)
     data_type: Mapped[str] = mapped_column(String(50), default="STRING")
     value_json: Mapped[Any] = mapped_column(JSON, nullable=False)
     category: Mapped[str] = mapped_column(String(50), default="VALID")  # VALID, INVALID, BOUNDARY, NULL
     equivalence_class: Mapped[str] = mapped_column(String(100), default="VALID_CLASS")
     reason: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestOracleModel(Base):
@@ -177,14 +179,14 @@ class TestOracleModel(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    artifact_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    artifact_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     oracle_type: Mapped[OracleType] = mapped_column(SQLEnum(OracleType), default=OracleType.RETURN_VALUE)
     target_symbol: Mapped[str] = mapped_column(String(255), nullable=False)
     expected_value: Mapped[Text] = mapped_column(Text, nullable=False)
     assertion_expression: Mapped[Text] = mapped_column(Text, nullable=False)
     confidence: Mapped[float] = mapped_column(Float, default=0.95)
     evidence: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestCodeArtifact(Base):
@@ -201,8 +203,8 @@ class TestCodeArtifact(Base):
     symbols_resolved: Mapped[bool] = mapped_column(Boolean, default=True)
     framework_valid: Mapped[bool] = mapped_column(Boolean, default=True)
     security_clean: Mapped[bool] = mapped_column(Boolean, default=True)
-    validation_issues: Mapped[List[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    validation_issues: Mapped[list[str]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class APITestArtifact(Base):
@@ -218,10 +220,10 @@ class APITestArtifact(Base):
     headers: Mapped[dict] = mapped_column(JSON, default=dict)
     path_parameters: Mapped[dict] = mapped_column(JSON, default=dict)
     query_parameters: Mapped[dict] = mapped_column(JSON, default=dict)
-    request_body: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    request_body: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     expected_status_code: Mapped[int] = mapped_column(Integer, default=200)
-    expected_response_schema: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
-    side_effect_assertions: Mapped[List[str]] = mapped_column(JSON, default=list)
+    expected_response_schema: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    side_effect_assertions: Mapped[list[str]] = mapped_column(JSON, default=list)
 
 
 class MockRequirement(Base):
@@ -235,9 +237,9 @@ class MockRequirement(Base):
     dependency_name: Mapped[str] = mapped_column(String(255), nullable=False)
     reason: Mapped[Text] = mapped_column(Text, nullable=False)
     expected_calls: Mapped[int] = mapped_column(Integer, default=1)
-    arguments: Mapped[List[Any]] = mapped_column(JSON, default=list)
-    return_value_json: Mapped[Optional[Any]] = mapped_column(JSON, nullable=True)
-    exception_raised: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    arguments: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    return_value_json: Mapped[Any | None] = mapped_column(JSON, nullable=True)
+    exception_raised: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
 
 class TestSmell(Base):
@@ -264,9 +266,9 @@ class TestReview(Base):
     artifact_id: Mapped[str] = mapped_column(String(36), ForeignKey("test_artifacts.id", ondelete="CASCADE"), index=True)
     reviewer_id: Mapped[str] = mapped_column(String(100), default="SYSTEM_QA_LEAD")
     action: Mapped[str] = mapped_column(String(50), nullable=False)  # APPROVE, REJECT, REQUEST_CHANGES
-    comments: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    modified_content: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    comments: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    modified_content: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestStalenessRecord(Base):
@@ -281,7 +283,7 @@ class TestStalenessRecord(Base):
     previous_fingerprint: Mapped[str] = mapped_column(String(128), nullable=False)
     current_fingerprint: Mapped[str] = mapped_column(String(128), nullable=False)
     reason: Mapped[Text] = mapped_column(Text, nullable=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestGenerationRequest(Base):
@@ -295,7 +297,7 @@ class TestGenerationRequest(Base):
     requested_mode: Mapped[str] = mapped_column(String(50), nullable=False)
     generation_method: Mapped[TestGenerationMethod] = mapped_column(SQLEnum(TestGenerationMethod), default=TestGenerationMethod.AI_GENERATED)
     latency_ms: Mapped[float] = mapped_column(Float, default=0.0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestGenerationMetrics(Base):
@@ -310,5 +312,5 @@ class TestGenerationMetrics(Base):
     security_clean_count: Mapped[int] = mapped_column(Integer, default=0)
     quality_score: Mapped[float] = mapped_column(Float, default=100.0)
     total_latency_ms: Mapped[float] = mapped_column(Float, default=0.0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 

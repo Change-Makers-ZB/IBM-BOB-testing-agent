@@ -2,23 +2,22 @@
 Unit tests for UCKG Builder and Canonical Identity Registry.
 """
 
-import pytest
 import uuid
+
 from app.analysis.uckg.canonical_registry import (
     CanonicalIdentityRegistry,
     generate_canonical_key,
     generate_deterministic_node_id,
-    generate_deterministic_edge_id,
 )
-from app.analysis.uckg.node_types import KnowledgeGraphNodeType
 from app.analysis.uckg.edge_types import KnowledgeGraphEdgeType
+from app.analysis.uckg.node_types import KnowledgeGraphNodeType
 
 
 def test_canonical_key_generation():
     key1 = generate_canonical_key("FUNCTION", "PaymentService.process", "app/payment.py", 15)
     key2 = generate_canonical_key("function", "PaymentService.process", "app\\payment.py", 15)
     assert key1 == key2
-    assert "FUNCTION::app/payment.py::PaymentService.process" == key1
+    assert key1 == "FUNCTION::app/payment.py::PaymentService.process"
 
 
 def test_deterministic_ids():

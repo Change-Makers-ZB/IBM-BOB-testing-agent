@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import time
-from typing import Any
 
 from app.analysis.controlflow.cfg_model import ControlFlowGraph
 

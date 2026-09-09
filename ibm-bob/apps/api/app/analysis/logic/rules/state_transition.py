@@ -6,7 +6,7 @@ Detects invalid or impossible state machine transitions based on static analysis
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class StateTransitionRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         # Analyze state assignments (e.g. status = FAILED -> status = COMPLETED)
         state_vars = {"status", "state", "phase", "step", "lifecycle"}

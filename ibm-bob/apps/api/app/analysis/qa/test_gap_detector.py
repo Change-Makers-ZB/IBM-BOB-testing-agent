@@ -8,12 +8,10 @@ and API contracts with explicit static evidence citations.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.file_record import FileRecord
 from app.models.qa_intelligence import (
     QARiskLevel,
     Requirement,

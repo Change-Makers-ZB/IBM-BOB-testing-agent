@@ -3,6 +3,7 @@ Unit tests for QARiskScoringEngine.
 """
 
 import pytest
+
 from app.analysis.qa.risk_scoring import QARiskScoringEngine
 from app.models.file_record import FileRecord
 

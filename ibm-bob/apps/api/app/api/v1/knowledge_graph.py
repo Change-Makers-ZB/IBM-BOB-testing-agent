@@ -4,9 +4,6 @@ REST API endpoints for Phase 7: Unified Code Knowledge Graph (UCKG).
 
 from __future__ import annotations
 
-import uuid
-from typing import List, Optional
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,7 +12,6 @@ from app.analysis.uckg.impact import KnowledgeGraphImpactAnalyzer
 from app.analysis.uckg.query_service import KnowledgeGraphQueryService
 from app.config.database import get_db
 from app.repositories.knowledge_graph_repository import KnowledgeGraphRepository
-from app.repositories.scan_repository import ScanRepository
 
 router = APIRouter()
 scans_router = APIRouter()
@@ -53,9 +49,9 @@ async def get_knowledge_graph_summary(
 )
 async def list_knowledge_graph_nodes(
     scan_id: str,
-    node_type: Optional[str] = Query(None, description="Filter by node_type"),
-    language: Optional[str] = Query(None, description="Filter by language"),
-    file_id: Optional[str] = Query(None, description="Filter by file_id"),
+    node_type: str | None = Query(None, description="Filter by node_type"),
+    language: str | None = Query(None, description="Filter by language"),
+    file_id: str | None = Query(None, description="Filter by file_id"),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
@@ -79,8 +75,8 @@ async def list_knowledge_graph_nodes(
 )
 async def list_knowledge_graph_edges(
     scan_id: str,
-    edge_type: Optional[str] = Query(None, description="Filter by edge_type"),
-    phase_origin: Optional[str] = Query(None, description="Filter by phase_origin"),
+    edge_type: str | None = Query(None, description="Filter by edge_type"),
+    phase_origin: str | None = Query(None, description="Filter by phase_origin"),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
@@ -154,7 +150,7 @@ async def get_knowledge_graph_node(
 async def get_node_neighbors(
     node_id: str,
     max_depth: int = Query(1, ge=1, le=5),
-    edge_types: Optional[List[str]] = Query(None),
+    edge_types: list[str] | None = Query(None),
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
 ):

@@ -8,9 +8,9 @@ and satisfiability solving (e.g., detecting impossible x > 10 AND x < 5 conditio
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 
 class TruthinessKind(str, Enum):
@@ -47,9 +47,7 @@ class LanguageTruthinessModel:
 
         if lang in ("python",):
             return val in ("True", "1", "1.0")
-        elif lang in ("javascript", "typescript"):
-            return val in ("true", "1")
-        elif lang in ("java", "csharp", "cpp", "go", "dart"):
+        elif lang in ("javascript", "typescript") or lang in ("java", "csharp", "cpp", "go", "dart"):
             return val in ("true", "1")
         return val in ("true", "1", "True")
 
@@ -103,7 +101,7 @@ class ConditionSolver:
         return cleaned
 
     @classmethod
-    def parse_atomic_condition(cls, expr: str) -> Optional[NormalizedAtomicCondition]:
+    def parse_atomic_condition(cls, expr: str) -> NormalizedAtomicCondition | None:
         """Parse a simple binary expression into a NormalizedAtomicCondition."""
         norm = cls.normalize_expression(expr)
 
@@ -141,7 +139,7 @@ class ConditionSolver:
         return None
 
     @classmethod
-    def is_contradictory_pair(cls, cond1: NormalizedAtomicCondition, cond2: NormalizedAtomicCondition) -> Tuple[bool, str]:
+    def is_contradictory_pair(cls, cond1: NormalizedAtomicCondition, cond2: NormalizedAtomicCondition) -> tuple[bool, str]:
         """Check if two atomic conditions on the same variable are contradictory."""
         if cond1.variable != cond2.variable:
             return False, ""
@@ -183,7 +181,7 @@ class ConditionSolver:
         return False, ""
 
     @classmethod
-    def is_subsumed(cls, parent_cond: NormalizedAtomicCondition, child_cond: NormalizedAtomicCondition) -> Tuple[bool, str]:
+    def is_subsumed(cls, parent_cond: NormalizedAtomicCondition, child_cond: NormalizedAtomicCondition) -> tuple[bool, str]:
         """Check if child_cond is completely subsumed (implied) or rendered unreachable by parent_cond in branch ordering.
         
         Example: if x > 0: ... elif x > 10: ...

@@ -4,15 +4,15 @@ FastAPI REST API router for Phase 18: Predictive Quality Intelligence, Risk Fore
 
 from __future__ import annotations
 
-from typing import Any
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.predictive_engine.ai_predictive_assistant import PredictiveAssistant
 from app.analysis.predictive_engine.explainability_engine import ExplainabilityEngine
-from app.analysis.predictive_engine.master_predictive_orchestrator import MasterPredictiveOrchestrator
-from app.analysis.predictive_engine.model_registry import ModelRegistryEngine
+from app.analysis.predictive_engine.master_predictive_orchestrator import (
+    MasterPredictiveOrchestrator,
+)
 from app.analysis.predictive_engine.outcome_feedback_engine import OutcomeFeedbackEngine
 from app.config.database import get_db
 from app.repositories.predictive_repository import PredictiveRepository

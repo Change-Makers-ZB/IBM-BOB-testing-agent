@@ -4,10 +4,9 @@ SQLAlchemy ORM models for Phase 15: Continuous Quality Intelligence Engine (CQI 
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import enum
 import uuid
-from typing import Any
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
@@ -20,10 +19,9 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
-
 
 # ── ENUMS ──────────────────────────────────────────────────────────────────
 
@@ -154,7 +152,7 @@ class SCMProvider(Base):
     auth_reference: Mapped[str | None] = mapped_column(String(255), nullable=True)
     webhook_secret: Mapped[str | None] = mapped_column(String(255), nullable=True)
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class RepositoryTrack(Base):
@@ -166,7 +164,7 @@ class RepositoryTrack(Base):
     provider_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     name: Mapped[str] = mapped_column(String(255), default="ibm-bob")
     default_branch: Mapped[str] = mapped_column(String(255), default="main")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class BranchTrack(Base):
@@ -179,7 +177,7 @@ class BranchTrack(Base):
     branch_name: Mapped[str] = mapped_column(String(255), index=True)
     latest_commit_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_default: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class CommitTrack(Base):
@@ -193,7 +191,7 @@ class CommitTrack(Base):
     branch_name: Mapped[str] = mapped_column(String(255), default="main")
     author: Mapped[str] = mapped_column(String(255), default="Developer")
     message: Mapped[str] = mapped_column(Text, default="Commit update")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ChangeEvent(Base):
@@ -211,7 +209,7 @@ class ChangeEvent(Base):
     author: Mapped[str] = mapped_column(String(255), default="Developer")
     event_type: Mapped[ChangeEventType] = mapped_column(Enum(ChangeEventType), default=ChangeEventType.PULL_REQUEST_OPENED)
     pull_request_id: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ChangeAnalysis(Base):
@@ -230,7 +228,7 @@ class ChangeAnalysis(Base):
     changed_symbols: Mapped[list[str]] = mapped_column(JSON, default=list)
     changed_functions: Mapped[list[str]] = mapped_column(JSON, default=list)
     changed_apis: Mapped[list[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ChangeImpact(Base):
@@ -246,7 +244,7 @@ class ChangeImpact(Base):
     affected_services: Mapped[list[str]] = mapped_column(JSON, default=list)
     affected_requirements: Mapped[list[str]] = mapped_column(JSON, default=list)
     affected_tests: Mapped[list[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ContinuousRisk(Base):
@@ -264,7 +262,7 @@ class ContinuousRisk(Base):
     complexity_score: Mapped[float] = mapped_column(Float, default=4.0)
     historical_defect_score: Mapped[float] = mapped_column(Float, default=5.0)
     risk_reasons: Mapped[list[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualityPlan(Base):
@@ -281,7 +279,7 @@ class QualityPlan(Base):
     run_static_analysis: Mapped[bool] = mapped_column(Boolean, default=True)
     run_security_analysis: Mapped[bool] = mapped_column(Boolean, default=True)
     coverage_threshold_pct: Mapped[float] = mapped_column(Float, default=80.0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualityPipeline(Base):
@@ -293,7 +291,7 @@ class QualityPipeline(Base):
     scan_id: Mapped[str] = mapped_column(String(36), index=True)
     change_event_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     status: Mapped[CIStatus] = mapped_column(Enum(CIStatus), default=CIStatus.PASSED)
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     fail_fast: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -311,7 +309,7 @@ class PipelineStage(Base):
     status: Mapped[PipelineStageStatus] = mapped_column(Enum(PipelineStageStatus), default=PipelineStageStatus.PASSED)
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     details: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class CIJob(Base):
@@ -324,7 +322,7 @@ class CIJob(Base):
     provider_name: Mapped[str] = mapped_column(String(50), default="GitHub Actions")
     external_job_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     status: Mapped[CIStatus] = mapped_column(Enum(CIStatus), default=CIStatus.PASSED)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualityGate(Base):
@@ -353,7 +351,7 @@ class QualityGateResult(Base):
     actual_value: Mapped[float] = mapped_column(Float, default=0.0)
     decision: Mapped[GateDecision] = mapped_column(Enum(GateDecision), default=GateDecision.PASS)
     explanation: Mapped[str] = mapped_column(Text, default="All required tests passed cleanly.")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualitySnapshot(Base):
@@ -370,7 +368,7 @@ class QualitySnapshot(Base):
     open_defects_count: Mapped[int] = mapped_column(Integer, default=0)
     security_findings_count: Mapped[int] = mapped_column(Integer, default=0)
     overall_gate_decision: Mapped[GateDecision] = mapped_column(Enum(GateDecision), default=GateDecision.PASS)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualityBaseline(Base):
@@ -384,7 +382,7 @@ class QualityBaseline(Base):
     commit_hash: Mapped[str] = mapped_column(String(255), default="HEAD")
     baseline_coverage_pct: Mapped[float] = mapped_column(Float, default=85.0)
     baseline_pass_rate: Mapped[float] = mapped_column(Float, default=100.0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualityRegression(Base):
@@ -398,7 +396,7 @@ class QualityRegression(Base):
     previous_state: Mapped[str] = mapped_column(Text, default="PASS")
     current_state: Mapped[str] = mapped_column(Text, default="FAIL")
     details: Mapped[str] = mapped_column(Text, default="Test regression detected in PaymentService")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseQualityAssessment(Base):
@@ -414,7 +412,7 @@ class ReleaseQualityAssessment(Base):
     security_blockers_open: Mapped[int] = mapped_column(Integer, default=0)
     tests_passing_pct: Mapped[float] = mapped_column(Float, default=100.0)
     recommendation: Mapped[str] = mapped_column(Text, default="Release satisfies all configured quality gates.")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ScheduledQualityRun(Base):
@@ -427,7 +425,7 @@ class ScheduledQualityRun(Base):
     cron_schedule: Mapped[str] = mapped_column(String(100), default="0 0 * * *")
     task_type: Mapped[str] = mapped_column(String(100), default="FULL_REGRESSION")
     status: Mapped[str] = mapped_column(String(50), default="COMPLETED")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class NotificationEvent(Base):
@@ -441,7 +439,7 @@ class NotificationEvent(Base):
     channel: Mapped[str] = mapped_column(String(50), default="IN_APP")
     message: Mapped[str] = mapped_column(Text, default="Quality gate failed.")
     sent: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualityOverride(Base):
@@ -455,7 +453,7 @@ class QualityOverride(Base):
     user_id: Mapped[str] = mapped_column(String(255), default="admin@ibm.com")
     action: Mapped[OverrideAction] = mapped_column(Enum(OverrideAction), default=OverrideAction.OVERRIDE_APPROVE)
     reason: Mapped[str] = mapped_column(Text, default="Approved override with documented business exception.")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class QualityAuditEvent(Base):
@@ -468,4 +466,4 @@ class QualityAuditEvent(Base):
     actor: Mapped[str] = mapped_column(String(255), default="System")
     action: Mapped[str] = mapped_column(String(255), default="QUALITY_PIPELINE_EXECUTED")
     details: Mapped[str] = mapped_column(Text, default="Executed Quality Pipeline successfully.")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))

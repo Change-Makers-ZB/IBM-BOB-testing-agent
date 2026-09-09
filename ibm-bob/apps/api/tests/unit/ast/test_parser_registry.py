@@ -1,9 +1,9 @@
 """Unit tests for ParserRegistry."""
 
 import pytest
+
 from app.analysis.ast.parser_core.parser_registry import ParserRegistry
 from app.analysis.ast.parsers.treesitter.python_parser import PythonParser
-from app.analysis.ast.parsers.treesitter.javascript_parser import JavaScriptParser
 from app.analysis.ast.registry_setup import get_parser_registry
 
 

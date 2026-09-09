@@ -9,14 +9,11 @@ from __future__ import annotations
 
 import re
 import uuid
-from typing import Any
 
 from app.models.test_engine import (
     TestArtifact,
-    TestArtifactType,
     TestCodeArtifact,
     TestDesign,
-
     TestGenerationMethod,
     TestGenerationStatus,
 )

@@ -1,7 +1,7 @@
 """Performance benchmark for Phase 4 Call Graph Intelligence Engine."""
 
 import time
-import pytest
+
 from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.analysis.callgraph.call_graph_builder import CallGraphBuilder
 from app.models.symbol import Symbol, SymbolKind

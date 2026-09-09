@@ -1,0 +1,19 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = [
+    "apps/api/tests",
+    "examples/sample-project/tests"
+]
+python_files = ["test_*.py"]
+python_classes = ["Test*Suite", "Test*Case"]
+python_functions = ["test_*"]
+norecursedirs = [
+    "apps/api/app",
+    ".git",
+    ".pytest_cache",
+    "node_modules",
+    ".next"
+]
+filterwarnings = [
+    "ignore::pytest.PytestCollectionWarning"
+]

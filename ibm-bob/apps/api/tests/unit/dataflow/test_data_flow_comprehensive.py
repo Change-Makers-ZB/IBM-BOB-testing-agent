@@ -14,8 +14,8 @@ Tests:
 - Negative tests & Property invariants
 """
 
-import pytest
-from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowEdge, ControlFlowGraph as InMemCFG
+from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowEdge
+from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.dataflow.dataflow_model import (
     DataDefinition,
     DataDependencyType,
@@ -24,7 +24,6 @@ from app.analysis.dataflow.dataflow_model import (
     UseType,
 )
 from app.analysis.dataflow.def_use_extractor import DefUseExtractor
-from app.analysis.dataflow.engine import AnalysisDirection, ConvergenceResult, DataFlowEngine, JoinOperator
 from app.analysis.dataflow.interprocedural import InterproceduralAnalyzer
 from app.analysis.dataflow.live_variables import LiveVariablesAnalyzer
 from app.analysis.dataflow.metrics import DataFlowMetricsCalculator

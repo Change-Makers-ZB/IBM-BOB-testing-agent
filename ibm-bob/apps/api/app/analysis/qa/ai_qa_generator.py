@@ -67,7 +67,7 @@ class AIQAGenerator:
             ],
             trigger=f"Invoke target operation `{target_name}` with boundary input parameters",
             inputs={"target_name": target_name, "sample_value": 42},
-            expected_behavior=f"Returns valid output schema matching static type definition. Handles boundary values without unhandled exceptions.",
+            expected_behavior="Returns valid output schema matching static type definition. Handles boundary values without unhandled exceptions.",
             alternative_paths=["Valid secondary execution branch"],
             negative_paths=["Inject invalid/null input parameters"],
             boundary_conditions=[

@@ -566,13 +566,46 @@ export const cfgApi = {
     apiRequest(`/api/v1/cfgs/${cfgId}/edges`),
 };
 
+/**
+ * Get the correct MIME type for a given file extension/format.
+ */
+function _getMimeType(format: string): string {
+  const mimeMap: Record<string, string> = {
+    html: 'text/html',
+    htm: 'text/html',
+    pdf: 'application/pdf',
+    json: 'application/json',
+    csv: 'text/csv',
+    md: 'text/markdown',
+    txt: 'text/plain',
+  };
+  return mimeMap[format.toLowerCase()] || 'application/octet-stream';
+}
+
+/**
+ * Download a file from a URL. Fetches the content, creates a properly-typed
+ * Blob, and triggers a browser download with the correct MIME type so the
+ * file can be opened after download.
+ */
 export async function downloadFile(url: string, filename: string): Promise<void> {
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+  const ext = filename.split('.').pop()?.toLowerCase() || 'html';
+  const mimeType = _getMimeType(ext);
+
   try {
-    const res = await fetch(url);
+    const res = await fetch(fullUrl);
     if (!res.ok) {
       throw new Error(`Failed to fetch report file (${res.status} ${res.statusText})`);
     }
-    const blob = await res.blob();
+    // Read as text for text formats, arrayBuffer for binary (pdf)
+    let blob: Blob;
+    if (ext === 'pdf') {
+      const buf = await res.arrayBuffer();
+      blob = new Blob([buf], { type: mimeType });
+    } else {
+      const text = await res.text();
+      blob = new Blob([text], { type: mimeType });
+    }
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;
@@ -580,42 +613,83 @@ export async function downloadFile(url: string, filename: string): Promise<void>
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 200);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
   } catch (err) {
     console.error('Download error:', err);
-    window.open(url, '_blank');
+    // Fallback: direct link
+    const a = document.createElement('a');
+    a.href = fullUrl;
+    a.download = filename;
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+}
+
+/**
+ * Open a report in a new browser tab for immediate viewing.
+ * Fetches the HTML version and renders it in a new tab.
+ */
+export async function openReportInNewTab(url: string): Promise<void> {
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
+  // Force html format for viewability
+  const viewUrl = fullUrl.includes('format=')
+    ? fullUrl.replace(/format=[^&]+/, 'format=html')
+    : fullUrl + (fullUrl.includes('?') ? '&' : '?') + 'format=html';
+  try {
+    const res = await fetch(viewUrl);
+    if (!res.ok) throw new Error(`Failed to load report (${res.status})`);
+    const html = await res.text();
+    const blob = new Blob([html], { type: 'text/html' });
+    const blobUrl = URL.createObjectURL(blob);
+    window.open(blobUrl, '_blank');
+    // Revoke after a delay to give the tab time to load
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
+  } catch (err) {
+    console.error('Open report error:', err);
+    window.open(viewUrl, '_blank');
   }
 }
 
 export const reportsApi = {
-  getPhase1ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase1/download`,
-  getPhase2ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase2/download`,
-  getPhase3ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase3/download`,
-  getPhase4ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase4/download`,
-  getPhase5ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase5/download`,
+  getPhaseReportUrl: (phaseNum: number, format: string = 'html'): string =>
+    `${API_BASE}/api/v1/reports/phase${phaseNum}/download?format=${format}`,
+
+  getPhaseReportText: (phaseNum: number): Promise<string> =>
+    fetch(`${API_BASE}/api/v1/reports/phase${phaseNum}`).then((r) => r.text()),
+
+  getPhase1ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase1/download?format=${format}`,
+  getPhase2ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase2/download?format=${format}`,
+  getPhase3ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase3/download?format=${format}`,
+  getPhase4ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase4/download?format=${format}`,
+  getPhase5ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase5/download?format=${format}`,
   getPhase5ReportText: (): Promise<string> =>
     fetch(`${API_BASE}/api/v1/reports/phase5`).then((r) => r.text()),
-  getPhase6ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase6/download`,
+  getPhase6ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase6/download?format=${format}`,
   getPhase6ReportText: (): Promise<string> =>
     fetch(`${API_BASE}/api/v1/reports/phase6`).then((r) => r.text()),
-  getPhase7ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase7/download`,
+  getPhase7ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase7/download?format=${format}`,
   getPhase7ReportText: (): Promise<string> =>
     fetch(`${API_BASE}/api/v1/reports/phase7`).then((r) => r.text()),
-  getPhase8ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase8/download`,
+  getPhase8ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase8/download?format=${format}`,
   getPhase8ReportText: (): Promise<string> =>
     fetch(`${API_BASE}/api/v1/reports/phase8`).then((r) => r.text()),
-  getPhase9ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase9/download`,
+  getPhase9ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase9/download?format=${format}`,
   getPhase9ReportText: (): Promise<string> =>
     fetch(`${API_BASE}/api/v1/reports/phase9`).then((r) => r.text()),
-  getPhase10ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase10/download`,
+  getPhase10ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase10/download?format=${format}`,
   getPhase10ReportText: (): Promise<string> =>
     fetch(`${API_BASE}/api/v1/reports/phase10`).then((r) => r.text()),
-  getPhase11ReportUrl: (): string => `${API_BASE}/api/v1/reports/phase11/download`,
+  getPhase11ReportUrl: (format = 'html'): string => `${API_BASE}/api/v1/reports/phase11/download?format=${format}`,
   getPhase11ReportText: (): Promise<string> =>
     fetch(`${API_BASE}/api/v1/reports/phase11`).then((r) => r.text()),
-  getScanMarkdownReportUrl: (scanId: string): string =>
-    `${API_BASE}/api/v1/reports/scans/${scanId}/download`,
+  getScanMarkdownReportUrl: (scanId: string, format = 'html'): string =>
+    `${API_BASE}/api/v1/reports/scans/${scanId}/download?format=${format}`,
+  getScanReportText: (scanId: string): Promise<string> =>
+    fetch(`${API_BASE}/api/v1/reports/scans/${scanId}/download`).then((r) => r.text()),
   downloadFile,
+  openReportInNewTab,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1645,5 +1719,51 @@ export const predictiveApi = {
       body: JSON.stringify({ project_id: projectId, query }),
     }),
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Universal Phase Completion Reporting API Types & Client Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface PhaseSummaryItem {
+  phase_number: number;
+  phase_id: string;
+  name: string;
+  short_name: string;
+  category: string;
+  status: string;
+  completion_score: number;
+  capabilities_count: number;
+  last_verified: string;
+}
+
+export interface PhaseListResponse {
+  project_id: string;
+  total_phases: number;
+  phases: PhaseSummaryItem[];
+}
+
+export const phaseReportsApi = {
+  listPhases: (projectId: string): Promise<PhaseListResponse> =>
+    apiRequest(`/api/v1/projects/${projectId}/phases`),
+
+  getPhaseStatus: (projectId: string, phaseId: string): Promise<any> =>
+    apiRequest(`/api/v1/projects/${projectId}/phases/${phaseId}`),
+
+  getReportJson: (projectId: string, phaseId: string, scanId?: string): Promise<any> =>
+    apiRequest(`/api/v1/projects/${projectId}/phases/${phaseId}/report${scanId ? `?scan_id=${scanId}` : ''}`),
+
+  getDownloadUrl: (projectId: string, phaseId: string, format: string = 'pdf', scanId?: string): string =>
+    `${API_BASE}/api/v1/projects/${projectId}/phases/${phaseId}/report/download?format=${format}${scanId ? `&scan_id=${scanId}` : ''}`,
+
+  getHistory: (projectId: string, phaseId: string): Promise<any> =>
+    apiRequest(`/api/v1/projects/${projectId}/phases/${phaseId}/reports/history`),
+
+  getHistoricalReport: (projectId: string, phaseId: string, reportId: string): Promise<any> =>
+    apiRequest(`/api/v1/projects/${projectId}/phases/${phaseId}/reports/${reportId}`),
+
+  regenerateReport: (projectId: string, phaseId: string, scanId?: string): Promise<any> =>
+    apiRequest(`/api/v1/projects/${projectId}/phases/${phaseId}/report/regenerate${scanId ? `?scan_id=${scanId}` : ''}`, { method: 'POST' }),
+};
+
 
 

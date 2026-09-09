@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime
 
 import sqlalchemy as sa
-from sqlalchemy import DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import DateTime, ForeignKey, Integer, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
@@ -70,7 +70,7 @@ class ASTMetric(Base):
     )
 
     # Relationships
-    parser_run: Mapped["ParserRun"] = relationship(  # noqa: F821
+    parser_run: Mapped[ParserRun] = relationship(  # noqa: F821
         "ParserRun", back_populates="metric"
     )
 

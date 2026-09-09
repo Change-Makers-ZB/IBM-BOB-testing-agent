@@ -6,7 +6,7 @@ Detects static precondition, postcondition, or invariant contract violations.
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class ContractViolationRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         # Analyze assertions or explicit contract checks in AST/CallGraph
         for site in ctx.call_sites:

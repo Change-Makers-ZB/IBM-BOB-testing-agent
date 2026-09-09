@@ -11,7 +11,6 @@ import asyncio
 import os
 import re
 import time
-from typing import Any
 
 
 class SandboxExecutionOutcome:
@@ -101,7 +100,7 @@ class ExecutionSandboxRunner:
                     pid=proc.pid,
                 )
 
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 dt_ms = (time.perf_counter() - t0) * 1000.0
                 try:
                     proc.kill()

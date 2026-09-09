@@ -16,7 +16,6 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.common.exceptions import ScanNotFoundError
 from app.config.database import get_db
 from app.repositories.ast_repository import ASTRepository
 from app.schemas.ast import (

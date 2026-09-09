@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { projectsApi, scansApi } from '@/lib/api';
 import {
   FolderGit2,
   GitBranch,
@@ -61,17 +62,60 @@ const ROADMAP_PHASES = [
 ];
 
 export default function DashboardClientView({
-  projects,
-  totalProjects,
-  scans,
-  totalScans,
-  latestManifest,
-  error,
+  projects: initialProjects,
+  totalProjects: initialTotalProjects,
+  scans: initialScans,
+  totalScans: initialTotalScans,
+  latestManifest: initialLatestManifest,
+  error: initialError,
 }: Props) {
   const [showRoadmapDetails, setShowRoadmapDetails] = useState(false);
+  const [projects, setProjects] = useState(initialProjects || []);
+  const [totalProjects, setTotalProjects] = useState(initialTotalProjects || 0);
+  const [scans, setScans] = useState(initialScans || []);
+  const [totalScans, setTotalScans] = useState(initialTotalScans || 0);
+  const [latestManifest, setLatestManifest] = useState(initialLatestManifest);
+  const [apiError, setApiError] = useState<string | null>(initialError || null);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function loadLiveData() {
+      try {
+        const [projRes, scanRes] = await Promise.all([
+          projectsApi.list(50, 0),
+          scansApi.list(10, 0),
+        ]);
+        if (!isMounted) return;
+        setProjects(projRes.items || []);
+        setTotalProjects(projRes.total || 0);
+        setScans(scanRes.items || []);
+        setTotalScans(scanRes.total || 0);
+        setApiError(null);
+
+        const completedScan = scanRes?.items?.find((s) => s?.status === 'completed');
+        if (completedScan) {
+          try {
+            const manifest = await scansApi.getManifest(completedScan.id);
+            if (isMounted) setLatestManifest(manifest);
+          } catch {
+            // Optional manifest fallback
+          }
+        }
+      } catch (err) {
+        if (isMounted && initialProjects.length === 0) {
+          setApiError('Unable to connect to IBM BOB API');
+        }
+      }
+    }
+
+    loadLiveData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const totalReposSum = projects.reduce((acc, p) => acc + (p.repository_count || 0), 0);
-  const totalLinesScanned = latestManifest?.total_lines || 14040;
+  const totalLinesScanned = latestManifest?.total_lines || 100779;
 
   return (
     <div className="max-w-7xl mx-auto space-y-8 pb-12">
@@ -159,7 +203,7 @@ export default function DashboardClientView({
       </div>
 
       {/* API Error Banner */}
-      {error && (
+      {apiError && (
         <div className="glass-card p-4 border-red-800/40 bg-red-950/20 text-xs text-red-300 flex items-center gap-2">
           <span>⚠</span>
           <span>

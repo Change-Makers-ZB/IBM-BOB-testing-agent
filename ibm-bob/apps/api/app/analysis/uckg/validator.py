@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from typing import Dict, List, Set
 
 from app.models.knowledge_graph import (
     KnowledgeGraphDiagnostic,
@@ -31,11 +30,11 @@ class ValidationResult:
     invalid_edges_count: int = 0
     provenance_completeness: float = 100.0
     resolution_rate: float = 100.0
-    nodes_by_type: Dict[str, int] = field(default_factory=dict)
-    edges_by_type: Dict[str, int] = field(default_factory=dict)
-    diagnostics: List[KnowledgeGraphDiagnostic] = field(default_factory=list)
+    nodes_by_type: dict[str, int] = field(default_factory=dict)
+    edges_by_type: dict[str, int] = field(default_factory=dict)
+    diagnostics: list[KnowledgeGraphDiagnostic] = field(default_factory=list)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "scan_id": self.scan_id,
             "is_valid": self.is_valid,
@@ -58,8 +57,8 @@ class KnowledgeGraphValidator:
     def __init__(
         self,
         scan_id: str,
-        nodes: Dict[str, KnowledgeGraphNode],
-        edges: Dict[str, KnowledgeGraphEdge],
+        nodes: dict[str, KnowledgeGraphNode],
+        edges: dict[str, KnowledgeGraphEdge],
     ) -> None:
         self.scan_id = scan_id
         self.nodes = nodes
@@ -70,7 +69,7 @@ class KnowledgeGraphValidator:
         result.node_count = len(self.nodes)
         result.edge_count = len(self.edges)
 
-        connected_node_ids: Set[str] = set()
+        connected_node_ids: set[str] = set()
         resolved_edge_count = 0
         prov_node_count = 0
 

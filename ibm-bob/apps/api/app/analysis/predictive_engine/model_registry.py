@@ -4,10 +4,9 @@ Model Registry & Version Governance Engine.
 
 from __future__ import annotations
 
-from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.predictive_engine import ModelMetricsRecord, ModelStatus, ModelType, PredictionModel
+from app.models.predictive_engine import ModelMetricsRecord, PredictionModel
 from app.repositories.predictive_repository import PredictiveRepository
 
 

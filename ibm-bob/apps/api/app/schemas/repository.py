@@ -54,7 +54,7 @@ class RepositoryResponse(BaseSchema):
     updated_at: datetime
 
     @classmethod
-    def from_orm_with_count(cls, repo) -> "RepositoryResponse":
+    def from_orm_with_count(cls, repo) -> RepositoryResponse:
         return cls(
             id=repo.id,
             project_id=repo.project_id,

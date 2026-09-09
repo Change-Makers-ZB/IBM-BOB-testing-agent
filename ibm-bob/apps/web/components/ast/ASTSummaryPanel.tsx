@@ -9,6 +9,8 @@ interface Props {
 }
 
 export function ASTSummaryPanel({ summary }: Props) {
+  if (!summary) return null;
+
   const handleDownload = () => {
     reportsApi.downloadFile(reportsApi.getPhase2ReportUrl(), 'phase-2-report.md');
   };

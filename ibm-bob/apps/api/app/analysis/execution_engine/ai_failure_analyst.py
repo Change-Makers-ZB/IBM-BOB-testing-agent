@@ -7,13 +7,12 @@ to provide grounded, non-hallucinated failure cause explanations.
 
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.ai.claim_validator import ClaimValidator
-from app.models.execution_engine import FailureAnalysis, FailureClassificationType, TestResultStatus
+from app.models.execution_engine import TestResultStatus
 
 
 class AIFailureAnalyst:

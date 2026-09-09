@@ -78,7 +78,7 @@ class ASTNode(Base):
     )
 
     # Relationships
-    parser_run: Mapped["ParserRun"] = relationship("ParserRun", back_populates="ast_nodes")  # noqa: F821
+    parser_run: Mapped[ParserRun] = relationship("ParserRun", back_populates="ast_nodes")  # noqa: F821
 
     def __repr__(self) -> str:
         return (

@@ -4,24 +4,23 @@ SQLAlchemy ORM Models for Phase 14: Intelligent Code Repair & Autonomous Fix Val
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, List, Optional
 import uuid
+from datetime import UTC, datetime
+from enum import Enum
 
 from sqlalchemy import (
-    JSON,
     Boolean,
     DateTime,
-    Enum as SQLEnum,
     Float,
-    ForeignKey,
     Index,
     Integer,
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
 
@@ -99,13 +98,13 @@ class RepairArtifact(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    root_cause_analysis_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    execution_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    root_cause_analysis_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    execution_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     base_commit: Mapped[str] = mapped_column(String(64), default="HEAD")
-    workspace_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    workspace_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Text] = mapped_column(Text, nullable=False)
@@ -123,8 +122,8 @@ class RepairArtifact(Base):
     lines_added: Mapped[int] = mapped_column(Integer, default=2)
     lines_removed: Mapped[int] = mapped_column(Integer, default=1)
 
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
     __table_args__ = (
         Index("idx_repair_scan_status", "scan_id", "status"),
@@ -146,7 +145,7 @@ class RepairHypothesis(Base):
     proposed_change: Mapped[Text] = mapped_column(Text, nullable=False)
     confidence: Mapped[float] = mapped_column(Float, default=0.88)
     risk_level: Mapped[RepairRiskLevel] = mapped_column(SQLEnum(RepairRiskLevel), default=RepairRiskLevel.LOW)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairWorkspace(Base):
@@ -160,8 +159,8 @@ class RepairWorkspace(Base):
     branch: Mapped[str] = mapped_column(String(100), default="icre-patch-isolated")
     path: Mapped[str] = mapped_column(String(512), nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class RepairCandidate(Base):
@@ -171,7 +170,7 @@ class RepairCandidate(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     repair_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    workspace_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    workspace_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     strategy: Mapped[PatchStrategy] = mapped_column(SQLEnum(PatchStrategy), default=PatchStrategy.MINIMAL_CHANGE)
     confidence: Mapped[float] = mapped_column(Float, default=0.90)
     risk_score: Mapped[float] = mapped_column(Float, default=1.5)
@@ -184,7 +183,7 @@ class RepairCandidate(Base):
     patch_diff: Mapped[Text] = mapped_column(Text, nullable=False)
     explanation: Mapped[Text] = mapped_column(Text, nullable=False)
 
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairPatch(Base):
@@ -198,7 +197,7 @@ class RepairPatch(Base):
     before_snapshot: Mapped[Text] = mapped_column(Text, nullable=False)
     after_snapshot: Mapped[Text] = mapped_column(Text, nullable=False)
     explanation: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairPatchFile(Base):
@@ -227,7 +226,7 @@ class RepairValidation(Base):
     regression_tests_passed: Mapped[bool] = mapped_column(Boolean, default=True)
     security_passed: Mapped[bool] = mapped_column(Boolean, default=True)
     overall_passed: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairValidationResult(Base):
@@ -240,7 +239,7 @@ class RepairValidationResult(Base):
     check_type: Mapped[str] = mapped_column(String(50), nullable=False)  # SYNTAX, SYMBOL, BUILD, TEST, SECURITY
     status: Mapped[str] = mapped_column(String(20), default="PASS")
     details: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairValidationComparison(Base):
@@ -255,7 +254,7 @@ class RepairValidationComparison(Base):
     new_failures: Mapped[int] = mapped_column(Integer, default=0)
     coverage_before: Mapped[float] = mapped_column(Float, default=85.0)
     coverage_after: Mapped[float] = mapped_column(Float, default=85.5)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairReview(Base):
@@ -265,11 +264,11 @@ class RepairReview(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     repair_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    candidate_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    candidate_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     action: Mapped[str] = mapped_column(String(50), nullable=False)  # APPROVE, REJECT, REQUEST_CHANGES
     reviewed_by: Mapped[str] = mapped_column(String(100), default="LEAD_ARCHITECT")
-    comments: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    comments: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairComment(Base):
@@ -281,7 +280,7 @@ class RepairComment(Base):
     repair_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     author: Mapped[str] = mapped_column(String(100), default="DEVELOPER")
     comment_text: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairRiskAssessment(Base):
@@ -345,7 +344,7 @@ class RepairVersion(Base):
     version_number: Mapped[int] = mapped_column(Integer, default=1)
     prompt_version: Mapped[str] = mapped_column(String(50), default="icre-v1.4")
     model_name: Mapped[str] = mapped_column(String(100), default="BOB-CodeRepair-v1")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairTimeline(Base):
@@ -357,7 +356,7 @@ class RepairTimeline(Base):
     repair_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     event_type: Mapped[str] = mapped_column(String(50), nullable=False)  # GENERATED, VALIDATED, REVIEWED, APPROVED
     description: Mapped[str] = mapped_column(String(255), nullable=False)
-    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RepairMetrics(Base):
@@ -373,4 +372,4 @@ class RepairMetrics(Base):
     review_required_count: Mapped[int] = mapped_column(Integer, default=0)
     approved_count: Mapped[int] = mapped_column(Integer, default=0)
     rejected_count: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))

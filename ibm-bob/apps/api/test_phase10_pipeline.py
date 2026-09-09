@@ -7,6 +7,7 @@ risk scoring, regression impact, and generates phase-10-report.md.
 
 import os
 import time
+
 import requests
 
 API_BASE = "http://127.0.0.1:8000"
@@ -54,7 +55,7 @@ def run_benchmark():
     )
     if res_gen.status_code in (200, 201):
         data_gen = res_gen.json()
-        print(f"  [OK] AI Draft Test Scenario Generated successfully:")
+        print("  [OK] AI Draft Test Scenario Generated successfully:")
         print(f"       - Scenario Title: '{data_gen.get('title')}'")
         print(f"       - Status: {data_gen.get('status')} (Review Required)")
     else:
@@ -185,7 +186,7 @@ SQLAlchemy ORM models in `app/models/qa_intelligence.py`:
     with open(repo_path, "w", encoding="utf-8") as f:
         f.write(report_content)
 
-    print(f"[+] Successfully generated Phase 10 Executive Report at:")
+    print("[+] Successfully generated Phase 10 Executive Report at:")
     print(f"    - {desktop_path}")
     print(f"    - {repo_path}")
 

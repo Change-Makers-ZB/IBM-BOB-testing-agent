@@ -16,20 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.ai.claim_validator import ClaimValidator
 from app.analysis.ai.entity_resolver import EntityResolver
-from app.analysis.ai.evidence_bundle import EvidenceBundle
 from app.analysis.ai.providers.base_provider import LLMProvider
 from app.analysis.ai.providers.mock_provider import MockDeterministicProvider
 from app.analysis.ai.query_understanding import QueryUnderstandingEngine
 from app.analysis.ai.retriever import ReasoningRetriever
 from app.models.ai_reasoning import (
     CertaintyLevel,
-    ReasoningAudit,
-    ReasoningClaim,
-    ReasoningEvidence,
-    ReasoningRequest,
-    ReasoningResponse,
-    ReasoningSession,
-    ReasoningTrace,
 )
 
 log = structlog.get_logger(__name__)

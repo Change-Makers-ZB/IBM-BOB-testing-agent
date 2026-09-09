@@ -6,7 +6,7 @@ Detects assigned definitions that are overwritten or never read before scope exi
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class DeadStoreRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         # Map definitions to uses from Phase 6 Def-Use chains
         defined_symbol_ids = {d.symbol_id for d in ctx.data_defs}

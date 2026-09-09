@@ -8,12 +8,10 @@ Supports clean workspace revert.
 
 from __future__ import annotations
 
-import os
 import shutil
 import tempfile
 import uuid
 from pathlib import Path
-from typing import Any
 
 from app.models.repair_engine import RepairWorkspace
 

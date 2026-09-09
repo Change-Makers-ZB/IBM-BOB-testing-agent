@@ -229,13 +229,15 @@ export default function ProjectsClientView({ initialProjects, total, error }: Pr
                     {project.name}
                     <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-all text-brand-400 -translate-x-1 group-hover:translate-x-0" />
                   </h2>
-                  {project.description ? (
-                    <p className="text-xs text-gray-300 leading-relaxed line-clamp-2">
-                      {project.description}
-                    </p>
-                  ) : (
-                    <p className="text-xs text-gray-500 italic">No description provided</p>
-                  )}
+                  <div className="min-h-[2.5rem] flex items-center">
+                    {project.description ? (
+                      <p className="text-xs text-gray-300 leading-relaxed line-clamp-2">
+                        {project.description}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-gray-500 italic">No description provided</p>
+                    )}
+                  </div>
                 </div>
               </div>
 

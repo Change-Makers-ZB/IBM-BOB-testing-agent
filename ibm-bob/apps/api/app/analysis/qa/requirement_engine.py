@@ -7,9 +7,7 @@ code comments, and user inputs to code entities and logic findings.
 
 from __future__ import annotations
 
-import re
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -115,7 +113,7 @@ class RequirementEngine:
                     category="Core Logic",
                     acceptance_criteria=[
                         f"Symbol {s.name} executes without unhandled exceptions",
-                        f"Returns valid output data type for valid input parameters",
+                        "Returns valid output data type for valid input parameters",
                         "Validates boundary constraints correctly",
                     ],
                 )

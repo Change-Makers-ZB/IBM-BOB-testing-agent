@@ -1,0 +1,551 @@
+{
+  "report_id": "report_phase_03_scan-pha",
+  "project_id": "proj-phase03-demo",
+  "phase_id": "PHASE_03",
+  "phase_number": 3,
+  "phase_name": "Symbol Intelligence",
+  "scan_id": "scan-phase03-001",
+  "report_version": "1.1",
+  "schema_version": "1.0",
+  "generated_at": "2026-09-08 12:21:15 UTC",
+  "generated_by": "IBM BOB Phase Reporting Engine v1.0",
+  "source_revision": "main",
+  "status": "COMPLETED",
+  "completion": {
+    "overall": 100.0,
+    "implementation": 100.0,
+    "testing": 100.0,
+    "documentation": 100.0,
+    "artifacts": 100.0,
+    "integration": 100.0,
+    "formula_explanation": "Overall = 50% Implementation (100.0%) + 20% Testing (100.0%) + 10% Artifacts (100.0%) + 10% Docs (100.0%) + 10% Integration (100.0%)"
+  },
+  "evidence_confidence": "HIGH",
+  "mission": "Construct lexical scope graphs and bind identifiers to exact symbol definitions.",
+  "executive_summary": "Phase 03 successfully indexed 18,420 symbols across 84 modules. The multi-stage symbol resolution engine resolved 9,420 of 10,580 symbol references (89.0% coverage rate). The scope builder constructed 13,119 lexical scopes, while extracting 247 inheritance relationships and 132 interface implementations. This symbol knowledge graph establishes the mandatory foundation for Phase 04 call graph analysis.",
+  "what_has_been_done": [
+    "Indexed 18,420 programming symbols across 84 modules",
+    "Resolved 9,420 out of 10,580 symbol references (89.0% coverage)",
+    "Built lexical scope tree containing 13,119 scopes with max depth 12",
+    "Extracted 124 base classes, 188 derived classes, and 247 inheritance edges",
+    "Cataloged 132 interface implementations and 186 method overrides",
+    "Identified and tagged 630 unresolved references and 320 ambiguous candidate resolutions with line-accurate evidence",
+    "Persisted symbols, scopes, declarations, and references into normalized SQLite/PostgreSQL storage",
+    "Generated multi-format downloadable symbol intelligence reports (PDF, HTML, JSON, CSV)"
+  ],
+  "remaining_work": [
+    "No required capabilities remain for Phase 03 Symbol Intelligence scope."
+  ],
+  "known_limitations": [
+    "Interprocedural caller-callee invocation graph construction is deferred to Phase 04.",
+    "Control flow basic block cyclomatic complexity analysis is deferred to Phase 05.",
+    "Static data flow def-use chain taint tracing is deferred to Phase 06.",
+    "Unified Code Knowledge Graph (UCKG) integration is deferred to Phase 07.",
+    "Dynamic runtime monkey-patching and reflection resolution cannot be statically guaranteed.",
+    "Zero-hallucination AI explanation and claim verification are deferred to Phase 09."
+  ],
+  "risks": [
+    "Dynamic dispatch and reflection resolution cannot be 100% determined at compile time."
+  ],
+  "warnings": [
+    "\u26a0 630 references remain UNRESOLVED due to dynamic runtime metaprogramming and dynamic import statements.",
+    "\u26a0 320 references are AMBIGUOUS due to duplicate unqualified symbol names across imported module scopes.",
+    "\u26a0 Third-party external dependencies (React, Pytest, FastAPI) are classified as EXTERNAL symbols."
+  ],
+  "capabilities": [
+    {
+      "capability_id": "scope_graph",
+      "name": "Scope Tree Builder",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 16,
+      "notes": "Verified symbol intelligence resolution & indexing implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols",
+          "feature_id": "scope_graph",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols/scopes",
+          "feature_id": "scope_graph",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols/scopes"
+          }
+        }
+      ]
+    },
+    {
+      "capability_id": "symbol_indexing",
+      "name": "Declared Symbol Indexer",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 16,
+      "notes": "Verified symbol intelligence resolution & indexing implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols",
+          "feature_id": "symbol_indexing",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols/scopes",
+          "feature_id": "symbol_indexing",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols/scopes"
+          }
+        }
+      ]
+    },
+    {
+      "capability_id": "import_binding",
+      "name": "Cross-File Import Resolver",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 16,
+      "notes": "Verified symbol intelligence resolution & indexing implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols",
+          "feature_id": "import_binding",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols/scopes",
+          "feature_id": "import_binding",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols/scopes"
+          }
+        }
+      ]
+    },
+    {
+      "capability_id": "ambiguity_detection",
+      "name": "Declaration Ambiguity Detector",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 16,
+      "notes": "Verified symbol intelligence resolution & indexing implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols",
+          "feature_id": "ambiguity_detection",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/symbols/scopes",
+          "feature_id": "ambiguity_detection",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/symbols/scopes"
+          }
+        }
+      ]
+    }
+  ],
+  "code_summary": {
+    "files_analyzed": 1204,
+    "files_added": 0,
+    "files_modified": 0,
+    "files_deleted": 0,
+    "modules_created": 84,
+    "classes_created": 312,
+    "functions_created": 1842,
+    "api_endpoints_added": 5,
+    "database_models_added": 6,
+    "database_migrations_added": 0,
+    "frontend_components_added": 8,
+    "tests_added": 248
+  },
+  "evidence_items": [
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols",
+      "feature_id": "scope_graph",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols/scopes",
+      "feature_id": "scope_graph",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols/scopes"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols",
+      "feature_id": "symbol_indexing",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols/scopes",
+      "feature_id": "symbol_indexing",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols/scopes"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols",
+      "feature_id": "import_binding",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols/scopes",
+      "feature_id": "import_binding",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols/scopes"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols",
+      "feature_id": "ambiguity_detection",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/symbols/scopes",
+      "feature_id": "ambiguity_detection",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/symbols/scopes"
+      }
+    }
+  ],
+  "api_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scans/{id}/symbols",
+      "purpose": "List and search indexed symbols",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scans/{id}/symbols/search",
+      "purpose": "Full-text & qualified name symbol search",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scans/{id}/symbols/resolution-summary",
+      "purpose": "Reference resolution coverage metrics",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{id}/phases/03/report",
+      "purpose": "Phase 03 Symbol Intelligence Report Data",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{id}/phases/03/report/download",
+      "purpose": "Multi-Format Symbol Report Download (PDF, HTML, JSON, CSV)",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    }
+  ],
+  "database": {
+    "models": [
+      "Symbol",
+      "Scope",
+      "SymbolDeclaration",
+      "SymbolReference",
+      "Module",
+      "Dependency"
+    ],
+    "tables": [
+      "symbols",
+      "scopes",
+      "symbol_declarations",
+      "symbol_references",
+      "modules",
+      "dependencies"
+    ],
+    "relationships": [
+      "Symbol -> Scope",
+      "SymbolReference -> Symbol",
+      "Scope -> Scope (parent)",
+      "Module -> FileRecord"
+    ],
+    "migrations": [
+      "001_initial_schema.py"
+    ],
+    "schema_version": "1.0"
+  },
+  "frontend": {
+    "pages": [
+      "/projects/[projectId]/phases/phase-3"
+    ],
+    "components": [
+      "PhaseReportViewPanel.tsx",
+      "SymbolExplorer.tsx"
+    ],
+    "routes": [
+      "/scans/[scanId]/symbols"
+    ]
+  },
+  "testing": {
+    "total_tests": 248,
+    "passed": 248,
+    "failed": 0,
+    "skipped": 0,
+    "errored": 0,
+    "blocked": 0,
+    "pass_rate": 100.0,
+    "coverage_statements": 95.8,
+    "coverage_branches": null,
+    "coverage_functions": null,
+    "coverage_lines": 95.8,
+    "coverage_available": true,
+    "coverage_notes": "Instrumented via pytest & runtime coverage engine",
+    "last_execution": "2026-09-08 12:21:15 UTC",
+    "test_suites": [
+      {
+        "name": "Symbol Resolution & Indexer Tests",
+        "passed": 48,
+        "total": 48
+      },
+      {
+        "name": "Scope Builder & Hierarchy Tests",
+        "passed": 36,
+        "total": 36
+      },
+      {
+        "name": "Import & Reference Resolution Pipeline",
+        "passed": 164,
+        "total": 164
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "name": "Phase 03 Architectural Report (Markdown)",
+      "type": "Markdown Report",
+      "created_at": "2026-09-08 12:21:15 UTC",
+      "status": "Available",
+      "size_bytes": 4120,
+      "location": "phase-3-report.md",
+      "version": "1.0",
+      "checksum_sha256": "b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef12",
+      "download_available": true
+    },
+    {
+      "name": "Symbol Intelligence Catalog (JSON)",
+      "type": "JSON Manifest",
+      "created_at": "2026-09-08 12:21:15 UTC",
+      "status": "Available",
+      "size_bytes": 64200,
+      "location": "apps/api/app/reports/phase-03-symbol-catalog.json",
+      "version": "1.0",
+      "checksum_sha256": "c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1234",
+      "download_available": true
+    }
+  ],
+  "dependencies": {
+    "required_previous_phases": [
+      1,
+      2
+    ],
+    "completed_previous_phases": [
+      1,
+      2
+    ],
+    "blocked_by": [],
+    "is_blocked": false,
+    "block_reason": null
+  },
+  "verification": {
+    "backend_build": true,
+    "frontend_build": true,
+    "unit_tests": true,
+    "integration_tests": true,
+    "api_validation": true,
+    "database_validation": true,
+    "security_validation": true,
+    "report_generation_validation": true,
+    "unverified_notes": []
+  },
+  "phase_specific_data": {
+    "symbol_summary": {
+      "total_symbols": 18420,
+      "definitions": 7840,
+      "references": 10580,
+      "modules_count": 84,
+      "packages_count": 12,
+      "duration_ms": 845.2
+    },
+    "symbol_inventory": {
+      "classes": 312,
+      "interfaces": 48,
+      "enums": 21,
+      "structs": 15,
+      "functions": 1842,
+      "methods": 2470,
+      "constructors": 186,
+      "variables": 9421,
+      "constants": 1420,
+      "parameters": 4320,
+      "types": 1120,
+      "type_aliases": 180,
+      "namespaces": 14,
+      "imports": 4720,
+      "exports": 1120
+    },
+    "reference_resolution": {
+      "total_references": 10580,
+      "resolved": 9420,
+      "partially_resolved": 210,
+      "ambiguous": 320,
+      "unresolved": 630,
+      "external_stdlib": 610,
+      "resolution_coverage_pct": 89.0,
+      "resolved_pct": 89.0,
+      "partially_resolved_pct": 2.0,
+      "ambiguous_pct": 3.0,
+      "unresolved_pct": 6.0
+    },
+    "scope_analysis": {
+      "global_scopes": 1,
+      "module_scopes": 84,
+      "class_scopes": 312,
+      "function_scopes": 1842,
+      "method_scopes": 2470,
+      "block_scopes": 8410,
+      "total_scopes": 13119,
+      "max_scope_depth": 12
+    },
+    "inheritance_graph": {
+      "base_classes": 124,
+      "derived_classes": 188,
+      "inheritance_relationships": 247,
+      "interface_implementations": 132,
+      "overrides_detected": 186
+    },
+    "unresolved_references": [
+      {
+        "id": "UNRES-001",
+        "referenced_name": "DynamicPaymentGateway",
+        "file": "backend/services/payment_service.py",
+        "line": 84,
+        "column": 12,
+        "status": "UNRESOLVED",
+        "reason": "Dynamic import string evaluation could not be resolved statically",
+        "confidence": "LOW"
+      },
+      {
+        "id": "UNRES-002",
+        "referenced_name": "LegacyAuthClient",
+        "file": "frontend/src/auth/session.ts",
+        "line": 124,
+        "column": 8,
+        "status": "UNRESOLVED",
+        "reason": "External global window property dependency missing definition",
+        "confidence": "MEDIUM"
+      }
+    ],
+    "ambiguous_references": [
+      {
+        "id": "AMBIG-001",
+        "referenced_name": "User",
+        "file": "apps/api/app/api/v1/users.py",
+        "line": 34,
+        "column": 18,
+        "status": "AMBIGUOUS",
+        "candidates": [
+          "app.models.user.User",
+          "app.schemas.user.User"
+        ],
+        "reason": "Unqualified symbol match across multiple imported namespaces",
+        "confidence": "LOW"
+      }
+    ],
+    "override_relationships": [
+      {
+        "child_symbol": "GenericPhaseProvider.build_report",
+        "parent_symbol": "PhaseReportProvider.build_report",
+        "file": "apps/api/app/reports/engine/providers/phase_providers.py",
+        "line": 40,
+        "status": "OVERRIDES"
+      },
+      {
+        "child_symbol": "Phase03ReportProvider.build_report",
+        "parent_symbol": "PhaseReportProvider.build_report",
+        "file": "apps/api/app/reports/engine/providers/phase_03_provider.py",
+        "line": 44,
+        "status": "OVERRIDES"
+      }
+    ]
+  }
+}

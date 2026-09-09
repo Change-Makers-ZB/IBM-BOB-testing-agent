@@ -9,16 +9,13 @@ qa findings, recommendations, and regression impact records.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, List, Optional
 import uuid
+from datetime import UTC, datetime
+from enum import Enum
 
 from sqlalchemy import (
     JSON,
-    Boolean,
     DateTime,
-    Enum as SQLEnum,
     Float,
     ForeignKey,
     Index,
@@ -26,7 +23,10 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
 
@@ -168,8 +168,8 @@ class Requirement(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     source: Mapped[str] = mapped_column(String(255), default="SYSTEM")
     source_type: Mapped[RequirementSourceType] = mapped_column(SQLEnum(RequirementSourceType), default=RequirementSourceType.CODE_DERIVED)
     requirement_type: Mapped[RequirementType] = mapped_column(SQLEnum(RequirementType), default=RequirementType.FUNCTIONAL)
@@ -177,12 +177,12 @@ class Requirement(Base):
     description: Mapped[Text] = mapped_column(Text, nullable=False)
     priority: Mapped[str] = mapped_column(String(20), default="HIGH")
     category: Mapped[str] = mapped_column(String(50), default="General")
-    acceptance_criteria: Mapped[List[str]] = mapped_column(JSON, default=list)
+    acceptance_criteria: Mapped[list[str]] = mapped_column(JSON, default=list)
     status: Mapped[str] = mapped_column(String(50), default="ACTIVE")
     version: Mapped[str] = mapped_column(String(20), default="1.0")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    metadata_json: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    metadata_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     __table_args__ = (
         Index("idx_req_scan_type", "scan_id", "requirement_type"),
@@ -197,15 +197,15 @@ class RequirementTrace(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     requirement_id: Mapped[str] = mapped_column(String(36), ForeignKey("qa_requirements.id", ondelete="CASCADE"), index=True)
-    code_entity_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    file_path: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
-    symbol_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    logic_finding_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    test_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    code_entity_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    file_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    symbol_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    logic_finding_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    test_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     relationship_type: Mapped[TraceabilityRelType] = mapped_column(SQLEnum(TraceabilityRelType), default=TraceabilityRelType.IMPLEMENTED_BY)
     confidence: Mapped[MappingConfidence] = mapped_column(SQLEnum(MappingConfidence), default=MappingConfidence.STRONG)
     evidence: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestSuite(Base):
@@ -215,11 +215,11 @@ class TestSuite(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     category: Mapped[str] = mapped_column(String(50), default="General")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestCase(Base):
@@ -229,25 +229,25 @@ class TestCase(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    suite_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("qa_test_suites.id", ondelete="SET NULL"), nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    suite_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("qa_test_suites.id", ondelete="SET NULL"), nullable=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Text] = mapped_column(Text, nullable=False)
     objective: Mapped[str] = mapped_column(Text, nullable=False)
     test_type: Mapped[TestType] = mapped_column(SQLEnum(TestType), default=TestType.UNIT)
     priority: Mapped[TestPriorityLevel] = mapped_column(SQLEnum(TestPriorityLevel), default=TestPriorityLevel.P1)
     risk_level: Mapped[QARiskLevel] = mapped_column(SQLEnum(QARiskLevel), default=QARiskLevel.MEDIUM)
-    preconditions: Mapped[List[str]] = mapped_column(JSON, default=list)
-    steps: Mapped[List[dict]] = mapped_column(JSON, default=list)
-    expected_results: Mapped[List[str]] = mapped_column(JSON, default=list)
+    preconditions: Mapped[list[str]] = mapped_column(JSON, default=list)
+    steps: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    expected_results: Mapped[list[str]] = mapped_column(JSON, default=list)
     inputs: Mapped[dict] = mapped_column(JSON, default=dict)
-    target_entities: Mapped[List[str]] = mapped_column(JSON, default=list)
-    requirement_ids: Mapped[List[str]] = mapped_column(JSON, default=list)
+    target_entities: Mapped[list[str]] = mapped_column(JSON, default=list)
+    requirement_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     status: Mapped[TestCaseStatus] = mapped_column(SQLEnum(TestCaseStatus), default=TestCaseStatus.READY)
     source: Mapped[TestSource] = mapped_column(SQLEnum(TestSource), default=TestSource.EXISTING)
-    file_path: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    file_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
     __table_args__ = (
         Index("idx_tc_scan_type", "scan_id", "test_type"),
@@ -264,20 +264,20 @@ class TestScenario(Base):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Text] = mapped_column(Text, nullable=False)
     objective: Mapped[str] = mapped_column(Text, nullable=False)
-    preconditions: Mapped[List[str]] = mapped_column(JSON, default=list)
+    preconditions: Mapped[list[str]] = mapped_column(JSON, default=list)
     trigger: Mapped[str] = mapped_column(String(255), nullable=False)
     inputs: Mapped[dict] = mapped_column(JSON, default=dict)
     expected_behavior: Mapped[str] = mapped_column(Text, nullable=False)
-    alternative_paths: Mapped[List[str]] = mapped_column(JSON, default=list)
-    negative_paths: Mapped[List[str]] = mapped_column(JSON, default=list)
-    boundary_conditions: Mapped[List[dict]] = mapped_column(JSON, default=list)
-    related_requirements: Mapped[List[str]] = mapped_column(JSON, default=list)
-    related_code: Mapped[List[str]] = mapped_column(JSON, default=list)
-    related_logic: Mapped[List[str]] = mapped_column(JSON, default=list)
+    alternative_paths: Mapped[list[str]] = mapped_column(JSON, default=list)
+    negative_paths: Mapped[list[str]] = mapped_column(JSON, default=list)
+    boundary_conditions: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    related_requirements: Mapped[list[str]] = mapped_column(JSON, default=list)
+    related_code: Mapped[list[str]] = mapped_column(JSON, default=list)
+    related_logic: Mapped[list[str]] = mapped_column(JSON, default=list)
     risk_level: Mapped[QARiskLevel] = mapped_column(SQLEnum(QARiskLevel), default=QARiskLevel.MEDIUM)
     confidence: Mapped[float] = mapped_column(Float, default=0.9)
     status: Mapped[TestCaseStatus] = mapped_column(SQLEnum(TestCaseStatus), default=TestCaseStatus.DRAFT)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestOracle(Base):
@@ -287,13 +287,13 @@ class TestOracle(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    scenario_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    test_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    scenario_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    test_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     oracle_type: Mapped[str] = mapped_column(String(50), default="EXPECTED_VALUE")
-    expected_status: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    expected_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    expected_exception: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    expected_state: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    expected_status: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    expected_value: Mapped[str | None] = mapped_column(Text, nullable=True)
+    expected_exception: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    expected_state: Mapped[str | None] = mapped_column(String(255), nullable=True)
     description: Mapped[Text] = mapped_column(Text, nullable=False)
 
 
@@ -326,8 +326,8 @@ class QARiskScore(Base):
     risk_level: Mapped[QARiskLevel] = mapped_column(SQLEnum(QARiskLevel), default=QARiskLevel.MEDIUM)
     explanation: Mapped[Text] = mapped_column(Text, nullable=False)
     factors: Mapped[dict] = mapped_column(JSON, default=dict)
-    test_gap_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    test_gap_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestGap(Base):
@@ -342,11 +342,11 @@ class TestGap(Base):
     confidence: Mapped[float] = mapped_column(Float, default=0.9)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Text] = mapped_column(Text, nullable=False)
-    code_entities: Mapped[List[str]] = mapped_column(JSON, default=list)
-    requirement_ids: Mapped[List[str]] = mapped_column(JSON, default=list)
+    code_entities: Mapped[list[str]] = mapped_column(JSON, default=list)
+    requirement_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     evidence: Mapped[dict] = mapped_column(JSON, default=dict)
     recommended_scenario: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestCoverageMapping(Base):
@@ -372,9 +372,9 @@ class RegressionImpact(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     changed_entity: Mapped[str] = mapped_column(String(255), nullable=False)
-    affected_entities: Mapped[List[str]] = mapped_column(JSON, default=list)
-    affected_tests: Mapped[List[str]] = mapped_column(JSON, default=list)
-    affected_requirements: Mapped[List[str]] = mapped_column(JSON, default=list)
+    affected_entities: Mapped[list[str]] = mapped_column(JSON, default=list)
+    affected_tests: Mapped[list[str]] = mapped_column(JSON, default=list)
+    affected_requirements: Mapped[list[str]] = mapped_column(JSON, default=list)
     priority: Mapped[TestPriorityLevel] = mapped_column(SQLEnum(TestPriorityLevel), default=TestPriorityLevel.P0)
     risk_level: Mapped[QARiskLevel] = mapped_column(SQLEnum(QARiskLevel), default=QARiskLevel.HIGH)
     reason: Mapped[Text] = mapped_column(Text, nullable=False)
@@ -393,7 +393,7 @@ class QAFinding(Base):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Text] = mapped_column(Text, nullable=False)
     evidence: Mapped[dict] = mapped_column(JSON, default=dict)
-    affected_code: Mapped[List[str]] = mapped_column(JSON, default=list)
-    affected_requirement: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    affected_code: Mapped[list[str]] = mapped_column(JSON, default=list)
+    affected_requirement: Mapped[str | None] = mapped_column(String(255), nullable=True)
     recommendation: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))

@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import uuid
 from dataclasses import dataclass, field
-from typing import Any
 
 from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.models.scope import ScopeType

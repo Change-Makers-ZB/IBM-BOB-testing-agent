@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import time
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.predictive_engine.ai_predictive_assistant import PredictiveAssistant
@@ -16,7 +17,6 @@ from app.analysis.predictive_engine.model_registry import ModelRegistryEngine
 from app.analysis.predictive_engine.outcome_feedback_engine import OutcomeFeedbackEngine
 from app.analysis.predictive_engine.risk_predictors import RiskPredictorsEngine
 from app.repositories.predictive_repository import PredictiveRepository
-
 
 STAGES = [
     "HISTORICAL_DATA_INGESTION",

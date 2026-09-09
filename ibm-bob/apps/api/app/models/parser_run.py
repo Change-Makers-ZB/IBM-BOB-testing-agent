@@ -69,16 +69,16 @@ class ParserRun(Base):
     )
 
     # Relationships
-    ast_nodes: Mapped[list["ASTNode"]] = relationship(  # noqa: F821
+    ast_nodes: Mapped[list[ASTNode]] = relationship(  # noqa: F821
         "ASTNode", back_populates="parser_run", cascade="all, delete-orphan"
     )
-    diagnostics: Mapped[list["ASTDiagnostic"]] = relationship(  # noqa: F821
+    diagnostics: Mapped[list[ASTDiagnostic]] = relationship(  # noqa: F821
         "ASTDiagnostic", back_populates="parser_run", cascade="all, delete-orphan"
     )
-    entities: Mapped[list["ProgramEntity"]] = relationship(  # noqa: F821
+    entities: Mapped[list[ProgramEntity]] = relationship(  # noqa: F821
         "ProgramEntity", back_populates="parser_run", cascade="all, delete-orphan"
     )
-    metric: Mapped["ASTMetric | None"] = relationship(  # noqa: F821
+    metric: Mapped[ASTMetric | None] = relationship(  # noqa: F821
         "ASTMetric", back_populates="parser_run", cascade="all, delete-orphan", uselist=False
     )
 

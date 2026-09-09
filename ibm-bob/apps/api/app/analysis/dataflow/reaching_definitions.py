@@ -6,7 +6,6 @@ from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.dataflow.dataflow_model import DataDefinition, DataUse, DefUseChain
 from app.analysis.dataflow.engine import (
     AnalysisDirection,
-    ConvergenceResult,
     DataFlowAnalysis,
     DataFlowEngine,
     JoinOperator,

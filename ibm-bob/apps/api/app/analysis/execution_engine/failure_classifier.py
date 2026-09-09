@@ -10,14 +10,12 @@ from __future__ import annotations
 
 import re
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.execution_engine import FailureAnalysis, FailureClassificationType, FailureType
+from app.models.execution_engine import FailureAnalysis, FailureClassificationType
 from app.models.logic_intelligence import LogicFinding
-from app.models.qa_intelligence import QARiskScore
 from app.models.symbol import Symbol
 
 

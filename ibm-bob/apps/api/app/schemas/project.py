@@ -35,7 +35,7 @@ class ProjectResponse(BaseSchema):
     repository_count: int = 0
 
     @classmethod
-    def from_orm_with_count(cls, project) -> "ProjectResponse":
+    def from_orm_with_count(cls, project) -> ProjectResponse:
         return cls(
             id=project.id,
             name=project.name,

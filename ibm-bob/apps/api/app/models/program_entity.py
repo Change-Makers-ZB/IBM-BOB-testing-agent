@@ -13,7 +13,7 @@ from datetime import datetime
 from enum import Enum
 
 import sqlalchemy as sa
-from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, Text, func
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
@@ -108,7 +108,7 @@ class ProgramEntity(Base):
     )
 
     # Relationships
-    parser_run: Mapped["ParserRun"] = relationship(  # noqa: F821
+    parser_run: Mapped[ParserRun] = relationship(  # noqa: F821
         "ParserRun", back_populates="entities"
     )
 

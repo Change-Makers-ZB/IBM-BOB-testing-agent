@@ -6,7 +6,7 @@ Detects unreachable statements after returns/throws and subsumed/impossible bran
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.condition_solver import ConditionSolver
 from app.analysis.logic.rule import (
     AbstractLogicRule,
@@ -28,7 +28,7 @@ class UnreachableCodeRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         # 1. Inspect CFG blocks for unreachable statements after return/throw
         for cfg in ctx.cfgs:

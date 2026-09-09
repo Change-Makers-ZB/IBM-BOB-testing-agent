@@ -8,10 +8,10 @@ and memory overhead.
 from __future__ import annotations
 
 import os
-import psutil
 import time
-import pytest
+
 import numpy as np
+import psutil
 
 from app.analysis.ast.normalization.normalizer import NormalizationEngine
 from app.analysis.ast.parser_core.parse_request import ParseRequest

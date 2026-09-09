@@ -1,19 +1,17 @@
 """Unit tests for individual language parsers."""
 
-import pytest
 from app.analysis.ast.parser_core.parse_request import ParseRequest
 from app.analysis.ast.parser_core.parse_result import ParseStatus
-from app.analysis.ast.parsers.treesitter.python_parser import PythonParser
-from app.analysis.ast.parsers.treesitter.javascript_parser import JavaScriptParser
-from app.analysis.ast.parsers.treesitter.typescript_parser import TypeScriptParser
-from app.analysis.ast.parsers.treesitter.java_parser import JavaParser
+from app.analysis.ast.parsers.level2.json_parser import JSONParser
+from app.analysis.ast.parsers.level2.markdown_parser import MarkdownParser
+from app.analysis.ast.parsers.level2.sql_parser import SQLParser
+from app.analysis.ast.parsers.level2.yaml_parser import YAMLParser
+from app.analysis.ast.parsers.treesitter.cpp_parser import CppParser
 from app.analysis.ast.parsers.treesitter.csharp_parser import CSharpParser
 from app.analysis.ast.parsers.treesitter.go_parser import GoParser
-from app.analysis.ast.parsers.treesitter.cpp_parser import CppParser
-from app.analysis.ast.parsers.level2.json_parser import JSONParser
-from app.analysis.ast.parsers.level2.yaml_parser import YAMLParser
-from app.analysis.ast.parsers.level2.sql_parser import SQLParser
-from app.analysis.ast.parsers.level2.markdown_parser import MarkdownParser
+from app.analysis.ast.parsers.treesitter.java_parser import JavaParser
+from app.analysis.ast.parsers.treesitter.python_parser import PythonParser
+from app.analysis.ast.parsers.treesitter.typescript_parser import TypeScriptParser
 
 
 def test_python_parser():

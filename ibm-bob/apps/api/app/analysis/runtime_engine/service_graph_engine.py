@@ -5,9 +5,9 @@ Service Dependency Graph & Code Symbol Correlation Engine.
 from __future__ import annotations
 
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.runtime_engine import RuntimeDependency, RuntimeService
 from app.repositories.runtime_repository import RuntimeRepository
 
 

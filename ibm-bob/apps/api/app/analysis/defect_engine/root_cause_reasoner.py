@@ -8,9 +8,7 @@ into evidence-backed causal chains. Calculates defect severity and priority.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.defect_engine import (
@@ -22,8 +20,6 @@ from app.models.defect_engine import (
     DefectStatus,
     RootCauseAnalysis,
 )
-from app.models.logic_intelligence import LogicFinding
-from app.models.qa_intelligence import Requirement
 
 
 class RootCauseReasoner:

@@ -6,7 +6,7 @@ Detects acquired resources (files, sockets, DB connections) that are not release
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class ResourceLeakRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         acquire_methods = {"open", "connect", "acquire", "create_connection", "get_connection", "lock"}
         release_methods = {"close", "disconnect", "release", "dispose", "unlock"}

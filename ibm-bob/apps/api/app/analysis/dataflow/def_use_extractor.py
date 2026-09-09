@@ -5,7 +5,8 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowGraph as InMemCFG
+from app.analysis.controlflow.cfg_model import BasicBlock
+from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.dataflow.dataflow_model import (
     DataDefinition,
     DataUse,

@@ -9,14 +9,15 @@ from __future__ import annotations
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+import app.models  # noqa: F401 — registers all models
+from alembic import context
+
 # Import Base and all models to populate metadata
 from app.config.database import Base
-import app.models  # noqa: F401 — registers all models
 
 # Alembic Config object from alembic.ini
 config = context.config

@@ -18,7 +18,6 @@ from app.models.repair_engine import (
     RepairPatchFile,
     RepairRegressionResult,
     RepairReview,
-    RepairRiskAssessment,
     RepairSecurityResult,
     RepairStatus,
     RepairValidation,

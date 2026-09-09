@@ -5,9 +5,7 @@ Knowledge Graph Repository for PostgreSQL database persistence and queries.
 from __future__ import annotations
 
 import uuid
-from typing import List, Optional, Tuple
 
-import sqlalchemy as sa
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,13 +24,13 @@ class KnowledgeGraphRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def get_snapshot(self, scan_id: str | uuid.UUID) -> Optional[KnowledgeGraphSnapshot]:
+    async def get_snapshot(self, scan_id: str | uuid.UUID) -> KnowledgeGraphSnapshot | None:
         """Fetch the graph snapshot for a scan."""
         stmt = select(KnowledgeGraphSnapshot).where(KnowledgeGraphSnapshot.scan_id == str(scan_id))
         res = await self.session.execute(stmt)
         return res.scalars().first()
 
-    async def get_metrics(self, scan_id: str | uuid.UUID) -> Optional[KnowledgeGraphMetric]:
+    async def get_metrics(self, scan_id: str | uuid.UUID) -> KnowledgeGraphMetric | None:
         """Fetch the graph metrics for a scan."""
         stmt = select(KnowledgeGraphMetric).where(KnowledgeGraphMetric.scan_id == str(scan_id))
         res = await self.session.execute(stmt)
@@ -40,7 +38,7 @@ class KnowledgeGraphRepository:
 
     async def get_diagnostics(
         self, scan_id: str | uuid.UUID, limit: int = 100, offset: int = 0
-    ) -> Tuple[List[KnowledgeGraphDiagnostic], int]:
+    ) -> tuple[list[KnowledgeGraphDiagnostic], int]:
         """Fetch diagnostics for a scan with total count."""
         s_id = str(scan_id)
         count_stmt = select(func.count()).select_from(KnowledgeGraphDiagnostic).where(KnowledgeGraphDiagnostic.scan_id == s_id)
@@ -59,12 +57,12 @@ class KnowledgeGraphRepository:
     async def list_nodes(
         self,
         scan_id: str | uuid.UUID,
-        node_type: Optional[str] = None,
-        language: Optional[str] = None,
-        file_id: Optional[str] = None,
+        node_type: str | None = None,
+        language: str | None = None,
+        file_id: str | None = None,
         limit: int = 50,
         offset: int = 0,
-    ) -> Tuple[List[KnowledgeGraphNode], int]:
+    ) -> tuple[list[KnowledgeGraphNode], int]:
         """List canonical nodes for a scan with optional filters."""
         s_id = str(scan_id)
         query = select(KnowledgeGraphNode).where(KnowledgeGraphNode.scan_id == s_id)
@@ -86,11 +84,11 @@ class KnowledgeGraphRepository:
     async def list_edges(
         self,
         scan_id: str | uuid.UUID,
-        edge_type: Optional[str] = None,
-        phase_origin: Optional[str] = None,
+        edge_type: str | None = None,
+        phase_origin: str | None = None,
         limit: int = 50,
         offset: int = 0,
-    ) -> Tuple[List[KnowledgeGraphEdge], int]:
+    ) -> tuple[list[KnowledgeGraphEdge], int]:
         """List canonical edges for a scan with optional filters."""
         s_id = str(scan_id)
         query = select(KnowledgeGraphEdge).where(KnowledgeGraphEdge.scan_id == s_id)
@@ -107,10 +105,10 @@ class KnowledgeGraphRepository:
         res = await self.session.execute(query.limit(limit).offset(offset))
         return list(res.scalars().all()), total
 
-    async def get_node_by_id(self, node_id: str) -> Optional[KnowledgeGraphNode]:
+    async def get_node_by_id(self, node_id: str) -> KnowledgeGraphNode | None:
         """Get single node by ID."""
         return await self.session.get(KnowledgeGraphNode, node_id)
 
-    async def get_edge_by_id(self, edge_id: str) -> Optional[KnowledgeGraphEdge]:
+    async def get_edge_by_id(self, edge_id: str) -> KnowledgeGraphEdge | None:
         """Get single edge by ID."""
         return await self.session.get(KnowledgeGraphEdge, edge_id)

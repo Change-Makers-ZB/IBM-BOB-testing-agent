@@ -4,8 +4,8 @@ Incident Correlation, Root Cause Hypothesis & SLO Management Engine.
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.runtime_engine import (
@@ -13,13 +13,11 @@ from app.models.runtime_engine import (
     AnomalyType,
     ErrorBudget,
     Incident,
-    IncidentImpact,
     IncidentPriority,
     IncidentSeverity,
     IncidentStatus,
     MitigationRecommendation,
     MitigationType,
-    PerformanceRegression,
     RootCauseHypothesisType,
     SLOBreach,
     SLODefinition,

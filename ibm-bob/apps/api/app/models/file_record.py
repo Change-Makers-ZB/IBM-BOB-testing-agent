@@ -60,7 +60,7 @@ class FileRecord(Base):
     )
 
     # Relationships
-    scan: Mapped["Scan"] = relationship("Scan", back_populates="file_records")  # noqa: F821
+    scan: Mapped[Scan] = relationship("Scan", back_populates="file_records")  # noqa: F821
 
     def __repr__(self) -> str:
         return (

@@ -5,8 +5,9 @@ over 10,000+ basic blocks and definitions.
 """
 
 import time
-import pytest
-from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowEdge, ControlFlowGraph as InMemCFG
+
+from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowEdge
+from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.dataflow.dataflow_model import DataDefinition, DataUse
 from app.analysis.dataflow.live_variables import LiveVariablesAnalyzer
 from app.analysis.dataflow.reaching_definitions import ReachingDefinitionsAnalyzer
@@ -92,7 +93,7 @@ def test_data_flow_fixpoint_benchmark_10k_blocks():
     live_in, live_out, lifetimes = live_analyzer.analyze(cfg, defs, uses)
     t_live = (time.perf_counter() - t1) * 1000
 
-    print(f"\n[DataFlow Benchmark] 10,000 Blocks Fixpoint Execution:")
+    print("\n[DataFlow Benchmark] 10,000 Blocks Fixpoint Execution:")
     print(f"  * Reaching Definitions: {t_reaching:.2f} ms ({len(chains)} def-use chains)")
     print(f"  * Live Variables: {t_live:.2f} ms ({len(lifetimes)} symbol lifetimes)")
 

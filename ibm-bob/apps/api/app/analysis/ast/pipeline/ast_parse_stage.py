@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import structlog
 from sqlalchemy import select
@@ -132,7 +132,7 @@ class ASTParseStage(AnalysisStage):
         # Lookup parser
         parser = self._registry.get(lang_name) or self._registry.get_by_extension(file_record.extension or "")
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         if parser is None:
             # Create UNSUPPORTED ParserRun
@@ -186,7 +186,7 @@ class ASTParseStage(AnalysisStage):
             max_file_size_bytes=self._settings.AST_MAX_FILE_SIZE_BYTES,
         )
 
-        t_start = datetime.now(timezone.utc)
+        t_start = datetime.now(UTC)
 
         # Parse via threadpool (CPU-bound)
         parse_result = await asyncio.to_thread(parser.parse, req)
@@ -222,7 +222,7 @@ class ASTParseStage(AnalysisStage):
             named_node_count=parse_result.named_node_count,
             error_node_count=parse_result.error_node_count,
             started_at=t_start,
-            completed_at=datetime.now(timezone.utc),
+            completed_at=datetime.now(UTC),
         )
         await self._ast_repo.create_parser_run(run)
 

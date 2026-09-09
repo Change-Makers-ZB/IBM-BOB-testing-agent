@@ -8,7 +8,6 @@ risk-weighted regression test candidate suites (P0, P1, P2, P3).
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -8,7 +8,7 @@ and resolution status to every graph node and edge.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 @dataclass
@@ -16,19 +16,19 @@ class NodeProvenance:
     """Provenance metadata for a Knowledge Graph Node."""
 
     primary_phase: str
-    supporting_phases: List[str] = field(default_factory=list)
-    source_file_id: Optional[str] = None
-    source_file_path: Optional[str] = None
-    start_line: Optional[int] = None
-    start_column: Optional[int] = None
-    end_line: Optional[int] = None
-    end_column: Optional[int] = None
+    supporting_phases: list[str] = field(default_factory=list)
+    source_file_id: str | None = None
+    source_file_path: str | None = None
+    start_line: int | None = None
+    start_column: int | None = None
+    end_line: int | None = None
+    end_column: int | None = None
     semantic_status: str = "RESOLVED"
     confidence: str = "HIGH"
-    origin_entity_id: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    origin_entity_id: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "primary_phase": self.primary_phase,
             "supporting_phases": self.supporting_phases,
@@ -50,23 +50,23 @@ class EdgeProvenance:
     """Provenance metadata for a Knowledge Graph Edge."""
 
     primary_phase: str
-    supporting_phases: List[str] = field(default_factory=list)
-    source_file_id: Optional[str] = None
-    source_line: Optional[int] = None
-    source_column: Optional[int] = None
-    target_file_id: Optional[str] = None
-    target_line: Optional[int] = None
-    target_column: Optional[int] = None
+    supporting_phases: list[str] = field(default_factory=list)
+    source_file_id: str | None = None
+    source_line: int | None = None
+    source_column: int | None = None
+    target_file_id: str | None = None
+    target_line: int | None = None
+    target_column: int | None = None
     resolution_status: str = "EXACT"
     confidence: str = "HIGH"
-    condition: Optional[str] = None
-    evidence: Optional[str] = None
-    call_site_id: Optional[str] = None
-    cfg_id: Optional[str] = None
-    def_use_id: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    condition: str | None = None
+    evidence: str | None = None
+    call_site_id: str | None = None
+    cfg_id: str | None = None
+    def_use_id: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "primary_phase": self.primary_phase,
             "supporting_phases": self.supporting_phases,

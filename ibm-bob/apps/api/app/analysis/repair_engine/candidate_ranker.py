@@ -7,8 +7,6 @@ low complexity, security compliance, and evidence alignment.
 
 from __future__ import annotations
 
-from typing import Any
-
 from app.models.repair_engine import RepairCandidate
 
 

@@ -67,7 +67,16 @@ export default async function ProjectDetailPage({ params }: Props) {
               )}
             </div>
           </div>
-          <AddRepositoryModal projectId={project.id} />
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/projects/${project.id}/phases`}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-cyan-900/30"
+            >
+              <Activity className="w-4 h-4" />
+              Phase Reports (1-18)
+            </Link>
+            <AddRepositoryModal projectId={project.id} />
+          </div>
         </div>
 
         {/* Project Meta Metrics Bar */}

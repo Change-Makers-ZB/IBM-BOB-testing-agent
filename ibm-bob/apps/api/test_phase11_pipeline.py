@@ -7,6 +7,7 @@ security guardrails, human review workflows, and generates phase-11-report.md.
 
 import os
 import time
+
 import requests
 
 API_BASE = "http://127.0.0.1:8000"
@@ -189,7 +190,7 @@ SQLAlchemy ORM models in `app/models/test_engine.py`:
     with open(repo_path, "w", encoding="utf-8") as f:
         f.write(report_content)
 
-    print(f"[+] Successfully generated Phase 11 Executive Report at:")
+    print("[+] Successfully generated Phase 11 Executive Report at:")
     print(f"    - {desktop_path}")
     print(f"    - {repo_path}")
 

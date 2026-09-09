@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.analysis.controlflow.cfg_model import BasicBlock as InMemBlock, ControlFlowEdge as InMemEdge, ControlFlowGraph as InMemCFG
+from app.analysis.controlflow.cfg_model import BasicBlock as InMemBlock
+from app.analysis.controlflow.cfg_model import ControlFlowEdge as InMemEdge
+from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.controlflow.dominators import DominatorAnalyzer
 from app.analysis.controlflow.path_analyzer import PathAnalyzer
 from app.config.database import get_db

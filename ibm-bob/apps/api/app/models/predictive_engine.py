@@ -7,7 +7,7 @@ from __future__ import annotations
 import enum
 import uuid
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import (
     JSON,
@@ -21,10 +21,9 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
-
 
 # --- Enums ---
 
@@ -142,7 +141,7 @@ class Prediction(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: str(uuid.uuid4()))
     project_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     entity_type: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
     entity_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
     prediction_type: Mapped[PredictionType] = mapped_column(Enum(PredictionType), nullable=False)
@@ -153,7 +152,7 @@ class Prediction(Base):
     explanation: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(32), default="ACTIVE")
     created_at: Mapped[datetime] = mapped_column(DateTime, index=True, default=datetime.utcnow)
-    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     __table_args__ = (
         Index("ix_predictions_proj_type", "project_id", "prediction_type"),
@@ -204,7 +203,7 @@ class PredictionFeedback(Base):
     prediction_id: Mapped[str] = mapped_column(String(64), ForeignKey("predictions.id"), index=True, nullable=False)
     user_id: Mapped[str] = mapped_column(String(64), nullable=False)
     is_accurate: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    user_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    user_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

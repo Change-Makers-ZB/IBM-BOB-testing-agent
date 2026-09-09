@@ -2,22 +2,22 @@
 
 from app.analysis.ast.normalization.normalizer import NormalizationEngine
 from app.analysis.ast.parser_core.parse_request import ParseRequest
-from app.analysis.ast.parsers.treesitter.python_parser import PythonParser
 from app.analysis.ast.parsers.treesitter.java_parser import JavaParser
+from app.analysis.ast.parsers.treesitter.python_parser import PythonParser
 
 
 def test_normalizer_python():
     parser = PythonParser()
     code = (
-        "import os\n\n"
-        "class User:\n"
-        "    def __init__(self, name: str):\n"
-        "        self.name = name\n\n"
-        "    def get_name(self) -> str:\n"
-        "        return self.name\n\n"
-        "def main():\n"
-        "    u = User('bob')\n"
-    ).encode("utf-8")
+        b"import os\n\n"
+        b"class User:\n"
+        b"    def __init__(self, name: str):\n"
+        b"        self.name = name\n\n"
+        b"    def get_name(self) -> str:\n"
+        b"        return self.name\n\n"
+        b"def main():\n"
+        b"    u = User('bob')\n"
+    )
 
     req = ParseRequest(
         file_id="f1",
@@ -63,12 +63,12 @@ def test_normalizer_python():
 def test_normalizer_java():
     parser = JavaParser()
     code = (
-        "package com.ibm.bob;\n\n"
-        "import java.util.List;\n\n"
-        "public class Service {\n"
-        "    public void run() {}\n"
-        "}\n"
-    ).encode("utf-8")
+        b"package com.ibm.bob;\n\n"
+        b"import java.util.List;\n\n"
+        b"public class Service {\n"
+        b"    public void run() {}\n"
+        b"}\n"
+    )
 
     req = ParseRequest(
         file_id="f2",

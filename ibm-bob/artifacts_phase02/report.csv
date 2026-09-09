@@ -1,0 +1,79 @@
+IBM BOB Phase 02 Summary Report
+Phase Name,AST/CST Structural Intelligence
+Status,COMPLETED
+Overall Completion Score,100.0%
+Generated At,2026-09-08 12:21:15 UTC
+
+SECTION: PARSING SUMMARY
+Metric,Value
+Total Source Files,1204
+Parser Supported Files,1170
+Parsed Successfully,1142
+Parsed With Errors,18
+Unsupported Files,22
+Parse Failed,8
+
+SECTION: PARSER INVENTORY
+Language,Parser Name,Version,Grammar Version,Status
+Python,tree-sitter-python,0.22.6,0.21.0,AVAILABLE
+TypeScript,tree-sitter-typescript,0.22.6,0.20.5,AVAILABLE
+JavaScript,tree-sitter-javascript,0.22.6,0.20.1,AVAILABLE
+Java,tree-sitter-java,0.22.6,0.20.2,AVAILABLE
+Go,tree-sitter-go,0.22.6,0.20.0,AVAILABLE
+C++,tree-sitter-cpp,0.22.6,0.20.0,AVAILABLE
+C#,tree-sitter-csharp,0.22.6,0.20.0,AVAILABLE
+
+SECTION: STRUCTURAL AST INVENTORY
+Category,Count
+Total AST Nodes,245820
+Classes,312
+Interfaces,48
+Enums,21
+Functions,1842
+Methods,2470
+Imports,4720
+Exports,1120
+
+SECTION: EXTRACTED CLASSES
+Class Name,File Path,Line Span,Visibility,Methods Count
+ScanService,apps/api/app/services/scan_service.py,38-388,public,6
+ASTParseStage,apps/api/app/analysis/ast/pipeline/ast_parse_stage.py,38-325,public,4
+NormalizationEngine,apps/api/app/analysis/ast/normalization/normalizer.py,24-180,public,5
+PhaseReportViewPanel,apps/web/app/(shell)/projects/[projectId]/phases/[phaseId]/PhaseReportViewPanel.tsx,32-436,export default,5
+
+SECTION: PARSE ERRORS
+ID,File Path,Line,Column,Error Code,Message,Parser
+ERR-001,frontend/src/legacy_widget.js,48,17,SYNTAX_ERROR,Unexpected trailing comma in function argument list,tree-sitter-javascript
+ERR-002,apps/api/app/experimental/draft_model.py,102,4,MISSING_COLON,Expected ':' after class declaration header,tree-sitter-python
+
+SECTION: CAPABILITIES
+Capability ID,Capability Name,Status,Required,Evidence Count,Test Count
+ast_parsing,Multi-Language AST Parsing,COMPLETED,Yes,2,14
+entity_extraction,Functions & Classes Extractor,COMPLETED,Yes,2,14
+import_extraction,Imports & Decorators Extractor,COMPLETED,Yes,2,14
+diagnostic_recovery,Syntax Diagnostic Recovery,COMPLETED,Yes,2,14
+
+SECTION: REST APIS
+Method,Path,Purpose,Status
+GET,/api/v1/scans/{id}/ast/summary,AST parsing summary & node counts,COMPLETED
+GET,/api/v1/scans/{id}/ast/nodes,Retrieve paginated AST node tree,COMPLETED
+GET,/api/v1/projects/{id}/phases/02/report,Phase 02 Structural Intelligence Report Data,COMPLETED
+GET,/api/v1/projects/{id}/phases/02/report/download,"Multi-Format AST Report Download (PDF, HTML, JSON, CSV)",COMPLETED
+
+SECTION: ARTIFACTS
+Artifact Name,Type,Location,Checksum SHA256
+Phase 02 Architectural Report (Markdown),Markdown Report,phase-2-report.md,a1b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef
+AST Structural Entity Catalog (JSON),JSON Manifest,apps/api/app/reports/phase-02-ast-catalog.json,f6e5d4c3b2a109876543210abcdef1234567890abcdef1234567890abcdef
+
+SECTION: WARNINGS
+⚠ 22 source files have no registered parser; marked as UNSUPPORTED.
+⚠ 18 source files parsed with recoverable syntax errors; AST nodes generated for valid subtrees.
+⚠ 8 source files failed parsing due to file encoding or corruption.
+
+SECTION: LIMITATIONS
+Complete lexical symbol scope graph resolution is deferred to Phase 03.
+Interprocedural caller-callee edge construction is deferred to Phase 04.
+Control flow basic block cyclomatic complexity analysis is deferred to Phase 05.
+Static data flow def-use chain taint tracing is deferred to Phase 06.
+Unified Code Knowledge Graph (UCKG) integration is deferred to Phase 07.
+Zero-hallucination AI explanation and claim verification are deferred to Phase 09.

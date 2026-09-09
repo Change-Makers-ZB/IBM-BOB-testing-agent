@@ -2,15 +2,15 @@
 Integration test suite for Knowledge Graph REST API endpoints.
 """
 
+
 import pytest
-import uuid
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.analysis.uckg.builder import KnowledgeGraphBuilder
 from app.models.project import Project
 from app.models.repository import Repository
 from app.models.scan import Scan, ScanStage, ScanStatus
-from app.analysis.uckg.builder import KnowledgeGraphBuilder
 
 
 @pytest.mark.asyncio

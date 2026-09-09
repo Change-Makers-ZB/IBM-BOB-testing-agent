@@ -8,12 +8,10 @@ database effects, and contracts. Rejects vague or non-verifiable oracles.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.logic_intelligence import ProgramContractModel
 from app.models.symbol import Symbol
 from app.models.test_engine import OracleType, TestOracleModel
 
@@ -47,7 +45,7 @@ class OracleEngine:
                 oracle_type=OracleType.RETURN_VALUE,
                 target_symbol=target_name,
                 expected_value="Valid result object matching static return type signature",
-                assertion_expression=f"assert result is not None and isinstance(result, (dict, list, object))",
+                assertion_expression="assert result is not None and isinstance(result, (dict, list, object))",
                 confidence=0.95,
                 evidence={"symbol_id": sym.id if sym else None, "target_name": target_name},
             )
@@ -61,7 +59,7 @@ class OracleEngine:
                 oracle_type=OracleType.EXCEPTION,
                 target_symbol=target_name,
                 expected_value="ValueError or ValidationError on invalid inputs",
-                assertion_expression=f"pytest.raises((ValueError, TypeError))",
+                assertion_expression="pytest.raises((ValueError, TypeError))",
                 confidence=0.90,
                 evidence={"target_name": target_name, "reason": "Exception path for boundary/null inputs"},
             )

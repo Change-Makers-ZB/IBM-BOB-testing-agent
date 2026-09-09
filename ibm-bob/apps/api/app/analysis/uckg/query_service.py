@@ -8,18 +8,14 @@ cycle detection (Tarjan SCC), and deterministic graph explanations.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
-import sqlalchemy as sa
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.knowledge_graph import (
-    KnowledgeGraphDiagnostic,
     KnowledgeGraphEdge,
-    KnowledgeGraphMetric,
     KnowledgeGraphNode,
-    KnowledgeGraphSnapshot,
 )
 
 
@@ -31,12 +27,12 @@ class GraphExplanation:
     relationship: str
     object: str
     reason: str
-    evidence: List[str] = field(default_factory=list)
-    provenance: Dict[str, Any] = field(default_factory=dict)
+    evidence: list[str] = field(default_factory=list)
+    provenance: dict[str, Any] = field(default_factory=dict)
     confidence: str = "HIGH"
-    limitations: Optional[str] = None
+    limitations: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "subject": self.subject,
             "relationship": self.relationship,
@@ -55,13 +51,13 @@ class GraphPathResult:
 
     path_id: str
     scan_id: str
-    nodes: List[Dict[str, Any]]
-    edges: List[Dict[str, Any]]
+    nodes: list[dict[str, Any]]
+    edges: list[dict[str, Any]]
     length: int
     path_type: str
     confidence: str = "HIGH"
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "path_id": self.path_id,
             "scan_id": self.scan_id,
@@ -79,7 +75,7 @@ class KnowledgeGraphQueryService:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def get_node(self, node_id: str) -> Optional[KnowledgeGraphNode]:
+    async def get_node(self, node_id: str) -> KnowledgeGraphNode | None:
         """Fetch a node by ID."""
         return await self.session.get(KnowledgeGraphNode, node_id)
 
@@ -87,10 +83,10 @@ class KnowledgeGraphQueryService:
         self,
         node_id: str,
         max_depth: int = 1,
-        edge_types: Optional[List[str]] = None,
-        node_types: Optional[List[str]] = None,
+        edge_types: list[str] | None = None,
+        node_types: list[str] | None = None,
         limit: int = 50,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Return incoming and outgoing neighbor nodes and connecting edges."""
         node = await self.get_node(node_id)
         if not node:
@@ -132,7 +128,7 @@ class KnowledgeGraphQueryService:
             "edges": all_edges,
         }
 
-    async def get_callers(self, node_id: str) -> List[Dict[str, Any]]:
+    async def get_callers(self, node_id: str) -> list[dict[str, Any]]:
         """Find nodes that invoke this node (incoming CALLS / POSSIBLE_CALL edges)."""
         stmt = (
             select(KnowledgeGraphNode, KnowledgeGraphEdge)
@@ -148,7 +144,7 @@ class KnowledgeGraphQueryService:
             results.append({"caller": caller_node, "edge": edge})
         return results
 
-    async def get_callees(self, node_id: str) -> List[Dict[str, Any]]:
+    async def get_callees(self, node_id: str) -> list[dict[str, Any]]:
         """Find nodes that are invoked by this node (outgoing CALLS edges)."""
         stmt = (
             select(KnowledgeGraphNode, KnowledgeGraphEdge)
@@ -164,7 +160,7 @@ class KnowledgeGraphQueryService:
             results.append({"callee": callee_node, "edge": edge})
         return results
 
-    async def get_dependencies(self, node_id: str) -> List[Dict[str, Any]]:
+    async def get_dependencies(self, node_id: str) -> list[dict[str, Any]]:
         """Find outgoing DEPENDS_ON or IMPORTS edges for a node."""
         stmt = (
             select(KnowledgeGraphNode, KnowledgeGraphEdge)
@@ -180,7 +176,7 @@ class KnowledgeGraphQueryService:
             results.append({"target": target_node, "edge": edge})
         return results
 
-    async def get_dependents(self, node_id: str) -> List[Dict[str, Any]]:
+    async def get_dependents(self, node_id: str) -> list[dict[str, Any]]:
         """Find incoming DEPENDS_ON or IMPORTS edges targeting a node."""
         stmt = (
             select(KnowledgeGraphNode, KnowledgeGraphEdge)
@@ -201,8 +197,8 @@ class KnowledgeGraphQueryService:
         source_node_id: str,
         target_node_id: str,
         max_depth: int = 5,
-        edge_types: Optional[List[str]] = None,
-    ) -> Optional[GraphPathResult]:
+        edge_types: list[str] | None = None,
+    ) -> GraphPathResult | None:
         """BFS path discovery between source_node_id and target_node_id."""
         if source_node_id == target_node_id:
             node = await self.get_node(source_node_id)
@@ -217,8 +213,8 @@ class KnowledgeGraphQueryService:
                 path_type="SELF_PATH",
             )
 
-        queue: List[List[Tuple[str, Optional[KnowledgeGraphEdge]]]] = [[(source_node_id, None)]]
-        visited: Set[str] = {source_node_id}
+        queue: list[list[tuple[str, KnowledgeGraphEdge | None]]] = [[(source_node_id, None)]]
+        visited: set[str] = {source_node_id}
 
         while queue:
             current_path = queue.pop(0)
@@ -247,7 +243,7 @@ class KnowledgeGraphQueryService:
 
     async def _build_path_result(
         self,
-        raw_path: List[Tuple[str, Optional[KnowledgeGraphEdge]]],
+        raw_path: list[tuple[str, KnowledgeGraphEdge | None]],
     ) -> GraphPathResult:
         node_ids = [n_id for n_id, _ in raw_path]
         stmt = select(KnowledgeGraphNode).where(KnowledgeGraphNode.id.in_(node_ids))
@@ -289,7 +285,7 @@ class KnowledgeGraphQueryService:
         self,
         source_node_id: str,
         target_node_id: str,
-        edge_type: Optional[str] = None,
+        edge_type: str | None = None,
     ) -> GraphExplanation:
         """Provide a deterministic structural explanation for a relationship between two nodes."""
         source_node = await self.get_node(source_node_id)

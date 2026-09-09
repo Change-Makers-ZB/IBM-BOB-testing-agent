@@ -4,9 +4,16 @@ Release Decision Engine for Phase 16: Deterministic Go/No-Go Decision Evaluation
 
 from __future__ import annotations
 
-from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.release_engine import GoNoGoDecision, ReadinessState, ReleaseDecision, ReleaseReadiness, ReleaseRisk, RiskLevel
+
+from app.models.release_engine import (
+    GoNoGoDecision,
+    ReadinessState,
+    ReleaseDecision,
+    ReleaseReadiness,
+    ReleaseRisk,
+    RiskLevel,
+)
 
 
 class ReleaseDecisionEngine:

@@ -33,6 +33,7 @@ os.environ["CORS_ORIGINS"] = "http://localhost:3000"
 
 # Clear the settings cache so it picks up our env overrides
 from app.config import settings as settings_module  # noqa: E402
+
 settings_module.get_settings.cache_clear()
 
 from app.config.database import Base, get_db  # noqa: E402

@@ -3,6 +3,7 @@ Unit tests for BoundaryAnalysisEngine.
 """
 
 import pytest
+
 from app.analysis.qa.boundary_analysis import BoundaryAnalysisEngine
 
 

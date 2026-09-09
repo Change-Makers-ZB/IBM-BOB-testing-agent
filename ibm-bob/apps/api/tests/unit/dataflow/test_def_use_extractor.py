@@ -1,7 +1,7 @@
 """Unit tests for DefUseExtractor in Phase 6 Data Flow Engine."""
 
-import pytest
-from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowGraph as InMemCFG
+from app.analysis.controlflow.cfg_model import BasicBlock
+from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.dataflow.def_use_extractor import DefUseExtractor
 
 

@@ -8,7 +8,7 @@ finding deduplication, fingerprint generation, and persistence.
 from __future__ import annotations
 
 import time
-from typing import Any, Dict, List, Optional, Set
+
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +18,6 @@ from app.models.logic_intelligence import (
     FindingStatus,
     LogicAnalysisMetricsModel,
     LogicFinding,
-    LogicRuleModel,
 )
 
 log = structlog.get_logger(__name__)
@@ -28,9 +27,9 @@ class FindingDeduplicator:
     """Deduplicates findings produced by multiple logic rules operating on overlapping AST/CFG locations."""
 
     @classmethod
-    def deduplicate(cls, findings: List[LogicFindingBuilder]) -> List[LogicFindingBuilder]:
-        seen_fingerprints: Set[str] = set()
-        unique_findings: List[LogicFindingBuilder] = []
+    def deduplicate(cls, findings: list[LogicFindingBuilder]) -> list[LogicFindingBuilder]:
+        seen_fingerprints: set[str] = set()
+        unique_findings: list[LogicFindingBuilder] = []
 
         for f in findings:
             fp = f.generate_fingerprint()
@@ -47,7 +46,7 @@ class LogicAnalysisEngine:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def run(self, scan_id: str, repository_id: str, project_id: Optional[str] = None) -> LogicAnalysisMetricsModel:
+    async def run(self, scan_id: str, repository_id: str, project_id: str | None = None) -> LogicAnalysisMetricsModel:
         """Execute all registered Phase 8 logic rules against scan data."""
         start_time = time.perf_counter()
         log.info("logic_engine_start", scan_id=scan_id)
@@ -56,7 +55,7 @@ class LogicAnalysisEngine:
         ctx = await self._build_context(scan_id, repository_id, project_id)
 
         # 2. Run all active rules
-        raw_findings: List[LogicFindingBuilder] = []
+        raw_findings: list[LogicFindingBuilder] = []
         rules = LogicRuleRegistry.list_rules()
 
         for rule in rules:
@@ -77,7 +76,7 @@ class LogicAnalysisEngine:
         unique_findings = FindingDeduplicator.deduplicate(raw_findings)
 
         # 4. Save findings to DB
-        db_findings: List[LogicFinding] = []
+        db_findings: list[LogicFinding] = []
         for f in unique_findings:
             fp = f.generate_fingerprint()
             db_finding = LogicFinding(
@@ -151,18 +150,19 @@ class LogicAnalysisEngine:
         log.info("logic_engine_complete", scan_id=scan_id, findings_count=len(db_findings))
         return metrics
 
-    async def _build_context(self, scan_id: str, repository_id: str, project_id: Optional[str]) -> LogicRuleContext:
+    async def _build_context(self, scan_id: str, repository_id: str, project_id: str | None) -> LogicRuleContext:
         """Load static analysis records from Phases 1-7 for context construction."""
         from sqlalchemy import select
+
+        from app.models.call_edge import CallEdge
+        from app.models.call_site import CallSite
+        from app.models.cfg import CFGBlock, CFGEdge, ControlFlowGraph
+        from app.models.data_flow import DataDefinitionModel, DataUseModel, DefUseEdgeModel
         from app.models.file_record import FileRecord
+        from app.models.knowledge_graph import KnowledgeGraphEdge, KnowledgeGraphNode
         from app.models.program_entity import ProgramEntity
         from app.models.symbol import Symbol
         from app.models.symbol_reference import SymbolReference
-        from app.models.call_site import CallSite
-        from app.models.call_edge import CallEdge
-        from app.models.cfg import ControlFlowGraph, CFGBlock, CFGEdge
-        from app.models.data_flow import DataDefinitionModel, DataUseModel, DefUseEdgeModel
-        from app.models.knowledge_graph import KnowledgeGraphNode, KnowledgeGraphEdge
 
         async def _fetch_all(stmt):
             res = await self.session.scalars(stmt)

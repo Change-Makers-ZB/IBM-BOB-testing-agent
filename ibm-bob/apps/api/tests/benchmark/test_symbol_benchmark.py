@@ -1,7 +1,7 @@
 """10,000+ Symbol Performance Benchmark Suite for Phase 3."""
 
 import time
-import pytest
+
 from app.analysis.ast.normalization.entity_extractor import RawEntity
 from app.analysis.symbol.resolution_engine import SymbolResolutionEngine
 

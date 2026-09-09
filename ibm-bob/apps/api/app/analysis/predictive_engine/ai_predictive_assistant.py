@@ -5,9 +5,9 @@ AI Predictive Assistant with Phase 9 Claim Validation & Non-Certainty Safety Con
 from __future__ import annotations
 
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.predictive_engine import Prediction
 from app.repositories.predictive_repository import PredictiveRepository
 
 

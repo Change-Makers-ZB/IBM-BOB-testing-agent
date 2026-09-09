@@ -1,6 +1,5 @@
 """Unit tests for PathAnalyzer in Phase 5 Control Flow Intelligence Engine."""
 
-import pytest
 from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowEdge, ControlFlowGraph
 from app.analysis.controlflow.path_analyzer import PathAnalyzer
 

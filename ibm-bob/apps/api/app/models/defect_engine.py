@@ -4,24 +4,24 @@ SQLAlchemy ORM Models for Phase 13: Defect Intelligence & Autonomous Failure Dia
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, List, Optional
 import uuid
+from datetime import UTC, datetime
+from enum import Enum
 
 from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
-    Enum as SQLEnum,
     Float,
-    ForeignKey,
     Index,
     Integer,
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
 
@@ -113,11 +113,11 @@ class Defect(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    execution_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    test_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    requirement_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    execution_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    test_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    requirement_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
 
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Text] = mapped_column(Text, nullable=False)
@@ -137,16 +137,16 @@ class Defect(Base):
         SQLEnum(DefectConfidenceLevel), default=DefectConfidenceLevel.HIGH
     )
 
-    root_cause: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    affected_component: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    affected_symbol: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    affected_file: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
-    affected_line: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    root_cause: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    affected_component: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    affected_symbol: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    affected_file: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    affected_line: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
-    first_detected_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    last_detected_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    first_detected_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    last_detected_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
     __table_args__ = (
         Index("idx_defect_scan_status", "scan_id", "status"),
@@ -163,11 +163,11 @@ class DefectEvidence(Base):
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     type: Mapped[EvidenceType] = mapped_column(SQLEnum(EvidenceType), default=EvidenceType.STACK_TRACE)
     source: Mapped[str] = mapped_column(String(100), default="STERE_RUNTIME_ENGINE")
-    reference: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    reference: Mapped[str | None] = mapped_column(String(512), nullable=True)
     content: Mapped[Text] = mapped_column(Text, nullable=False)
     confidence: Mapped[float] = mapped_column(Float, default=0.90)
     fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
-    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RootCauseAnalysis(Base):
@@ -178,13 +178,13 @@ class RootCauseAnalysis(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     primary_hypothesis: Mapped[Text] = mapped_column(Text, nullable=False)
-    alternative_hypotheses: Mapped[List[str]] = mapped_column(JSON, default=list)
-    evidence_ids: Mapped[List[str]] = mapped_column(JSON, default=list)
+    alternative_hypotheses: Mapped[list[str]] = mapped_column(JSON, default=list)
+    evidence_ids: Mapped[list[str]] = mapped_column(JSON, default=list)
     confidence: Mapped[float] = mapped_column(Float, default=0.85)
-    affected_path: Mapped[List[str]] = mapped_column(JSON, default=list)
-    affected_component: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    affected_path: Mapped[list[str]] = mapped_column(JSON, default=list)
+    affected_component: Mapped[str | None] = mapped_column(String(100), nullable=True)
     recommended_investigation: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class FailureClassification(Base):
@@ -197,7 +197,7 @@ class FailureClassification(Base):
     failure_category: Mapped[str] = mapped_column(String(50), default="PRODUCT_FAILURE")
     is_defect_candidate: Mapped[bool] = mapped_column(Boolean, default=True)
     reasoning: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class FailureFingerprint(Base):
@@ -210,7 +210,7 @@ class FailureFingerprint(Base):
     fingerprint_hash: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
     exception_type: Mapped[str] = mapped_column(String(100), nullable=False)
     normalized_stack: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class FailureCluster(Base):
@@ -226,7 +226,7 @@ class FailureCluster(Base):
     severity: Mapped[DefectSeverityLevel] = mapped_column(SQLEnum(DefectSeverityLevel), default=DefectSeverityLevel.HIGH)
     confidence: Mapped[float] = mapped_column(Float, default=0.90)
     likely_root_cause: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class FailureHistory(Base):
@@ -241,7 +241,7 @@ class FailureHistory(Base):
     first_scan_id: Mapped[str] = mapped_column(String(36), nullable=False)
     last_scan_id: Mapped[str] = mapped_column(String(36), nullable=False)
     is_recurring: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ImpactAnalysis(Base):
@@ -251,11 +251,11 @@ class ImpactAnalysis(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    affected_modules: Mapped[List[str]] = mapped_column(JSON, default=list)
-    affected_services: Mapped[List[str]] = mapped_column(JSON, default=list)
-    affected_requirements: Mapped[List[str]] = mapped_column(JSON, default=list)
+    affected_modules: Mapped[list[str]] = mapped_column(JSON, default=list)
+    affected_services: Mapped[list[str]] = mapped_column(JSON, default=list)
+    affected_requirements: Mapped[list[str]] = mapped_column(JSON, default=list)
     impact_score: Mapped[float] = mapped_column(Float, default=7.5)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ReproductionPlan(Base):
@@ -267,9 +267,9 @@ class ReproductionPlan(Base):
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     target_environment: Mapped[str] = mapped_column(String(100), default="ISOLATED_SANDBOX")
     test_command: Mapped[str] = mapped_column(String(512), nullable=False)
-    steps: Mapped[List[str]] = mapped_column(JSON, default=list)
+    steps: Mapped[list[str]] = mapped_column(JSON, default=list)
     inputs: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class FixSuggestion(Base):
@@ -284,7 +284,7 @@ class FixSuggestion(Base):
     proposed_patch_concept: Mapped[Text] = mapped_column(Text, nullable=False)
     confidence: Mapped[float] = mapped_column(Float, default=0.85)
     risk_level: Mapped[str] = mapped_column(String(20), default="LOW")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DefectReview(Base):
@@ -296,8 +296,8 @@ class DefectReview(Base):
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     action: Mapped[str] = mapped_column(String(50), nullable=False)  # CONFIRM, REJECT, DUPLICATE, RECLASSIFY
     reviewed_by: Mapped[str] = mapped_column(String(100), default="QA_LEAD")
-    comments: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    comments: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DefectComment(Base):
@@ -309,7 +309,7 @@ class DefectComment(Base):
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     author: Mapped[str] = mapped_column(String(100), default="DEVELOPER")
     comment_text: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DefectTimeline(Base):
@@ -321,7 +321,7 @@ class DefectTimeline(Base):
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     event_type: Mapped[str] = mapped_column(String(50), nullable=False)  # DETECTED, TRIAGED, CONFIRMED, RESOLVED
     description: Mapped[str] = mapped_column(String(255), nullable=False)
-    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DefectAssignment(Base):
@@ -333,7 +333,7 @@ class DefectAssignment(Base):
     defect_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     assignee_name: Mapped[str] = mapped_column(String(100), nullable=False)
     assigned_by: Mapped[str] = mapped_column(String(100), default="QA_LEAD")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class DefectMetrics(Base):
@@ -349,4 +349,4 @@ class DefectMetrics(Base):
     regression_count: Mapped[int] = mapped_column(Integer, default=0)
     recurring_count: Mapped[int] = mapped_column(Integer, default=0)
     cluster_count: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))

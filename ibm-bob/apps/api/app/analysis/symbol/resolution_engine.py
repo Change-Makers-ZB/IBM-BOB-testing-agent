@@ -12,7 +12,7 @@ from app.analysis.symbol.import_resolver import ImportResolver
 from app.analysis.symbol.reference_extractor import RawReference, ReferenceExtractor
 from app.analysis.symbol.scope_builder import RawScope, ScopeBuilder
 from app.analysis.symbol.stdlib_registry import StandardLibraryRegistry
-from app.analysis.symbol.symbol_table import SymbolTable, det_symbol_id
+from app.analysis.symbol.symbol_table import SymbolTable
 from app.models.dependency import DependencyType
 from app.models.symbol_reference import ResolutionStatus
 

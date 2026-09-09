@@ -5,15 +5,18 @@ FastAPI REST API router for Phase 17: Production Observability, Runtime Intellig
 from __future__ import annotations
 
 from typing import Any
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.runtime_engine.ai_incident_assistant import IncidentAssistant
-from app.analysis.runtime_engine.anomaly_detection_engine import AnomalyDetectionEngine
-from app.analysis.runtime_engine.incident_correlation_engine import IncidentCorrelationEngine
 from app.analysis.runtime_engine.master_runtime_orchestrator import MasterRuntimeOrchestrator
-from app.analysis.runtime_engine.observability_provider import OpenTelemetryProvider, PrometheusProvider, StructuredLogProvider
+from app.analysis.runtime_engine.observability_provider import (
+    OpenTelemetryProvider,
+    PrometheusProvider,
+    StructuredLogProvider,
+)
 from app.analysis.runtime_engine.service_graph_engine import ServiceGraphEngine
 from app.analysis.runtime_engine.telemetry_ingestion_engine import TelemetryIngestionEngine
 from app.config.database import get_db

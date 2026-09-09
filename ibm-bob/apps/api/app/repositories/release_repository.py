@@ -4,7 +4,6 @@ Async Database Repository for Phase 16: Release Intelligence, Deployment Risk An
 
 from __future__ import annotations
 
-from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,7 +18,6 @@ from app.models.release_engine import (
     ReleaseAuditEvent,
     ReleaseChangeset,
     ReleaseChecklist,
-    ReleaseComparison,
     ReleaseDecision,
     ReleaseEvidence,
     ReleaseException,

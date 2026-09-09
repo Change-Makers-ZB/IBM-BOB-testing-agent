@@ -240,8 +240,8 @@ export default function ScanTabContainer(props: ScanTabContainerProps) {
   return (
     <div className="space-y-6">
       {/* Sticky Tab Navigation Bar */}
-      <div className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-2 shadow-2xl">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-2 shadow-2xl overflow-hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth flex-nowrap py-0.5 px-0.5">
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -249,16 +249,16 @@ export default function ScanTabContainer(props: ScanTabContainerProps) {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex-shrink-0 ${
                   isActive
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-900/40 border border-purple-400/30'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80 border border-transparent'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg shadow-purple-900/40 border border-purple-400/40 scale-[1.02]'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/90 border border-transparent hover:border-slate-800'
                 }`}
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.5 text-[10px] font-mono rounded-full ${
+                  className={`px-2 py-0.5 text-[10px] font-mono font-bold rounded-full ${
                     isActive ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
                   }`}
                 >

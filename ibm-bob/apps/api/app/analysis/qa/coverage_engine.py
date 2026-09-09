@@ -8,7 +8,6 @@ and explicitly labels them STATIC_COVERAGE_ESTIMATE vs ACTUAL_RUNTIME_COVERAGE.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession

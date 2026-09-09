@@ -8,8 +8,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any
 
-from app.analysis.callgraph.call_resolver import CallResolver, ResolvedCallTarget
-from app.analysis.callgraph.call_site_detector import CallSiteDetector, RawCallSite
+from app.analysis.callgraph.call_resolver import CallResolver
+from app.analysis.callgraph.call_site_detector import CallSiteDetector
 from app.analysis.callgraph.entry_point_detector import EntryPointDetector
 from app.models.call_edge import CallEdge, EdgeType
 from app.models.call_site import CallSite

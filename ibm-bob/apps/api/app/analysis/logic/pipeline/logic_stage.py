@@ -7,10 +7,10 @@ Wraps LogicAnalysisEngine for execution as a stage in ScanService.
 from __future__ import annotations
 
 import time
+
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import app.analysis.logic.rules  # Ensures all rules are imported & registered
 from app.analysis.logic.engine import LogicAnalysisEngine
 from app.models.logic_intelligence import LogicAnalysisMetricsModel
 

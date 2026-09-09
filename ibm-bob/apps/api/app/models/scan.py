@@ -12,7 +12,7 @@ from datetime import datetime
 from enum import Enum
 
 import sqlalchemy as sa
-from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, Text, func
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
@@ -47,7 +47,9 @@ class ScanStage(str, Enum):
     KNOWLEDGE_GRAPH = "knowledge_graph"
     LOGIC_ANALYSIS = "logic_analysis"
     AI_REASONING = "ai_reasoning"
+    QA_INTELLIGENCE = "qa_intelligence"
     TEST_GENERATION = "test_generation"
+    TEST_EXECUTION = "test_execution"
 
 
 class Scan(Base):
@@ -90,13 +92,13 @@ class Scan(Base):
     )
 
     # Relationships
-    repository: Mapped["Repository"] = relationship("Repository", back_populates="scans")  # noqa: F821
-    file_records: Mapped[list["FileRecord"]] = relationship(  # noqa: F821
+    repository: Mapped[Repository] = relationship("Repository", back_populates="scans")  # noqa: F821
+    file_records: Mapped[list[FileRecord]] = relationship(  # noqa: F821
         "FileRecord",
         back_populates="scan",
         cascade="all, delete-orphan",
     )
-    analysis_jobs: Mapped[list["AnalysisJob"]] = relationship(  # noqa: F821
+    analysis_jobs: Mapped[list[AnalysisJob]] = relationship(  # noqa: F821
         "AnalysisJob",
         back_populates="scan",
         cascade="all, delete-orphan",

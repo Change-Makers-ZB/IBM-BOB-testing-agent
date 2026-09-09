@@ -7,7 +7,7 @@ stages can reason about language differences without hard-coding per-language lo
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)

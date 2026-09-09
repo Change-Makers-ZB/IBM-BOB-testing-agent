@@ -8,7 +8,6 @@ the change into appropriate categories (e.g. DOCUMENTATION, BUSINESS_LOGIC, API,
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from app.models.quality_engine import (
     ChangeAnalysis,

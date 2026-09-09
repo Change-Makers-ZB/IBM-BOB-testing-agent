@@ -8,7 +8,6 @@ repair hypotheses before patch generation.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from app.models.defect_engine import Defect, RootCauseAnalysis
 from app.models.repair_engine import RepairHypothesis, RepairRiskLevel

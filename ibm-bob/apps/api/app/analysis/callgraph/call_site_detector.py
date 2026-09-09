@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
 
 from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.models.call_site import CallKind

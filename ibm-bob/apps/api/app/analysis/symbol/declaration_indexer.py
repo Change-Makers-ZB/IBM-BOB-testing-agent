@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import uuid
 from dataclasses import dataclass, field
-from typing import Any
 
 from app.analysis.ast.normalization.entity_extractor import RawEntity
 from app.analysis.symbol.symbol_table import SymbolTable, det_symbol_id

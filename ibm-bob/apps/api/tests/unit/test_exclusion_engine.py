@@ -6,13 +6,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from app.analysis.exclusion.exclusion_engine import (
     ExclusionEngine,
     ExclusionPolicy,
     ExclusionRule,
-    build_default_exclusion_policy,
 )
 
 

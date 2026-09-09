@@ -18,7 +18,6 @@ from app.models.test_engine import (
     TestOracleModel,
     TestReview,
     TestSmell,
-    TestStalenessRecord,
 )
 
 

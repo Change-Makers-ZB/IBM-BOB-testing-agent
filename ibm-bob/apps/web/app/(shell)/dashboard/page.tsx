@@ -17,7 +17,7 @@ async function getDashboardData() {
     ]);
 
     let latestManifest: any = null;
-    const completedScan = scansRes.items.find((s) => s.status === 'completed');
+    const completedScan = scansRes?.items?.find((s) => s?.status === 'completed');
     if (completedScan) {
       try {
         latestManifest = await scansApi.getManifest(completedScan.id);

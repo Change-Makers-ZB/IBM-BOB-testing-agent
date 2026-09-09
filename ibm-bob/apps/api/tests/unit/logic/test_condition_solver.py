@@ -2,7 +2,6 @@
 Unit tests for Phase 8 ConditionSolver & LanguageTruthinessModel.
 """
 
-import pytest
 from app.analysis.logic.condition_solver import ConditionSolver, LanguageTruthinessModel
 
 

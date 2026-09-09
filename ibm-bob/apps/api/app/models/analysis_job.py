@@ -12,7 +12,7 @@ from datetime import datetime
 from enum import Enum
 
 import sqlalchemy as sa
-from sqlalchemy import DateTime, ForeignKey, JSON, String, Text, func
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.config.database import Base
@@ -66,7 +66,7 @@ class AnalysisJob(Base):
     )
 
     # Relationships
-    scan: Mapped["Scan"] = relationship("Scan", back_populates="analysis_jobs")  # noqa: F821
+    scan: Mapped[Scan] = relationship("Scan", back_populates="analysis_jobs")  # noqa: F821
 
     def __repr__(self) -> str:
         return f"<AnalysisJob id={self.id} stage={self.stage} status={self.status}>"

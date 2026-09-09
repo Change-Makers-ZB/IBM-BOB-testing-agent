@@ -17,7 +17,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.ast_diagnostic import ASTDiagnostic
 from app.models.ast_metric import ASTMetric
 from app.models.ast_node import ASTNode
-from app.models.file_record import FileRecord
 from app.models.parser_run import ParserRun
 from app.models.program_entity import ProgramEntity
 

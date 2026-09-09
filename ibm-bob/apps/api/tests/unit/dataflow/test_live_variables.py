@@ -1,7 +1,7 @@
 """Unit tests for Live Variables Analysis in Phase 6 Data Flow Engine."""
 
-import pytest
-from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowEdge, ControlFlowGraph as InMemCFG
+from app.analysis.controlflow.cfg_model import BasicBlock, ControlFlowEdge
+from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.dataflow.dataflow_model import DataDefinition, DataUse
 from app.analysis.dataflow.live_variables import LiveVariablesAnalyzer
 

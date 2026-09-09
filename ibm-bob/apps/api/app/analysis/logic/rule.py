@@ -10,9 +10,9 @@ from __future__ import annotations
 import abc
 import hashlib
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set
+from typing import Any
 
-from app.models.logic_intelligence import FindingSeverity, FindingStatus, LogicCategory
+from app.models.logic_intelligence import FindingSeverity, FindingStatus
 
 
 @dataclass
@@ -21,9 +21,9 @@ class LogicEvidence:
 
     evidence_type: str  # 'SOURCE', 'AST', 'SYMBOL', 'CFG', 'DATA_FLOW', 'CONDITION', 'CONTRACT', 'PATH'
     description: str
-    location: Optional[Dict[str, Any]] = None
-    snippet: Optional[str] = None
-    details: Dict[str, Any] = field(default_factory=dict)
+    location: dict[str, Any] | None = None
+    snippet: str | None = None
+    details: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -40,21 +40,21 @@ class LogicFindingBuilder:
     severity: str = FindingSeverity.MEDIUM.value
     confidence: float = 1.0
     status: str = FindingStatus.CONFIRMED.value
-    project_id: Optional[str] = None
-    repository_id: Optional[str] = None
-    file_id: Optional[str] = None
-    symbol_id: Optional[str] = None
-    function_id: Optional[str] = None
-    cfg_id: Optional[str] = None
-    block_id: Optional[str] = None
-    source_location: Optional[Dict[str, Any]] = None
-    related_nodes: List[Dict[str, Any]] = field(default_factory=list)
-    related_edges: List[Dict[str, Any]] = field(default_factory=list)
-    evidence: List[LogicEvidence] = field(default_factory=list)
-    conditions: List[str] = field(default_factory=list)
-    path: List[Dict[str, Any]] = field(default_factory=list)
-    phase_origins: List[str] = field(default_factory=list)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    project_id: str | None = None
+    repository_id: str | None = None
+    file_id: str | None = None
+    symbol_id: str | None = None
+    function_id: str | None = None
+    cfg_id: str | None = None
+    block_id: str | None = None
+    source_location: dict[str, Any] | None = None
+    related_nodes: list[dict[str, Any]] = field(default_factory=list)
+    related_edges: list[dict[str, Any]] = field(default_factory=list)
+    evidence: list[LogicEvidence] = field(default_factory=list)
+    conditions: list[str] = field(default_factory=list)
+    path: list[dict[str, Any]] = field(default_factory=list)
+    phase_origins: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     def generate_fingerprint(self) -> str:
         """Generate a stable semantic fingerprint for finding deduplication across scans."""
@@ -72,9 +72,9 @@ class LogicRuleResult:
 
     rule_id: str
     status: str  # 'COMPLETED', 'PARTIAL', 'SKIPPED', 'UNSUPPORTED', 'FAILED'
-    findings: List[LogicFindingBuilder] = field(default_factory=list)
+    findings: list[LogicFindingBuilder] = field(default_factory=list)
     execution_time_ms: float = 0.0
-    error_message: Optional[str] = None
+    error_message: str | None = None
 
 
 @dataclass
@@ -83,23 +83,23 @@ class LogicRuleContext:
 
     scan_id: str
     repository_id: str
-    project_id: Optional[str] = None
-    file_records: List[Any] = field(default_factory=list)
-    ast_entities: List[Any] = field(default_factory=list)
-    ast_nodes: List[Any] = field(default_factory=list)
-    symbols: List[Any] = field(default_factory=list)
-    references: List[Any] = field(default_factory=list)
-    dependencies: List[Any] = field(default_factory=list)
-    call_sites: List[Any] = field(default_factory=list)
-    call_edges: List[Any] = field(default_factory=list)
-    cfgs: List[Any] = field(default_factory=list)
-    cfg_blocks: List[Any] = field(default_factory=list)
-    cfg_edges: List[Any] = field(default_factory=list)
-    data_defs: List[Any] = field(default_factory=list)
-    data_uses: List[Any] = field(default_factory=list)
-    def_use_edges: List[Any] = field(default_factory=list)
-    kg_nodes: List[Any] = field(default_factory=list)
-    kg_edges: List[Any] = field(default_factory=list)
+    project_id: str | None = None
+    file_records: list[Any] = field(default_factory=list)
+    ast_entities: list[Any] = field(default_factory=list)
+    ast_nodes: list[Any] = field(default_factory=list)
+    symbols: list[Any] = field(default_factory=list)
+    references: list[Any] = field(default_factory=list)
+    dependencies: list[Any] = field(default_factory=list)
+    call_sites: list[Any] = field(default_factory=list)
+    call_edges: list[Any] = field(default_factory=list)
+    cfgs: list[Any] = field(default_factory=list)
+    cfg_blocks: list[Any] = field(default_factory=list)
+    cfg_edges: list[Any] = field(default_factory=list)
+    data_defs: list[Any] = field(default_factory=list)
+    data_uses: list[Any] = field(default_factory=list)
+    def_use_edges: list[Any] = field(default_factory=list)
+    kg_nodes: list[Any] = field(default_factory=list)
+    kg_edges: list[Any] = field(default_factory=list)
 
 
 class AbstractLogicRule(abc.ABC):
@@ -111,7 +111,7 @@ class AbstractLogicRule(abc.ABC):
     description: str
     severity: str = FindingSeverity.MEDIUM.value
     version: str = "1.0.0"
-    language: Optional[str] = None
+    language: str | None = None
     enabled: bool = True
 
     @abc.abstractmethod
@@ -123,18 +123,18 @@ class AbstractLogicRule(abc.ABC):
 class LogicRuleRegistry:
     """Central thread-safe registry of all registered logic rules."""
 
-    _rules: Dict[str, AbstractLogicRule] = {}
+    _rules: dict[str, AbstractLogicRule] = {}
 
     @classmethod
     def register(cls, rule: AbstractLogicRule) -> None:
         cls._rules[rule.rule_id] = rule
 
     @classmethod
-    def get_rule(cls, rule_id: str) -> Optional[AbstractLogicRule]:
+    def get_rule(cls, rule_id: str) -> AbstractLogicRule | None:
         return cls._rules.get(rule_id)
 
     @classmethod
-    def list_rules(cls, category: Optional[str] = None, language: Optional[str] = None) -> List[AbstractLogicRule]:
+    def list_rules(cls, category: str | None = None, language: str | None = None) -> list[AbstractLogicRule]:
         rules = list(cls._rules.values())
         if category:
             rules = [r for r in rules if r.category == category]

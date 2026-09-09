@@ -21,30 +21,30 @@
   }
   
   ::-webkit-scrollbar-track {
-    background: rgb(17 24 39);
+    background: rgb(15 23 42);
   }
   
   ::-webkit-scrollbar-thumb {
-    background: rgb(55 65 81);
-    border-radius: 3px;
+    background: rgb(51 65 85);
+    border-radius: 4px;
   }
   
   ::-webkit-scrollbar-thumb:hover {
-    background: rgb(75 85 99);
+    background: rgb(71 85 105);
   }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-gray-900/80 backdrop-blur-sm border border-gray-800/60 rounded-xl;
+    @apply bg-slate-900/80 backdrop-blur-md border border-slate-800/80 rounded-2xl shadow-xl transition-all duration-200;
   }
   
   .stat-label {
-    @apply text-xs font-medium text-gray-500 uppercase tracking-wider;
+    @apply text-xs font-semibold text-slate-400 uppercase tracking-wider;
   }
   
   .stat-value {
-    @apply text-2xl font-bold text-white;
+    @apply text-2xl font-bold text-white tracking-tight;
   }
   
   .badge {
@@ -52,12 +52,12 @@
   }
   
   .sidebar-link {
-    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 
-           hover:text-white hover:bg-gray-800/60 transition-all duration-150;
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 
+           hover:text-white hover:bg-slate-800/70 transition-all duration-150 active:scale-[0.98];
   }
   
   .sidebar-link.active {
-    @apply text-white bg-brand-600/20 ring-1 ring-brand-500/30;
+    @apply text-white bg-gradient-to-r from-brand-600/25 to-purple-600/20 ring-1 ring-brand-500/40 font-semibold shadow-sm;
   }
   
   .page-title {
@@ -65,39 +65,47 @@
   }
   
   .section-title {
-    @apply text-lg font-semibold text-white;
+    @apply text-lg font-bold text-slate-100 tracking-tight;
   }
   
   .btn-primary {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 
-           text-white text-sm font-semibold rounded-lg transition-colors duration-150
-           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 focus:ring-offset-gray-950;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 
+           text-white text-sm font-bold rounded-xl shadow-lg shadow-brand-900/30 hover:shadow-brand-800/40 transition-all duration-150
+           active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-brand-500/50 cursor-pointer;
   }
   
   .btn-secondary {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 
-           text-gray-200 text-sm font-semibold rounded-lg transition-colors duration-150
-           ring-1 ring-gray-700;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800/80 hover:bg-slate-700/80 
+           text-slate-200 text-sm font-semibold rounded-xl transition-all duration-150
+           border border-slate-700/80 shadow-md hover:text-white active:scale-[0.98] cursor-pointer;
   }
   
   .input-field {
-    @apply w-full bg-gray-800/60 border border-gray-700/60 rounded-lg px-3 py-2 text-sm text-white
-           placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50
-           transition-all duration-150;
+    @apply w-full bg-slate-800/80 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white
+           placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500
+           transition-all duration-150 shadow-inner;
   }
   
   .table-row-hover {
-    @apply hover:bg-gray-800/40 transition-colors duration-100;
+    @apply hover:bg-slate-800/50 transition-colors duration-100;
   }
 }
 
 @layer utilities {
   .text-gradient {
-    @apply bg-gradient-to-r from-brand-400 to-purple-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent;
   }
   
   .animate-fade-in {
-    animation: fadeIn 0.3s ease-in-out;
+    animation: fadeIn 0.25s ease-out forwards;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
@@ -110,3 +118,4 @@
   0% { opacity: 0; transform: translateX(-8px); }
   100% { opacity: 1; transform: translateX(0); }
 }
+

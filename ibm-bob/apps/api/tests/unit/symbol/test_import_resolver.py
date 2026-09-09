@@ -1,6 +1,5 @@
 """Unit tests for ImportResolver across languages."""
 
-import pytest
 from app.analysis.symbol.import_resolver import ImportResolver
 
 

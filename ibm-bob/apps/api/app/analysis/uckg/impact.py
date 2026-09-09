@@ -8,9 +8,8 @@ is modified.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Set
+from typing import Any
 
-import sqlalchemy as sa
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -32,13 +31,13 @@ class ImpactAnalysisResult:
     dependent_modules_count: int = 0
     affected_tests_count: int = 0
     impact_level: str = "LOW"  # HIGH, MEDIUM, LOW
-    direct_callers: List[Dict[str, Any]] = field(default_factory=list)
-    transitive_callers: List[Dict[str, Any]] = field(default_factory=list)
-    affected_files: List[str] = field(default_factory=list)
-    affected_modules: List[str] = field(default_factory=list)
-    affected_tests: List[Dict[str, Any]] = field(default_factory=list)
+    direct_callers: list[dict[str, Any]] = field(default_factory=list)
+    transitive_callers: list[dict[str, Any]] = field(default_factory=list)
+    affected_files: list[str] = field(default_factory=list)
+    affected_modules: list[str] = field(default_factory=list)
+    affected_tests: list[dict[str, Any]] = field(default_factory=list)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "scan_id": self.scan_id,
             "target_node_id": self.target_node_id,
@@ -90,12 +89,12 @@ class KnowledgeGraphImpactAnalyzer:
             target_file_path=target_node.qualified_name if target_node.node_type == "FILE" else None,
         )
 
-        visited: Set[str] = {node_id}
-        queue: List[Tuple[str, int]] = [(node_id, 0)]
-        affected_files: Set[str] = set()
-        affected_modules: Set[str] = set()
-        direct_callers: List[Dict[str, Any]] = []
-        transitive_callers: List[Dict[str, Any]] = []
+        visited: set[str] = {node_id}
+        queue: list[Tuple[str, int]] = [(node_id, 0)]
+        affected_files: set[str] = set()
+        affected_modules: set[str] = set()
+        direct_callers: list[dict[str, Any]] = []
+        transitive_callers: list[dict[str, Any]] = []
 
         while queue:
             curr_id, depth = queue.pop(0)

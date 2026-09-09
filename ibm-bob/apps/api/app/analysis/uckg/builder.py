@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import time
 import uuid
-from typing import Dict, List, Optional, Set
 
 import structlog
 from sqlalchemy import select
@@ -19,17 +18,17 @@ from app.analysis.uckg.canonical_registry import (
     CanonicalIdentityRegistry,
     generate_canonical_key,
     generate_deterministic_edge_id,
-    generate_deterministic_node_id,
 )
 from app.analysis.uckg.edge_types import KnowledgeGraphEdgeType
 from app.analysis.uckg.node_types import KnowledgeGraphNodeType
-from app.analysis.uckg.provenance import EdgeProvenance, NodeProvenance
 from app.analysis.uckg.validator import KnowledgeGraphValidator
-from app.models.ast_node import ASTNode
 from app.models.call_edge import CallEdge
-from app.models.call_site import CallSite
-from app.models.cfg import CFGBlock, CFGBranch, CFGEdge, ControlFlowGraph
-from app.models.data_flow import DataDefinitionModel, DataFlowEdgeModel, DataUseModel, DefUseEdgeModel
+from app.models.cfg import CFGBlock, CFGEdge, ControlFlowGraph
+from app.models.data_flow import (
+    DataDefinitionModel,
+    DataUseModel,
+    DefUseEdgeModel,
+)
 from app.models.dependency import Dependency
 from app.models.file_record import FileRecord
 from app.models.knowledge_graph import (
@@ -39,11 +38,9 @@ from app.models.knowledge_graph import (
     KnowledgeGraphNode,
     KnowledgeGraphSnapshot,
 )
-from app.models.module import Module
-from app.models.program_entity import EntityType, ProgramEntity
+from app.models.program_entity import ProgramEntity
 from app.models.repository import Repository
-from app.models.scan import Scan
-from app.models.symbol import Symbol, SymbolKind
+from app.models.symbol import Symbol
 from app.models.symbol_reference import SymbolReference
 
 log = structlog.get_logger(__name__)
@@ -56,8 +53,8 @@ class KnowledgeGraphBuilder:
         self,
         session: AsyncSession,
         scan_id: uuid.UUID,
-        repository_id: Optional[uuid.UUID] = None,
-        project_id: Optional[uuid.UUID] = None,
+        repository_id: uuid.UUID | None = None,
+        project_id: uuid.UUID | None = None,
     ) -> None:
         self.session = session
         self.scan_id = str(scan_id)
@@ -65,9 +62,9 @@ class KnowledgeGraphBuilder:
         self.project_id = str(project_id) if project_id else None
 
         self.registry = CanonicalIdentityRegistry(self.scan_id)
-        self.nodes: Dict[str, KnowledgeGraphNode] = {}
-        self.edges: Dict[str, KnowledgeGraphEdge] = {}
-        self.diagnostics: List[KnowledgeGraphDiagnostic] = []
+        self.nodes: dict[str, KnowledgeGraphNode] = {}
+        self.edges: dict[str, KnowledgeGraphEdge] = {}
+        self.diagnostics: list[KnowledgeGraphDiagnostic] = []
 
     async def build(self) -> KnowledgeGraphSnapshot:
         """Execute the 14-stage UCKG build pipeline."""

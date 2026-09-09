@@ -3,9 +3,7 @@ Integration tests for Phase 9 AI Code Reasoning Engine (ACRE) endpoints.
 """
 
 import pytest
-from httpx import ASGITransport, AsyncClient
-
-from app.main import app
+from httpx import AsyncClient
 
 
 @pytest.mark.asyncio

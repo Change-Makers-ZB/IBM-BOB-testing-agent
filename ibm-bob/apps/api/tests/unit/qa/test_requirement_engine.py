@@ -3,6 +3,7 @@ Unit tests for RequirementEngine.
 """
 
 import pytest
+
 from app.analysis.qa.requirement_engine import RequirementEngine
 from app.models.file_record import FileRecord
 

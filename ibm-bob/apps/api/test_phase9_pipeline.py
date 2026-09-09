@@ -5,9 +5,9 @@ Runs representative reasoning questions against active repository scans, evaluat
 grounding scores, zero hallucination rates, and generates phase-9-report.md.
 """
 
-import asyncio
 import os
 import time
+
 import requests
 
 API_BASE = "http://127.0.0.1:8000"
@@ -224,7 +224,7 @@ SQLAlchemy ORM models in `app/models/ai_reasoning.py`:
     with open(repo_path, "w", encoding="utf-8") as f:
         f.write(report_content)
 
-    print(f"[+] Successfully generated Phase 9 Executive Report at:")
+    print("[+] Successfully generated Phase 9 Executive Report at:")
     print(f"    - {desktop_path}")
     print(f"    - {repo_path}")
 

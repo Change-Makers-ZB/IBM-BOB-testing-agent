@@ -1,6 +1,5 @@
 """Unit tests for CallSiteDetector."""
 
-import pytest
 from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.analysis.callgraph.call_site_detector import CallSiteDetector
 from app.models.call_site import CallKind

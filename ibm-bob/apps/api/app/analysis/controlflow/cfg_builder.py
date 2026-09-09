@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import structlog
-from typing import Any
 
 from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.analysis.controlflow.cfg_model import (
@@ -16,8 +15,8 @@ from app.analysis.controlflow.cfg_model import (
     det_edge_id,
 )
 from app.analysis.controlflow.semantics.base_semantics import ControlFlowSemantics
-from app.analysis.controlflow.semantics.javascript_semantics import JavaScriptSemantics
 from app.analysis.controlflow.semantics.java_semantics import JavaSemantics
+from app.analysis.controlflow.semantics.javascript_semantics import JavaScriptSemantics
 from app.analysis.controlflow.semantics.python_semantics import PythonSemantics
 from app.models.cfg import BlockType, BranchType, EdgeType
 

@@ -8,7 +8,6 @@ Data Flow, and UCKG. Calculates continuous risk levels (CRITICAL, HIGH, MEDIUM, 
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from app.models.quality_engine import (
     ChangeAnalysis,

@@ -8,13 +8,11 @@ to generate structured TestDesign specifications.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.logic_intelligence import LogicalConditionModel
-from app.models.qa_intelligence import QARiskScore, Requirement, TestGap
 from app.models.symbol import Symbol
 from app.models.test_engine import TestArtifactType, TestDesign
 
@@ -71,10 +69,10 @@ class TestDesignEngine:
 
         execution_path = [
             f"1. Initialize target entity `{target_name}` from `{file_path}`",
-            f"2. Prepare input test fixture parameters matching signature",
+            "2. Prepare input test fixture parameters matching signature",
             f"3. Invoke `{target_name}` under test harness execution",
-            f"4. Capture return payload, side effects, and thrown exceptions",
-            f"5. Evaluate oracle assertions against expected contract",
+            "4. Capture return payload, side effects, and thrown exceptions",
+            "5. Evaluate oracle assertions against expected contract",
         ]
 
         expected_result = (

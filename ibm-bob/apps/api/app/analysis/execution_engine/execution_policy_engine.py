@@ -8,7 +8,6 @@ strips host environment secrets, enforces framework allowlist and resource caps.
 from __future__ import annotations
 
 import re
-from typing import Any
 
 from app.models.execution_engine import ExecutionPolicy
 

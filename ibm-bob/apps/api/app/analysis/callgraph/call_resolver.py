@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 from app.analysis.symbol.stdlib_registry import StandardLibraryRegistry
 from app.models.call_site import CallKind, CallResolutionStatus, DispatchKind

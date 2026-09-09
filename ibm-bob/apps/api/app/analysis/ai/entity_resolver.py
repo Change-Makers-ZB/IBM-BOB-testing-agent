@@ -14,7 +14,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.file_record import FileRecord
-from app.models.knowledge_graph import KnowledgeGraphNode
 from app.models.logic_intelligence import LogicFinding
 from app.models.symbol import Symbol
 

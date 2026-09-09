@@ -5,8 +5,8 @@ AI Release Assistant for Phase 16: Claim-Validated Conversational Release Analys
 from __future__ import annotations
 
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.models.release_engine import GoNoGoDecision
 
 
 class ReleaseAssistant:

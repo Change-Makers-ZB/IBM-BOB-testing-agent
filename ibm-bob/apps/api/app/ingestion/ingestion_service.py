@@ -16,7 +16,6 @@ Security: Repository code is NEVER executed. All analysis is structural.
 from __future__ import annotations
 
 import uuid
-from collections import defaultdict
 from pathlib import Path
 
 import structlog

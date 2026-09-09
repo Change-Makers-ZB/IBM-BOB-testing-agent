@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from typing import Any
 
 from app.models.test_engine import TestArtifact, TestStalenessRecord, TestStalenessStatus
 

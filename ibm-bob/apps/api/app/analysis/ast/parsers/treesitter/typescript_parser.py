@@ -11,9 +11,10 @@ from typing import Any
 
 from app.analysis.ast.parser_core.capabilities import ParserCapabilities
 from app.analysis.ast.parser_core.parse_request import ParseRequest
-from app.analysis.ast.parser_core.parse_result import ParseResult, ParseStatus
-from app.analysis.ast.parser_core.parser_diagnostic import DiagnosticSeverity, ParserDiagnostic
-from app.analysis.ast.parsers.treesitter.base_treesitter_parser import BaseTreeSitterParser, ENGINE_VERSION
+from app.analysis.ast.parser_core.parse_result import ParseResult
+from app.analysis.ast.parsers.treesitter.base_treesitter_parser import (
+    BaseTreeSitterParser,
+)
 
 
 class TypeScriptParser(BaseTreeSitterParser):

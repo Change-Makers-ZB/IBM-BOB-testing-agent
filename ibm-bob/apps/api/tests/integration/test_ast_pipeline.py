@@ -1,7 +1,8 @@
 """Integration test for the Phase 2 AST pipeline and API endpoints."""
 
-import pytest
 from pathlib import Path
+
+import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 

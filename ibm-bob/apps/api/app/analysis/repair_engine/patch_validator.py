@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import ast
 import uuid
-from typing import Any
 
 from app.models.repair_engine import (
     RepairCandidate,

@@ -1,6 +1,5 @@
 """Unit tests for ScopeBuilder and SymbolTable."""
 
-import pytest
 from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.analysis.symbol.scope_builder import ScopeBuilder
 from app.analysis.symbol.symbol_table import SymbolTable

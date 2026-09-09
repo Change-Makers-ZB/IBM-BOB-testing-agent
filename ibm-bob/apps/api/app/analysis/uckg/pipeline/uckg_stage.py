@@ -7,7 +7,6 @@ Consolidates outputs from Phase 1 through Phase 6 into the Unified Code Knowledg
 from __future__ import annotations
 
 import uuid
-from typing import Optional
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +26,7 @@ class KnowledgeGraphAnalysisStage:
     async def execute(
         self,
         scan_id: uuid.UUID,
-        repository_id: Optional[uuid.UUID] = None,
+        repository_id: uuid.UUID | None = None,
     ) -> KnowledgeGraphSnapshot:
         """Run Phase 7 Knowledge Graph construction stage."""
         log.info(

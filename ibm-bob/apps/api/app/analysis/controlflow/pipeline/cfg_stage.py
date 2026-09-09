@@ -16,7 +16,7 @@ from app.analysis.controlflow.cfg_model import ControlFlowGraph as InMemCFG
 from app.analysis.controlflow.loop_analyzer import LoopAnalyzer
 from app.analysis.controlflow.metrics import MetricsCalculator
 from app.models.ast_node import ASTNode
-from app.models.symbol import Symbol, SymbolKind
+from app.models.symbol import SymbolKind
 from app.repositories.cfg_repository import CFGRepository
 from app.repositories.symbol_repository import SymbolRepository
 

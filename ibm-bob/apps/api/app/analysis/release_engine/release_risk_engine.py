@@ -4,8 +4,8 @@ Release Risk Engine for Phase 16: Multi-Factor Risk Assessment.
 
 from __future__ import annotations
 
-from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.release_engine import ReleaseRisk, RiskLevel
 
 

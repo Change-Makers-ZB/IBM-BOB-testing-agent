@@ -5,9 +5,9 @@ Explainability & Counterfactual Guidance Engine for Phase 18.
 from __future__ import annotations
 
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.predictive_engine import Prediction, PredictionExplanation
 from app.repositories.predictive_repository import PredictiveRepository
 
 

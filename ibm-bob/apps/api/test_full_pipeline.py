@@ -1,4 +1,5 @@
 import asyncio
+
 from app.config.database import AsyncSessionLocal, Base, engine
 from app.models.project import Project
 from app.models.repository import Repository

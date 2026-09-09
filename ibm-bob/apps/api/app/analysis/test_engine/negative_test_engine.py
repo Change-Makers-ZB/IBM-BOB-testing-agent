@@ -8,13 +8,11 @@ and rollback branches based on static evidence.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.cfg import CFGBlock, ControlFlowGraph
-from app.models.logic_intelligence import LogicalConditionModel
 from app.models.test_engine import TestArtifactType, TestDesign
 
 
@@ -48,9 +46,9 @@ class NegativeTestEngine:
             input_classes=["NULL_INPUT", "MISSING_PARAM"],
             preconditions=["Target component initialized with default configuration"],
             execution_path=[
-                f"1. Set target input parameter to None",
+                "1. Set target input parameter to None",
                 f"2. Invoke `{target_name}` inside exception capture block",
-                f"3. Verify ValueError or TypeError is raised cleanly",
+                "3. Verify ValueError or TypeError is raised cleanly",
             ],
             expected_result=f"`{target_name}` raises TypeError or ValueError without crashing or mutating system state.",
             oracle_summary=f"assert pytest.raises((TypeError, ValueError)) when calling `{target_name}` with None",
@@ -71,12 +69,12 @@ class NegativeTestEngine:
             input_classes=["NEGATIVE_VALUE", "OUT_OF_BOUNDS"],
             preconditions=["Target component initialized"],
             execution_path=[
-                f"1. Set target numeric input parameter to -1",
+                "1. Set target numeric input parameter to -1",
                 f"2. Invoke `{target_name}` with out-of-bounds parameter",
-                f"3. Verify validation error response or exception is returned",
+                "3. Verify validation error response or exception is returned",
             ],
             expected_result=f"`{target_name}` rejects out-of-bounds value -1 and returns validation failure.",
-            oracle_summary=f"assert result.status == 'VALIDATION_ERROR' or exception raised",
+            oracle_summary="assert result.status == 'VALIDATION_ERROR' or exception raised",
             cleanup_steps=[],
             dependencies=[],
             risk_level="HIGH",

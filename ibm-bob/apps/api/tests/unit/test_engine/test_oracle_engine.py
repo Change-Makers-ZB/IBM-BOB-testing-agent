@@ -3,6 +3,7 @@ Unit tests for OracleEngine.
 """
 
 import pytest
+
 from app.analysis.test_engine.oracle_engine import OracleEngine
 
 

@@ -4,7 +4,6 @@ REST API endpoints for Phase 8 Logic Intelligence Engine (LIE).
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -52,11 +51,11 @@ async def get_logic_summary(scan_id: str, db: AsyncSession = Depends(get_db)):
 @router.get("/scans/{scan_id}/logic/findings", summary="Query logic findings for a scan")
 async def get_logic_findings(
     scan_id: str,
-    severity: Optional[str] = Query(None),
-    confidence: Optional[float] = Query(None),
-    category: Optional[str] = Query(None),
-    finding_type: Optional[str] = Query(None),
-    status_filter: Optional[str] = Query(None, alias="status"),
+    severity: str | None = Query(None),
+    confidence: float | None = Query(None),
+    category: str | None = Query(None),
+    finding_type: str | None = Query(None),
+    status_filter: str | None = Query(None, alias="status"),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),

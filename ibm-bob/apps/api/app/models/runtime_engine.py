@@ -7,7 +7,7 @@ from __future__ import annotations
 import enum
 import uuid
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import (
     JSON,
@@ -21,10 +21,9 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
-
 
 # --- Enums ---
 
@@ -158,8 +157,8 @@ class RuntimeService(Base):
     environment: Mapped[str] = mapped_column(String(64), nullable=False, default="production")
     owner: Mapped[str] = mapped_column(String(128), nullable=False, default="unassigned")
     criticality: Mapped[str] = mapped_column(String(32), nullable=False, default="HIGH")
-    repository_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    current_deployment_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    current_deployment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     __table_args__ = (
@@ -192,11 +191,11 @@ class TelemetryEvent(Base):
     instance: Mapped[str] = mapped_column(String(128), nullable=False, default="inst-1")
     telemetry_type: Mapped[TelemetryType] = mapped_column(Enum(TelemetryType), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(DateTime, index=True, default=datetime.utcnow)
-    trace_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
-    span_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    request_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
-    deployment_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
-    release_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
+    trace_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    span_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    request_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    deployment_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    release_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     severity: Mapped[str] = mapped_column(String(32), nullable=False, default="INFO")
     source: Mapped[str] = mapped_column(String(64), nullable=False, default="opentelemetry")
     fingerprint: Mapped[str] = mapped_column(String(128), index=True, nullable=False, default="")
@@ -219,10 +218,10 @@ class RuntimeLog(Base):
     level: Mapped[LogLevel] = mapped_column(Enum(LogLevel), nullable=False, default=LogLevel.INFO)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     normalized_message: Mapped[str] = mapped_column(Text, nullable=False)
-    trace_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
-    request_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    deployment_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    release_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    trace_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    request_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    deployment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    release_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     source: Mapped[str] = mapped_column(String(64), default="app")
     fingerprint: Mapped[str] = mapped_column(String(128), index=True, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -256,8 +255,8 @@ class RuntimeTrace(Base):
     duration_ms: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="OK")
     spans_count: Mapped[int] = mapped_column(Integer, default=1)
-    deployment_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    release_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    deployment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    release_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -267,7 +266,7 @@ class RuntimeSpan(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)  # span_id
     trace_id: Mapped[str] = mapped_column(String(64), ForeignKey("runtime_traces.id"), index=True, nullable=False)
-    parent_span_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    parent_span_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     service: Mapped[str] = mapped_column(String(128), nullable=False)
     operation: Mapped[str] = mapped_column(String(128), nullable=False)
     duration_ms: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
@@ -338,12 +337,12 @@ class Incident(Base):
     priority: Mapped[IncidentPriority] = mapped_column(Enum(IncidentPriority), nullable=False, default=IncidentPriority.P2)
     status: Mapped[IncidentStatus] = mapped_column(Enum(IncidentStatus), nullable=False, default=IncidentStatus.DETECTED)
     start_time: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    end_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    end_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     detected_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     affected_services: Mapped[list[str]] = mapped_column(JSON, default=list)
-    affected_release_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
-    affected_deployment_id: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
+    affected_release_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
+    affected_deployment_id: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     likely_root_cause: Mapped[str] = mapped_column(String(128), default="UNKNOWN")
     confidence: Mapped[float] = mapped_column(Float, default=0.85)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -420,7 +419,7 @@ class SLOBreach(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: str(uuid.uuid4()))
     slo_id: Mapped[str] = mapped_column(String(64), ForeignKey("slo_definitions.id"), index=True, nullable=False)
     start_time: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
-    end_time: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    end_time: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     observed_value: Mapped[float] = mapped_column(Float, nullable=False)
     target_value: Mapped[float] = mapped_column(Float, nullable=False)
     severity: Mapped[str] = mapped_column(String(32), default="HIGH")

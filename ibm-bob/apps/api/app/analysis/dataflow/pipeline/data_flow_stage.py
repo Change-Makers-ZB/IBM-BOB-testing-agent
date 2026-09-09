@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import uuid
+
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.analysis.controlflow.cfg_model import (
     BasicBlock as InMemBlock,
+)
+from app.analysis.controlflow.cfg_model import (
     ControlFlowEdge as InMemEdge,
+)
+from app.analysis.controlflow.cfg_model import (
     ControlFlowGraph as InMemCFG,
 )
 from app.analysis.dataflow.def_use_extractor import DefUseExtractor
@@ -17,7 +22,6 @@ from app.analysis.dataflow.live_variables import LiveVariablesAnalyzer
 from app.analysis.dataflow.metrics import DataFlowMetricsCalculator
 from app.analysis.dataflow.reaching_definitions import ReachingDefinitionsAnalyzer
 from app.models.data_flow import (
-    ClosureCaptureModel,
     DataDefinitionModel,
     DataFlowEdgeModel,
     DataFlowFactModel,

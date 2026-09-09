@@ -2,9 +2,7 @@
 Unit tests for Phase 8 Logic Analysis Rules.
 """
 
-import pytest
 from app.analysis.logic.rule import LogicRuleContext, LogicRuleRegistry
-from app.analysis.logic.rules.unreachable_code import UnreachableCodeRule
 from app.analysis.logic.rules.constant_condition import ConstantConditionRule
 from app.analysis.logic.rules.contradictory_condition import ContradictoryConditionRule
 from app.models.program_entity import ProgramEntity

@@ -8,7 +8,6 @@ Defaults are suitable for local development only.
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Optional
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -49,7 +48,7 @@ class Settings(BaseSettings):
     # -------------------------------------------------------------------------
     REDIS_HOST: str = "localhost"
     REDIS_PORT: int = 6379
-    REDIS_PASSWORD: Optional[str] = None
+    REDIS_PASSWORD: str | None = None
     REDIS_DB: int = 0
 
     # -------------------------------------------------------------------------
@@ -64,7 +63,7 @@ class Settings(BaseSettings):
     # -------------------------------------------------------------------------
     QDRANT_HOST: str = "localhost"
     QDRANT_PORT: int = 6333
-    QDRANT_API_KEY: Optional[str] = None
+    QDRANT_API_KEY: str | None = None
 
     # -------------------------------------------------------------------------
     # CORS

@@ -9,11 +9,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Optional
 
-import sqlalchemy as sa
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, JSON, String, Text, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
 
@@ -34,27 +32,27 @@ class KnowledgeGraphNode(Base):
         nullable=False,
         index=True,
     )
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    repository_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
 
     node_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     canonical_key: Mapped[str] = mapped_column(String(500), nullable=False, index=True)
     display_name: Mapped[str] = mapped_column(String(255), nullable=False)
     qualified_name: Mapped[str] = mapped_column(String(500), nullable=False, index=True)
 
-    language: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    file_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
-    source_node_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    symbol_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
+    language: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    file_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    source_node_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    symbol_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
 
-    start_line: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    start_column: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    end_line: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    end_column: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    start_line: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    start_column: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    end_line: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    end_column: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     phase_origin: Mapped[str] = mapped_column(String(50), nullable=False, default="PHASE_1")
     semantic_status: Mapped[str] = mapped_column(String(50), nullable=False, default="RESOLVED")
-    node_metadata: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    node_metadata: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -98,15 +96,15 @@ class KnowledgeGraphEdge(Base):
     resolution_status: Mapped[str] = mapped_column(String(50), nullable=False, default="EXACT")
     confidence: Mapped[str] = mapped_column(String(20), nullable=False, default="HIGH")
 
-    source_file_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    source_line: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    source_column: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    target_file_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    target_line: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    target_column: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    source_file_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    source_line: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    source_column: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    target_file_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    target_line: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    target_column: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
-    condition: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    edge_metadata: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    condition: Mapped[str | None] = mapped_column(Text, nullable=True)
+    edge_metadata: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -132,8 +130,8 @@ class KnowledgeGraphSnapshot(Base):
         nullable=False,
         index=True,
     )
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
     schema_version: Mapped[str] = mapped_column(String(20), nullable=False, default="1.0")
     status: Mapped[str] = mapped_column(String(50), nullable=False, default="COMPLETED")
@@ -145,7 +143,7 @@ class KnowledgeGraphSnapshot(Base):
     orphan_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     duplicate_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
-    analysis_versions: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    analysis_versions: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -170,7 +168,7 @@ class KnowledgeGraphDiagnostic(Base):
     severity: Mapped[str] = mapped_column(String(20), nullable=False, default="WARNING")
     code: Mapped[str] = mapped_column(String(50), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
-    entity_ref: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    entity_ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

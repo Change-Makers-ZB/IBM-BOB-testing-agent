@@ -6,7 +6,7 @@ Detects potential non-terminating loops without break, return, throw, or loop va
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class InfiniteLoopRiskRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         for entity in ctx.ast_entities:
             if entity.entity_type in ("WHILE_LOOP", "LOOP", "FOR_LOOP"):

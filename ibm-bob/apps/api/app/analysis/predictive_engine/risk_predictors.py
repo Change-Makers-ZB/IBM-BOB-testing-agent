@@ -4,7 +4,6 @@ Specialized Risk Predictors for Defect, Regression, Test, Release, Deployment, I
 
 from __future__ import annotations
 
-from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.predictive_engine import Prediction, PredictionType, RiskLevel

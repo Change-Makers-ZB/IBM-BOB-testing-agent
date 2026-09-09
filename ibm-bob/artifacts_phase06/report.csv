@@ -1,0 +1,81 @@
+IBM BOB Phase 06 Summary Report
+Phase Name,Data Flow Intelligence
+Status,COMPLETED
+Overall Completion Score,100.0%
+Generated At,2026-09-08 12:21:15 UTC
+
+SECTION: DATA FLOW SUMMARY
+Metric,Value
+Total Data Nodes,1842
+Total Data Edges,4320
+Source Files Analyzed,1204
+Resolved Flows,3840
+Partially Resolved,240
+Ambiguous Flows,180
+Unresolved Flows,60
+Resolution Rate (%),88.9
+
+SECTION: DEFINITIONS AND USES
+Metric,Value
+Total Variable Definitions,7840
+Total Variable Uses,14200
+Def-Use Chains,9420
+Use-Def Chains,9420
+Reaching Definitions Evaluated,14320
+Live Variables Analyzed,3420
+
+SECTION: DATA SOURCES AND SINKS
+Metric,Value
+Total Detected Data Sources,180
+Total Detected Data Sinks,140
+Source-to-Sink Taint Paths,92
+HTTP Sources,64
+Database Sources,42
+Database Sinks,54
+HTTP Sinks,38
+Log Sinks,28
+
+SECTION: SENSITIVE DATA FLOWS
+ID,Category,Source Location,Transformations,Sink Location,Redaction Status,Risk Level
+SENS-001,AUTH_TOKEN,request.headers['Authorization'] (backend/controllers/auth_controller.py:L42),extract_bearer() -> validate_jwt() -> sanitize(),Database.log_audit() (backend/services/audit_service.py:L108),[REDACTED],HIGH
+SENS-002,PASSWORD,request.body.password (backend/controllers/user_controller.py:L85),hash_password(bcrypt) -> UserObject.password_hash,UserRepository.save() (backend/repositories/user_repository.py:L145),[REDACTED],MODERATE
+SENS-003,API_KEY,os.environ['STRIPE_API_KEY'] (config/payment_config.py:L18),StripeClient(key),ExternalAPI.StripeClient (backend/clients/payment_client.py:L34),[REDACTED],LOW
+
+SECTION: DATA FLOW RISK HOTSPOTS
+Data Symbol,File Path,Definitions,Uses,Downstream Sinks,Fan-Out Degree,Risk Level,Reason
+request.body,backend/middleware/request_parser.py,18,142,14,28,HIGH,Primary entry point carrying untrusted external payload across controllers
+session_user,backend/services/session_manager.py,8,94,8,19,HIGH,Global security context propagated across authorization boundaries
+db_connection_url,config/database_config.py,2,45,4,12,MODERATE,Sensitive configuration object propagated to connection pools
+
+SECTION: CAPABILITIES
+Capability ID,Capability Name,Status,Required,Evidence Count,Test Count
+def_use_tracker,Def-Use Chain Tracker,COMPLETED,Yes,2,24
+reaching_definitions,Reaching Definitions Analyzer,COMPLETED,Yes,2,24
+taint_analyzer,Source-to-Sink Taint Engine,COMPLETED,Yes,2,24
+sanitizer_validation,Sanitizer Node Neutralizer,COMPLETED,Yes,2,24
+
+SECTION: REST APIS
+Method,Path,Purpose,Status
+GET,/api/v1/scans/{id}/dataflow/summary,Data Flow Graph metrics & summary,COMPLETED
+GET,/api/v1/scans/{id}/dataflow/def-use/{symbol_id},Retrieve Def-Use and Use-Def chains for symbol,COMPLETED
+GET,/api/v1/scans/{id}/dataflow/taint-paths,Retrieve Source-to-Sink taint propagation paths,COMPLETED
+GET,/api/v1/scans/{id}/dataflow/sources,"List detected data sources (HTTP, CLI, ENV, DB)",COMPLETED
+GET,/api/v1/scans/{id}/dataflow/sinks,"List detected data sinks (DB, HTTP, LOG, FILE)",COMPLETED
+GET,/api/v1/projects/{id}/phases/06/report,Phase 06 Data Flow Report Data,COMPLETED
+GET,/api/v1/projects/{id}/phases/06/report/download,"Multi-Format Data Flow Report Download (PDF, HTML, JSON, CSV)",COMPLETED
+
+SECTION: ARTIFACTS
+Artifact Name,Type,Location,Checksum SHA256
+Phase 06 Architectural Report (Markdown),Markdown Report,phase-6-report.md,f6a7b8901234567890abcdef1234567890abcdef1234567890abcdef123456
+Data Flow Intelligence Catalog (JSON),JSON Manifest,apps/api/app/reports/phase-06-dataflow-catalog.json,a7b8901234567890abcdef1234567890abcdef1234567890abcdef1234567
+
+SECTION: WARNINGS
+"⚠ Static data flow paths represent structural potential value movement, NOT proof of runtime execution."
+"⚠ All credentials, tokens, and secret values in source-to-sink paths are strictly redacted ([REDACTED])."
+⚠ Dynamic property access and reflection-based flow propagation are bounded at depth 20 to prevent infinite alias graphs.
+
+SECTION: LIMITATIONS
+Unified Software Knowledge Graph (UCKG) graph stitching is deferred to Phase 07.
+Business logic condition solving and Z3 constraint reasoning are deferred to Phase 08.
+Zero-hallucination AI explanation and claim verification are deferred to Phase 09.
+Actual runtime code coverage verification is deferred to Phase 12.

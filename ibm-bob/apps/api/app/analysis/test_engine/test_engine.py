@@ -21,7 +21,7 @@ from app.analysis.test_engine.test_data_engine import TestDataEngine
 from app.analysis.test_engine.test_design_engine import TestDesignEngine
 from app.analysis.test_engine.test_smell_analyzer import TestSmellAnalyzer
 from app.analysis.test_engine.test_staleness_detector import TestStalenessDetector
-from app.models.test_engine import TestArtifact, TestCodeArtifact, TestDesign, TestGenerationStatus
+from app.models.test_engine import TestGenerationStatus
 from app.repositories.test_engine_repository import TestEngineRepository
 
 log = structlog.get_logger(__name__)

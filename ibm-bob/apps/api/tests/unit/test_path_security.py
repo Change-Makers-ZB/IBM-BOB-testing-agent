@@ -11,7 +11,6 @@ import pytest
 from app.common.exceptions import InvalidRepositoryError, PathTraversalError
 from app.common.security import (
     is_safe_path,
-    is_symlink_safe,
     resolve_safe_path,
     validate_repository_root,
 )

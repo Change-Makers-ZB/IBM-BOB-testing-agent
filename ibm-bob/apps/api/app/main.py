@@ -8,8 +8,8 @@ and router registration.
 from __future__ import annotations
 
 import time
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
 import sqlalchemy as sa
 import structlog
@@ -17,9 +17,32 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import ai, ast, call_graph, control_flow, data_flow, defects, execution, health, knowledge_graph, logic, modules, predictions, projects, qa, quality, releases, repairs, reports, repositories, runtime, scans, symbols, test_engine
-
-
+from app.api.v1 import (
+    ai,
+    ast,
+    call_graph,
+    control_flow,
+    data_flow,
+    defects,
+    execution,
+    health,
+    knowledge_graph,
+    logic,
+    modules,
+    phase_reports,
+    predictions,
+    projects,
+    qa,
+    quality,
+    releases,
+    repairs,
+    reports,
+    repositories,
+    runtime,
+    scans,
+    symbols,
+    test_engine,
+)
 from app.common.exceptions import (
     IngestionError,
     InvalidRepositoryError,
@@ -197,6 +220,7 @@ def create_application() -> FastAPI:
     app.include_router(releases.router, prefix="/api/v1", tags=["Release Intelligence Engine"])
     app.include_router(runtime.router, prefix="/api/v1", tags=["Runtime Intelligence Engine"])
     app.include_router(predictions.router, prefix="/api/v1", tags=["Predictive Quality Engine"])
+    app.include_router(phase_reports.router, prefix="/api/v1", tags=["Phase Reports"])
     app.include_router(reports.router, prefix="/api/v1", tags=["Reports"])
 
 

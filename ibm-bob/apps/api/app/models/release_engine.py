@@ -4,9 +4,9 @@ SQLAlchemy ORM models for Phase 16: Release Intelligence, Deployment Risk Analys
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import enum
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import (
@@ -20,10 +20,9 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
-
 
 # ── ENUMS ──────────────────────────────────────────────────────────────────
 
@@ -180,8 +179,8 @@ class Release(Base):
     readiness_status: Mapped[ReadinessState] = mapped_column(Enum(ReadinessState), default=ReadinessState.READY)
     go_no_go: Mapped[GoNoGoDecision] = mapped_column(Enum(GoNoGoDecision), default=GoNoGoDecision.GO)
     created_by: Mapped[str] = mapped_column(String(255), default="ReleaseEngine")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
 
 
 class ReleaseChangeset(Base):
@@ -201,7 +200,7 @@ class ReleaseChangeset(Base):
     changed_functions: Mapped[list[str]] = mapped_column(JSON, default=list)
     changed_apis: Mapped[list[str]] = mapped_column(JSON, default=list)
     api_compatibility: Mapped[ApiCompatibilityLevel] = mapped_column(Enum(ApiCompatibilityLevel), default=ApiCompatibilityLevel.BACKWARD_COMPATIBLE)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseRisk(Base):
@@ -226,7 +225,7 @@ class ReleaseRisk(Base):
     rollback_complexity_factor: Mapped[float] = mapped_column(Float, default=2.0)
     risk_reasons: Mapped[list[str]] = mapped_column(JSON, default=list)
     mitigations: Mapped[list[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseReadiness(Base):
@@ -249,7 +248,7 @@ class ReleaseReadiness(Base):
     rollback_readiness: Mapped[ReadinessState] = mapped_column(Enum(ReadinessState), default=ReadinessState.READY)
     compliance_readiness: Mapped[ReadinessState] = mapped_column(Enum(ReadinessState), default=ReadinessState.READY)
     pillar_details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseChecklist(Base):
@@ -265,7 +264,7 @@ class ReleaseChecklist(Base):
     mandatory: Mapped[bool] = mapped_column(Boolean, default=True)
     evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     owner: Mapped[str] = mapped_column(String(255), default="ReleaseEngine")
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseEvidence(Base):
@@ -283,7 +282,7 @@ class ReleaseEvidence(Base):
     scan_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     execution_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseDecision(Base):
@@ -298,7 +297,7 @@ class ReleaseDecision(Base):
     warnings: Mapped[list[str]] = mapped_column(JSON, default=list)
     recommendations: Mapped[list[str]] = mapped_column(JSON, default=list)
     confidence: Mapped[str] = mapped_column(String(50), default="HIGH (100% Deterministic Evidence)")
-    evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseApproval(Base):
@@ -312,7 +311,7 @@ class ReleaseApproval(Base):
     role: Mapped[ApprovalRole] = mapped_column(Enum(ApprovalRole), default=ApprovalRole.RELEASE_MANAGER)
     decision: Mapped[str] = mapped_column(String(50), default="APPROVED")
     reason: Mapped[str] = mapped_column(Text, default="All mandatory quality gates satisfied and rollback strategy verified.")
-    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseException(Base):
@@ -328,7 +327,7 @@ class ReleaseException(Base):
     approved_by: Mapped[str] = mapped_column(String(255), default="vp.engineering@ibm.com")
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseArtifact(Base):
@@ -344,7 +343,7 @@ class ReleaseArtifact(Base):
     commit_hash: Mapped[str] = mapped_column(String(255), default="HEAD")
     dependencies_hash: Mapped[str] = mapped_column(String(255), default="dep-sha256-abcdef")
     provenance_verified: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class DatabaseMigrationAssessment(Base):
@@ -362,7 +361,7 @@ class DatabaseMigrationAssessment(Base):
     estimated_duration_sec: Mapped[float] = mapped_column(Float, default=1.5)
     has_rollback_script: Mapped[bool] = mapped_column(Boolean, default=True)
     validation_status: Mapped[str] = mapped_column(String(50), default="VERIFIED")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class RollbackAssessment(Base):
@@ -377,7 +376,7 @@ class RollbackAssessment(Base):
     estimated_rollback_time_min: Mapped[float] = mapped_column(Float, default=3.0)
     data_rollback_impact: Mapped[str] = mapped_column(String(255), default="SAFE (Backward Compatible Database Schema)")
     steps: Mapped[list[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class DeploymentAuthorization(Base):
@@ -390,7 +389,7 @@ class DeploymentAuthorization(Base):
     environment: Mapped[str] = mapped_column(String(100), default="production")
     authorized_by: Mapped[str] = mapped_column(String(255), default="release.manager@ibm.com")
     reason: Mapped[str] = mapped_column(Text, default="Authorized deployment following complete Go decision.")
-    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     is_used: Mapped[bool] = mapped_column(Boolean, default=False)
 
@@ -404,7 +403,7 @@ class DeploymentHistory(Base):
     release_id: Mapped[str] = mapped_column(String(36), ForeignKey("releases.id"), index=True)
     environment: Mapped[str] = mapped_column(String(100), default="production")
     strategy: Mapped[DeploymentStrategy] = mapped_column(Enum(DeploymentStrategy), default=DeploymentStrategy.CANARY)
-    start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    start_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
     end_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     result: Mapped[str] = mapped_column(String(50), default="SUCCESS")
     rollback_occurred: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -426,7 +425,7 @@ class PostDeploymentValidation(Base):
     smoke_tests_passed: Mapped[bool] = mapped_column(Boolean, default=True)
     critical_workflows_verified: Mapped[bool] = mapped_column(Boolean, default=True)
     circuit_breaker_tripped: Mapped[bool] = mapped_column(Boolean, default=False)
-    validated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    validated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseComparison(Base):
@@ -443,7 +442,7 @@ class ReleaseComparison(Base):
     defects_delta_count: Mapped[int] = mapped_column(Integer, default=0)
     security_delta_count: Mapped[int] = mapped_column(Integer, default=0)
     diff_summary: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
 
 class ReleaseAuditEvent(Base):
@@ -456,4 +455,4 @@ class ReleaseAuditEvent(Base):
     actor: Mapped[str] = mapped_column(String(255), default="System")
     action: Mapped[str] = mapped_column(String(255), default="RELEASE_ANALYZED")
     details: Mapped[str] = mapped_column(Text, default="Release analyzed successfully.")
-    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))

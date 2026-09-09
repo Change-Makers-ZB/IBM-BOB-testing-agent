@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import uuid
-from fastapi import APIRouter, Depends, Query, status
+
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.database import get_db

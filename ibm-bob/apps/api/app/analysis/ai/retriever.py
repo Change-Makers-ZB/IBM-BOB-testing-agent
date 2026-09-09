@@ -8,7 +8,6 @@ Data Flow, and Phase 8 Logic Findings.
 from __future__ import annotations
 
 import uuid
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,8 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.analysis.ai.entity_resolver import ResolvedEntity
 from app.analysis.ai.evidence_bundle import EvidenceBundle
 from app.models.call_edge import CallEdge
-from app.models.cfg import CFGBlock, CFGEdge, ControlFlowGraph
-from app.models.data_flow import DataDefinitionModel, DataUseModel, DefUseEdgeModel
+from app.models.data_flow import DefUseEdgeModel
 from app.models.file_record import FileRecord
 from app.models.knowledge_graph import KnowledgeGraphEdge, KnowledgeGraphNode
 from app.models.logic_intelligence import LogicFinding

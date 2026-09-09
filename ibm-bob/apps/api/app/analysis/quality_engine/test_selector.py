@@ -103,7 +103,7 @@ class DynamicTestSelector:
             selected = [
                 {
                     "test_name": t,
-                    "reason": f"Directly covers affected function `PaymentService.process` mapped via Call Graph.",
+                    "reason": "Directly covers affected function `PaymentService.process` mapped via Call Graph.",
                     "strategy": "AFFECTED",
                 }
                 for t in impact.affected_tests

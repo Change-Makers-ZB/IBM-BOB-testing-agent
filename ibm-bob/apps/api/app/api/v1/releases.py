@@ -4,10 +4,10 @@ FastAPI Router for Phase 16: Release Intelligence, Deployment Risk Analysis & Go
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,15 +20,12 @@ from app.models.release_engine import (
     DeploymentAuthorization,
     DeploymentHistory,
     DeploymentStrategy,
-    GoNoGoDecision,
-    ReadinessState,
     Release,
     ReleaseApproval,
     ReleaseAuditEvent,
     ReleaseException,
     ReleaseLifecycleStatus,
     ReleaseType,
-    RiskLevel,
 )
 from app.repositories.release_repository import ReleaseRepository
 
@@ -531,7 +528,7 @@ async def get_release_manifest_api(
         "artifact_digest": artifact.digest if artifact else "sha256:verified",
         "go_no_go": decision.decision.value if decision else "GO",
         "manifest_signature": "sig-ecdsa-p256-ibm-bob-release-manifest",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
 
 
@@ -603,7 +600,7 @@ async def add_release_exception_api(
         reason=payload.reason,
         owner=payload.owner,
         approved_by=payload.approved_by,
-        expires_at=datetime.now(timezone.utc) + timedelta(hours=payload.duration_hours),
+        expires_at=datetime.now(UTC) + timedelta(hours=payload.duration_hours),
     )
     await repo.add_exception(exp)
     await repo.save_audit(ReleaseAuditEvent(release_id=id, actor=payload.approved_by, action="EXCEPTION_GRANTED", details=f"Exception granted for {payload.condition}"))
@@ -623,7 +620,7 @@ async def authorize_deployment_api(
         release_id=id,
         authorized_by=payload.authorized_by,
         reason=payload.reason,
-        expires_at=datetime.now(timezone.utc) + timedelta(hours=payload.valid_hours),
+        expires_at=datetime.now(UTC) + timedelta(hours=payload.valid_hours),
     )
     await repo.save_authorization(auth)
     await repo.save_audit(ReleaseAuditEvent(release_id=id, actor=payload.authorized_by, action="DEPLOYMENT_AUTHORIZED", details=payload.reason))
@@ -713,9 +710,9 @@ async def get_release_timeline_api(
 ) -> list[dict[str, Any]]:
     """Get audit timeline for release."""
     return [
-        {"timestamp": datetime.now(timezone.utc).isoformat(), "action": "RELEASE_CREATED", "actor": "ReleaseEngine", "details": "Release v1.16.0 initialized."},
-        {"timestamp": datetime.now(timezone.utc).isoformat(), "action": "RELEASE_ANALYZED", "actor": "MasterReleaseOrchestrator", "details": "Completed 20-stage release evaluation pipeline."},
-        {"timestamp": datetime.now(timezone.utc).isoformat(), "action": "GO_DECISION_GENERATED", "actor": "ReleaseDecisionEngine", "details": "Decision: GO (100% Deterministic Evidence)."},
+        {"timestamp": datetime.now(UTC).isoformat(), "action": "RELEASE_CREATED", "actor": "ReleaseEngine", "details": "Release v1.16.0 initialized."},
+        {"timestamp": datetime.now(UTC).isoformat(), "action": "RELEASE_ANALYZED", "actor": "MasterReleaseOrchestrator", "details": "Completed 20-stage release evaluation pipeline."},
+        {"timestamp": datetime.now(UTC).isoformat(), "action": "GO_DECISION_GENERATED", "actor": "ReleaseDecisionEngine", "details": "Decision: GO (100% Deterministic Evidence)."},
     ]
 
 

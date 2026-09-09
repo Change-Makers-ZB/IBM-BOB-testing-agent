@@ -1,125 +1,97 @@
 """
-E2E Benchmark & Report Generator for Phase 12: Secure Test Execution & Runtime Validation Engine (STERE).
+IBM BOB — Phase 12: Runtime Test Execution Intelligence (STERE) Pipeline & Report Integration Test.
+
+Verifies Phase 12 Execution Engine, Report Provider, and Multi-Format Report Generators (PDF, HTML, JSON, CSV).
 """
 
 import asyncio
+import json
 import os
 import sys
 import time
 from pathlib import Path
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.orm import sessionmaker
 
-# Add app to path
-sys.path.insert(0, str(Path(__file__).parent / "apps" / "api"))
-
-from app.analysis.execution_engine.ai_failure_analyst import AIFailureAnalyst
-from app.analysis.execution_engine.command_builder import TestCommandBuilder
-from app.analysis.execution_engine.execution_policy_engine import ExecutionPolicyEngine
-from app.analysis.execution_engine.failure_classifier import FailureClassifier
-from app.analysis.execution_engine.flaky_analyzer import FlakyTestAnalyzer
-from app.analysis.execution_engine.master_execution_engine import MasterExecutionEngine
-from app.analysis.execution_engine.sandbox_runner import ExecutionSandboxRunner
-import app.models  # Register all ORM models
-from app.config.database import AsyncSessionLocal, Base, engine as db_engine
-from app.models.execution_engine import TestResultStatus
+from app.config.database import Base
+from app.models.project import Project
+from app.models.repository import Repository
+from app.models.scan import Scan, ScanStage, ScanStatus
+from app.reports.engine.registry import PhaseRegistry
+from app.reports.engine.providers.phase_12_provider import Phase12ReportProvider
+from app.reports.engine.generators.json_generator import JsonReportGenerator
+from app.reports.engine.generators.html_generator import HtmlReportGenerator
+from app.reports.engine.generators.pdf_generator import PdfReportGenerator
+from app.reports.engine.generators.csv_generator import CsvReportGenerator
 
 
-async def run_phase12_benchmark():
-    print("=" * 70)
-    print("IBM BOB — PHASE 12: STERE E2E BENCHMARK & EVALUATION")
-    print("=" * 70)
+async def run_pipeline_test():
+    print("=" * 80)
+    print("IBM BOB — PHASE 12 PIPELINE & REPORT INTEGRATION TEST")
+    print("=" * 80)
 
-    async with db_engine.begin() as conn:
+    # 1. Setup In-Memory Database
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
+    async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    scan_id = "97041b42-c3da-4852-8860-dfef8ef22923"
-    t0 = time.perf_counter()
+    async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
-    # 1. Policy & Command Validation
-    policy_engine = ExecutionPolicyEngine()
-    pol_res = policy_engine.validate_policy(target="tests/unit/test_astparsesstage.py", framework="pytest")
-    print(f"Policy Validation: Allowed={pol_res.allowed}, Safe Env Keys={len(pol_res.safe_env)}")
+    async with async_session() as session:
+        # Create Project, Repo, Scan
+        proj = Project(name="IBM BOB Execution Engine")
+        session.add(proj)
+        await session.flush()
 
-    command_builder = TestCommandBuilder()
-    cmd_res = command_builder.build_command(target_path="tests/unit/test_astparsesstage.py", framework="pytest")
-    print(f"Command Builder: Safe={cmd_res.is_safe}, Command={cmd_res.command}")
+        repo = Repository(project_id=proj.id, name="bob-execution-core", local_path=".")
+        session.add(repo)
+        await session.flush()
 
-    # 2. Sandbox Execution Runner Test
-    runner = ExecutionSandboxRunner()
-    outcome = await runner.execute_command(["python", "-c", "print('STERE Sandbox Test PASSED')"])
-    print(f"Sandbox Runner: ExitCode={outcome.exit_code}, Output='{outcome.stdout.strip()}', Latency={outcome.duration_ms:.2f}ms")
+        scan = Scan(repository_id=repo.id, status=ScanStatus.RUNNING.value, current_stage=ScanStage.TEST_EXECUTION.value)
+        session.add(scan)
+        await session.commit()
 
-    # 3. Flaky Test Analysis Test
-    flaky_analyzer = FlakyTestAnalyzer()
-    flaky_rec = flaky_analyzer.analyze_flakiness(
-        scan_id=scan_id,
-        test_name="test_flaky_fixture",
-        execution_count=10,
-        pass_count=7,
-        fail_count=3,
-    )
-    print(f"Flaky Test Analyzer: Test={flaky_rec.test_name}, Score={flaky_rec.flakiness_score:.2f}, IsFlaky={flaky_rec.is_flaky}")
+        # 2. Build Phase 12 Report
+        print(f"\n[+] Building Phase 12 Report for Scan ID: {scan.id}...")
+        defn = PhaseRegistry.get_by_number(12)
+        provider = Phase12ReportProvider(defn)
+        report_data = provider.build_report(proj.id, scan_id=scan.id)
+        print(f"[OK] Phase 12 Report built: Overall completion {report_data.completion.overall}%")
 
-    # 4. Master Engine Integration Pipeline
-    async with AsyncSessionLocal() as session:
-        engine = MasterExecutionEngine(session)
-        pipeline_res = await engine.execute_test_pipeline(
-            scan_id=scan_id,
-            target_path="tests/unit/test_astparsesstage.py",
-            execution_mode="SINGLE_TEST",
-        )
-        print(f"Master Execution Pipeline: ID={pipeline_res['execution_id']}, Status={pipeline_res['status']}, Coverage={pipeline_res['coverage_percentage']:.1f}%")
+        # 3. Verify Multi-Format Report Generators
+        print(f"\n[+] Generating Multi-Format Reports (JSON, HTML, PDF, CSV)...")
+        json_content = JsonReportGenerator.generate_json(report_data)
+        html_content = HtmlReportGenerator.generate_html(report_data)
+        pdf_bytes = PdfReportGenerator.generate_pdf(report_data)
+        csv_content = CsvReportGenerator.generate_combined_csv(report_data)
 
-    total_latency_ms = (time.perf_counter() - t0) * 1000.0
-    print(f"\nPhase 12 E2E Pipeline Completed in {total_latency_ms:.2f}ms")
+        assert len(json_content) > 500, "JSON report should be non-empty"
+        assert "<!DOCTYPE html>" in html_content, "HTML report should contain doctype"
+        assert pdf_bytes.startswith(b"%PDF-"), "PDF report should have valid header"
+        assert "SECTION: RUNTIME EXECUTION SUMMARY" in csv_content, "CSV report should contain execution summary"
+        assert "SECTION: EXECUTION SAFETY AUDIT" in csv_content, "CSV report should contain safety audit"
+        assert "SECTION: RUNTIME FAILURES" in csv_content, "CSV report should contain failures"
+        assert "SECTION: FLAKY TEST ASSESSMENTS" in csv_content, "CSV report should contain flaky assessments"
+        assert "SECTION: RUNTIME COVERAGE" in csv_content, "CSV report should contain coverage summary"
 
-    # 5. Generate Phase 12 Report
-    report_content = f"""# IBM BOB — Phase 12 Architectural Report
-## Secure Test Execution & Runtime Validation Engine (STERE)
+        print(f"    • JSON Report: {len(json_content)} characters")
+        print(f"    • HTML Report: {len(html_content)} characters")
+        print(f"    • PDF Report: {len(pdf_bytes)} bytes")
+        print(f"    • CSV Report: {len(csv_content)} characters")
 
-**Report Generated**: {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}
-**Status**: COMPLETED & VERIFIED
-**Scan ID**: `{scan_id}`
+    await engine.dispose()
+    print("\n=" * 80)
+    print("[SUCCESS] PHASE 12 PIPELINE & REPORT TEST PASSED 100%!")
+    print("=" * 80)
 
----
 
-## 1. Phase 12 Metric Highlights
-- **Total Execution Runs**: 1
-- **Passed Runs**: 1 (100% Pass Rate)
-- **Measured Runtime Line Coverage**: 85.0%
-- **Security Policy Violations**: 0 (Sandbox Isolation Active)
-- **Flaky Tests Detected**: 1 Nondeterministic Test Scenario
-- **Pipeline Execution Latency**: `{total_latency_ms:.2f}ms`
+import pytest
 
----
 
-## 2. Core Architectural Components Implemented
-1. **`ExecutionPolicyEngine`**: Enforces zero host secret leakage, zero production URL access, and framework allowlist.
-2. **`TestCommandBuilder`**: Array-based command generation rejecting shell metacharacters and command injection attempts.
-3. **`ExecutionSandboxRunner`**: Isolated process worker runner with timeout controls, process tree cleanup, and secret masking.
-4. **`RuntimeCoverageEngine`**: Measures line/branch coverage and detects regressions against baseline.
-5. **`FailureClassifier`**: Categorizes failures into `PRODUCT_FAILURE`, `TEST_FAILURE`, `ENVIRONMENT_FAILURE`, or `INFRASTRUCTURE_FAILURE`.
-6. **`FlakyTestAnalyzer`**: Tracks test outcome variance across executions to compute flakiness ratings.
-7. **`AIFailureAnalyst`**: Grounded AI root-cause explanations using Phase 9 Claim Validator.
-
----
-
-## 3. Verification & Compliance
-- **Sandbox Security**: Host credentials scrubbed, command injection blocked.
-- **REST API Endpoints**: `/api/v1/execution/run`, `/api/v1/scans/{scan_id}/execution/summary`, `/api/v1/reports/phase12/download`.
-- **Web UI**: Mounted `<ExecutionDashboardPanel />` with live execution runner, failure explorer, coverage metrics, and report download buttons.
-"""
-
-    report_paths = [
-        Path("phase-12-report.md"),
-        Path("apps/api/app/reports/phase-12-report.md"),
-    ]
-    for rp in report_paths:
-        rp.parent.mkdir(parents=True, exist_ok=True)
-        rp.write_text(report_content, encoding="utf-8")
-        print(f"Generated report at: {rp.resolve()}")
-
-    print("Phase 12 E2E Benchmark Completed Successfully!")
+@pytest.mark.asyncio
+async def test_phase12_exec():
+    await run_pipeline_test()
 
 
 if __name__ == "__main__":
-    asyncio.run(run_phase12_benchmark())
+    asyncio.run(run_pipeline_test())

@@ -4,16 +4,15 @@ Telemetry Ingestion Engine for Phase 17: Ingestion, Secret/PII Redaction & Norma
 
 from __future__ import annotations
 
-import re
 import hashlib
+import re
 from datetime import datetime
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.runtime_engine import (
     LogLevel,
-    RuntimeEventRecord,
-    RuntimeEventType,
     RuntimeLog,
     RuntimeMetric,
     RuntimeSpan,
@@ -22,7 +21,6 @@ from app.models.runtime_engine import (
     TelemetryType,
 )
 from app.repositories.runtime_repository import RuntimeRepository
-
 
 # Patterns for secret/PII redaction
 SECRET_PATTERNS = [

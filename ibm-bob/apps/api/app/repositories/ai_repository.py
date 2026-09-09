@@ -11,11 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.ai_reasoning import (
-    AIModelUsage,
-    AIReasoningCache,
     ReasoningAudit,
     ReasoningClaim,
-    ReasoningEvidence,
     ReasoningRequest,
     ReasoningResponse,
     ReasoningSession,

@@ -1,170 +1,55 @@
 """Models package — imports all models to ensure they are registered with SQLAlchemy."""
 
+# Phase 9 models
+from app.models.ai_reasoning import (
+    AIModelUsage,
+    AIPromptVersion,
+    AIReasoningCache,
+    CertaintyLevel,
+    ClaimType,
+    EvidenceType,
+    ReasoningAudit,
+    ReasoningClaim,
+    ReasoningEvidence,
+    ReasoningMode,
+    ReasoningRequest,
+    ReasoningResponse,
+    ReasoningSession,
+    ReasoningTrace,
+    ValidationStatus,
+)
 from app.models.analysis_job import AnalysisJob, JobStatus
-from app.models.file_record import FileRecord
-from app.models.project import Project
-from app.models.repository import Repository, RepositorySourceType
-from app.models.scan import Scan, ScanStage, ScanStatus
-
-# Phase 2 models
-from app.models.parser_run import ParserRun
-from app.models.ast_node import ASTNode
 from app.models.ast_diagnostic import ASTDiagnostic
-from app.models.program_entity import ProgramEntity, EntityType
 from app.models.ast_metric import ASTMetric
-
-# Phase 3 models
-from app.models.module import Module
-from app.models.scope import Scope, ScopeType
-from app.models.symbol import Symbol, SymbolKind
-from app.models.symbol_declaration import SymbolDeclaration
-from app.models.symbol_reference import SymbolReference, ResolutionStatus, ReferenceKind
-from app.models.dependency import Dependency, DependencyType
+from app.models.ast_node import ASTNode
+from app.models.call_edge import CallEdge, EdgeType
 
 # Phase 4 models
-from app.models.call_site import CallSite, CallKind, CallResolutionStatus, DispatchKind
-from app.models.call_edge import CallEdge, EdgeType
+from app.models.call_site import CallKind, CallResolutionStatus, CallSite, DispatchKind
 
 # Phase 5 models
 from app.models.cfg import (
-    ControlFlowGraph,
-    CFGBlock,
-    CFGEdge,
-    CFGBranch,
-    CFGLoop,
-    CFGPathCondition,
     BlockType,
     BranchType,
+    CFGBlock,
+    CFGBranch,
+    CFGEdge,
+    CFGLoop,
+    CFGPathCondition,
+    ControlFlowGraph,
 )
 
 # Phase 6 models
 from app.models.data_flow import (
+    ClosureCaptureModel,
     DataDefinitionModel,
-    DataUseModel,
-    DefUseEdgeModel,
     DataFlowEdgeModel,
     DataFlowFactModel,
-    DataFlowSummaryModel,
-    VariableLifetimeModel,
-    ClosureCaptureModel,
     DataFlowMetricModel,
-)
-
-# Phase 7 models
-from app.models.knowledge_graph import (
-    KnowledgeGraphNode,
-    KnowledgeGraphEdge,
-    KnowledgeGraphSnapshot,
-    KnowledgeGraphDiagnostic,
-    KnowledgeGraphMetric,
-)
-
-# Phase 8 models
-from app.models.logic_intelligence import (
-    LogicFinding,
-    FindingStatus,
-    FindingSeverity,
-    LogicCategory,
-    LogicRuleModel,
-    LogicalConditionModel,
-    PathFactModel,
-    ProgramContractModel,
-    ValidationRuleModel,
-    StateMachineModel,
-    ResourceContractModel,
-    LogicAnalysisMetricsModel,
-)
-
-# Phase 9 models
-from app.models.ai_reasoning import (
-    ReasoningSession,
-    ReasoningRequest,
-    ReasoningResponse,
-    ReasoningClaim,
-    ReasoningEvidence,
-    ReasoningTrace,
-    ReasoningAudit,
-    AIModelUsage,
-    AIPromptVersion,
-    AIReasoningCache,
-    ReasoningMode,
-    CertaintyLevel,
-    ClaimType,
-    ValidationStatus,
-    EvidenceType,
-)
-
-# Phase 10 models
-from app.models.qa_intelligence import (
-    Requirement,
-    RequirementTrace,
-    TestSuite,
-    TestCase,
-    TestScenario,
-    TestOracle,
-    BoundaryCondition,
-    QARiskScore,
-    TestGap,
-    TestCoverageMapping,
-    RegressionImpact,
-    QAFinding,
-    RequirementSourceType,
-    RequirementType,
-    TraceabilityRelType,
-    MappingConfidence,
-    TestType,
-    TestSource,
-    TestCaseStatus,
-    TestGapType,
-    QARiskLevel,
-    TestPriorityLevel,
-)
-
-# Phase 11 models
-from app.models.test_engine import (
-    APITestArtifact,
-    MockRequirement,
-    OracleType,
-    TestArtifact,
-    TestArtifactType,
-    TestCodeArtifact,
-    TestDataRecord,
-    TestDesign,
-    TestGenerationMethod,
-    TestGenerationMetrics,
-    TestGenerationRequest,
-    TestGenerationStatus,
-    TestOracleModel,
-    TestReview,
-    TestSmell,
-    TestSmellSeverity,
-    TestStalenessRecord,
-    TestStalenessStatus,
-)
-
-# Phase 12 models
-from app.models.execution_engine import (
-    ExecutionArtifact,
-    ExecutionEnvironment,
-    ExecutionImage,
-    ExecutionJob,
-    ExecutionJobStatus,
-    ExecutionLog,
-    ExecutionMetrics,
-    ExecutionMode,
-    ExecutionPolicy,
-    ExecutionRegression,
-    ExecutionRequest,
-    ExecutionSandbox,
-    ExecutionWorker,
-    FailureAnalysis,
-    FailureClassificationType,
-    FailureType,
-    FlakyTestRecord,
-    PerformanceResult,
-    RuntimeCoverage,
-    TestExecutionResult,
-    TestResultStatus,
+    DataFlowSummaryModel,
+    DataUseModel,
+    DefUseEdgeModel,
+    VariableLifetimeModel,
 )
 
 # Phase 13 models
@@ -191,32 +76,93 @@ from app.models.defect_engine import (
     ReproductionPlan,
     RootCauseAnalysis,
 )
-# Phase 14 models
-from app.models.repair_engine import (
-    PatchStrategy,
-    RepairArtifact,
-    RepairCandidate,
-    RepairComment,
-    RepairConfidenceLevel,
-    RepairCoverageResult,
-    RepairHypothesis,
-    RepairMetrics,
-    RepairPatch,
-    RepairPatchFile,
-    RepairRegressionResult,
-    RepairReview,
-    RepairRiskAssessment,
-    RepairRiskLevel,
-    RepairSecurityResult,
-    RepairStatus,
-    RepairTimeline,
-    RepairType,
-    RepairValidation,
-    RepairValidationComparison,
-    RepairValidationResult,
-    RepairVersion,
-    RepairWorkspace,
+from app.models.dependency import Dependency, DependencyType
+
+# Phase 12 models
+from app.models.execution_engine import (
+    ExecutionArtifact,
+    ExecutionEnvironment,
+    ExecutionImage,
+    ExecutionJob,
+    ExecutionJobStatus,
+    ExecutionLog,
+    ExecutionMetrics,
+    ExecutionMode,
+    ExecutionPolicy,
+    ExecutionRegression,
+    ExecutionRequest,
+    ExecutionSandbox,
+    ExecutionWorker,
+    FailureAnalysis,
+    FailureClassificationType,
+    FailureType,
+    FlakyTestRecord,
+    PerformanceResult,
+    RuntimeCoverage,
+    TestExecutionResult,
+    TestResultStatus,
 )
+from app.models.file_record import FileRecord
+
+# Phase 7 models
+from app.models.knowledge_graph import (
+    KnowledgeGraphDiagnostic,
+    KnowledgeGraphEdge,
+    KnowledgeGraphMetric,
+    KnowledgeGraphNode,
+    KnowledgeGraphSnapshot,
+)
+
+# Phase 8 models
+from app.models.logic_intelligence import (
+    FindingSeverity,
+    FindingStatus,
+    LogicalConditionModel,
+    LogicAnalysisMetricsModel,
+    LogicCategory,
+    LogicFinding,
+    LogicRuleModel,
+    PathFactModel,
+    ProgramContractModel,
+    ResourceContractModel,
+    StateMachineModel,
+    ValidationRuleModel,
+)
+
+# Phase 3 models
+from app.models.module import Module
+
+# Phase 2 models
+from app.models.parser_run import ParserRun
+from app.models.program_entity import EntityType, ProgramEntity
+from app.models.project import Project
+
+# Phase 10 models
+from app.models.qa_intelligence import (
+    BoundaryCondition,
+    MappingConfidence,
+    QAFinding,
+    QARiskLevel,
+    QARiskScore,
+    RegressionImpact,
+    Requirement,
+    RequirementSourceType,
+    RequirementTrace,
+    RequirementType,
+    TestCase,
+    TestCaseStatus,
+    TestCoverageMapping,
+    TestGap,
+    TestGapType,
+    TestOracle,
+    TestPriorityLevel,
+    TestScenario,
+    TestSource,
+    TestSuite,
+    TestType,
+    TraceabilityRelType,
+)
+
 # Phase 15 models
 from app.models.quality_engine import (
     BranchTrack,
@@ -253,6 +199,7 @@ from app.models.quality_engine import (
     SCMType,
     TestSelectionStrategy,
 )
+
 # Phase 16 models
 from app.models.release_engine import (
     ApiCompatibilityLevel,
@@ -287,6 +234,60 @@ from app.models.release_engine import (
     RollbackState,
 )
 
+# Phase 14 models
+from app.models.repair_engine import (
+    PatchStrategy,
+    RepairArtifact,
+    RepairCandidate,
+    RepairComment,
+    RepairConfidenceLevel,
+    RepairCoverageResult,
+    RepairHypothesis,
+    RepairMetrics,
+    RepairPatch,
+    RepairPatchFile,
+    RepairRegressionResult,
+    RepairReview,
+    RepairRiskAssessment,
+    RepairRiskLevel,
+    RepairSecurityResult,
+    RepairStatus,
+    RepairTimeline,
+    RepairType,
+    RepairValidation,
+    RepairValidationComparison,
+    RepairValidationResult,
+    RepairVersion,
+    RepairWorkspace,
+)
+from app.models.repository import Repository, RepositorySourceType
+from app.models.scan import Scan, ScanStage, ScanStatus
+from app.models.scope import Scope, ScopeType
+from app.models.symbol import Symbol, SymbolKind
+from app.models.symbol_declaration import SymbolDeclaration
+from app.models.symbol_reference import ReferenceKind, ResolutionStatus, SymbolReference
+
+# Phase 11 models
+from app.models.test_engine import (
+    APITestArtifact,
+    MockRequirement,
+    OracleType,
+    TestArtifact,
+    TestArtifactType,
+    TestCodeArtifact,
+    TestDataRecord,
+    TestDesign,
+    TestGenerationMethod,
+    TestGenerationMetrics,
+    TestGenerationRequest,
+    TestGenerationStatus,
+    TestOracleModel,
+    TestReview,
+    TestSmell,
+    TestSmellSeverity,
+    TestStalenessRecord,
+    TestStalenessStatus,
+)
 
 __all__ = [
     "Project",
@@ -615,68 +616,67 @@ __all__ = [
 ]
 
 # Phase 17 imports
-from app.models.runtime_engine import (
-    RuntimeService,
-    RuntimeDependency,
-    TelemetryEvent,
-    RuntimeLog,
-    RuntimeMetric,
-    RuntimeTrace,
-    RuntimeSpan,
-    RuntimeEventRecord,
-    RuntimeBaseline,
-    Anomaly,
-    Incident,
-    IncidentImpact,
-    IncidentCluster,
-    IncidentTimeline,
-    IncidentEvidence,
-    SLODefinition,
-    SLOBreach,
-    ErrorBudget,
-    PerformanceRegression,
-    SecurityIncident,
-    MitigationRecommendation,
-    PostIncidentReview,
-    RuntimeAuditEvent,
-    TelemetryType,
-    LogLevel,
-    RuntimeEventType,
-    AnomalyType,
-    AnomalyConfidence,
-    IncidentStatus,
-    IncidentSeverity,
-    IncidentPriority,
-    RootCauseHypothesisType,
-    SLOMetricType,
-    SLOPolicy,
-    MitigationType,
-)
-
 # Phase 18 imports
 from app.models.predictive_engine import (
-    PredictionModel,
-    PredictionFeature,
+    DriftType,
+    EngineeringPriority,
+    ModelDriftEvent,
+    ModelMetricsRecord,
+    ModelStatus,
+    ModelType,
+    OutcomeType,
     Prediction,
     PredictionEvidence,
-    PredictionOutcome,
     PredictionExplanation,
+    PredictionFeature,
     PredictionFeedback,
-    ModelMetricsRecord,
-    ModelDriftEvent,
-    RiskHotspot,
-    RiskTrend,
-    ProjectRiskProfile,
-    EngineeringPriority,
-    PredictiveAuditEvent,
-    ModelType,
-    ModelStatus,
+    PredictionModel,
+    PredictionOutcome,
     PredictionType,
-    RiskLevel,
-    OutcomeType,
-    DriftType,
-    TrendDirection,
+    PredictiveAuditEvent,
     PriorityLevel,
+    ProjectRiskProfile,
+    RiskHotspot,
+    RiskLevel,
+    RiskTrend,
+    TrendDirection,
+)
+from app.models.runtime_engine import (
+    Anomaly,
+    AnomalyConfidence,
+    AnomalyType,
+    ErrorBudget,
+    Incident,
+    IncidentCluster,
+    IncidentEvidence,
+    IncidentImpact,
+    IncidentPriority,
+    IncidentSeverity,
+    IncidentStatus,
+    IncidentTimeline,
+    LogLevel,
+    MitigationRecommendation,
+    MitigationType,
+    PerformanceRegression,
+    PostIncidentReview,
+    RootCauseHypothesisType,
+    RuntimeAuditEvent,
+    RuntimeBaseline,
+    RuntimeDependency,
+    RuntimeEventRecord,
+    RuntimeEventType,
+    RuntimeLog,
+    RuntimeMetric,
+    RuntimeService,
+    RuntimeSpan,
+    RuntimeTrace,
+    SecurityIncident,
+    SLOBreach,
+    SLODefinition,
+    SLOMetricType,
+    SLOPolicy,
+    TelemetryEvent,
+    TelemetryType,
 )
 
 

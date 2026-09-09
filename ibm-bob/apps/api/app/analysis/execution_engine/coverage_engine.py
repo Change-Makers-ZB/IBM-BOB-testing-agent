@@ -7,12 +7,9 @@ Istanbul, or Go coverage tools. Detects coverage regressions against baselines.
 
 from __future__ import annotations
 
-import json
-import os
 import uuid
 from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.execution_engine import ExecutionRegression, RuntimeCoverage, TestResultStatus

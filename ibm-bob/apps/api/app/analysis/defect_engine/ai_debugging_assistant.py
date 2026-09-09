@@ -59,7 +59,7 @@ class AIDebuggingAssistant:
             "claims_count": len(val_res.claims),
             "affected_code": f"{affected_file} -> {affected_symbol}",
             "execution_path": [
-                f"Test execution started",
+                "Test execution started",
                 f"Call target: {affected_symbol}",
                 f"Assertion mismatch: {root_cause}",
             ],
@@ -76,7 +76,7 @@ class AIDebuggingAssistant:
     ) -> ReproductionPlan:
         steps = [
             "1. Checkout target commit revision in isolated sandbox.",
-            f"2. Set environment variables STERE_SANDBOX_MODE=ISOLATED.",
+            "2. Set environment variables STERE_SANDBOX_MODE=ISOLATED.",
             f"3. Execute test target: python -m pytest tests/unit/test_{affected_symbol.lower()}.py",
             f"4. Observe assertion mismatch output in `{affected_file}`.",
         ]

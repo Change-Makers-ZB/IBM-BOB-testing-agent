@@ -40,7 +40,7 @@ class Project(Base):
     )
 
     # Relationships
-    repositories: Mapped[list["Repository"]] = relationship(  # noqa: F821
+    repositories: Mapped[list[Repository]] = relationship(  # noqa: F821
         "Repository",
         back_populates="project",
         cascade="all, delete-orphan",

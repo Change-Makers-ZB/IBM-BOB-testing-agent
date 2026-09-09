@@ -8,7 +8,7 @@ removed, and modified nodes and relationships.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Set
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,13 +27,13 @@ class GraphDiffResult:
     modified_nodes_count: int = 0
     added_edges_count: int = 0
     removed_edges_count: int = 0
-    change_categories: List[str] = field(default_factory=list)
-    added_nodes: List[Dict[str, Any]] = field(default_factory=list)
-    removed_nodes: List[Dict[str, Any]] = field(default_factory=list)
-    added_edges: List[Dict[str, Any]] = field(default_factory=list)
-    removed_edges: List[Dict[str, Any]] = field(default_factory=list)
+    change_categories: list[str] = field(default_factory=list)
+    added_nodes: list[dict[str, Any]] = field(default_factory=list)
+    removed_nodes: list[dict[str, Any]] = field(default_factory=list)
+    added_edges: list[dict[str, Any]] = field(default_factory=list)
+    removed_edges: list[dict[str, Any]] = field(default_factory=list)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "scan_id_a": self.scan_id_a,
             "scan_id_b": self.scan_id_b,

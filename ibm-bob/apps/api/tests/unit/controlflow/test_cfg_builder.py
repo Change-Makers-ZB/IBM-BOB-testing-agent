@@ -1,9 +1,10 @@
 """Unit tests for CFGBuilder in Phase 5 Control Flow Intelligence Engine."""
 
 import pytest
+
 from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.analysis.controlflow.cfg_builder import CFGBuilder
-from app.models.cfg import BlockType, EdgeType
+from app.models.cfg import EdgeType
 
 
 @pytest.fixture

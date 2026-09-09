@@ -9,13 +9,11 @@ from typing import Any
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 from app.analysis.callgraph.call_graph_builder import CallGraphBuilder
 from app.models.ast_node import ASTNode
-from app.models.file_record import FileRecord
-from app.models.symbol import Symbol
 from app.repositories.call_graph_repository import CallGraphRepository
 from app.repositories.symbol_repository import SymbolRepository
-from app.analysis.ast.normalization.normalizer import ASTNodeRecord
 
 log = structlog.get_logger(__name__)
 
@@ -38,6 +36,7 @@ class CallGraphAnalysisStage:
         symbols, _ = await self.symbol_repo.search_symbols(scan_id=scan_id, limit=5000)
 
         from sqlalchemy import select
+
         from app.models.symbol_reference import SymbolReference
         ref_stmt = select(SymbolReference).where(SymbolReference.scan_id == sid)
         ref_res = await self.session.execute(ref_stmt)

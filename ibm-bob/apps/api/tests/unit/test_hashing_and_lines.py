@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from app.common.hashing import compute_sha256, compute_sha256_bytes
 from app.common.line_counter import count_lines, is_binary_file
 

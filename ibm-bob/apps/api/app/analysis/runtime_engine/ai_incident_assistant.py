@@ -5,9 +5,9 @@ AI Incident Analyst with Phase 9 Claim Validation & Production Safety Controls.
 from __future__ import annotations
 
 from typing import Any
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.runtime_engine import Incident
 from app.repositories.runtime_repository import RuntimeRepository
 
 

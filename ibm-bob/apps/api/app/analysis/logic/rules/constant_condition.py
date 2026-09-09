@@ -6,7 +6,7 @@ Detects literal constant conditions (e.g. if True, while False, if 1 == 1).
 from __future__ import annotations
 
 import time
-from typing import List
+
 from app.analysis.logic.rule import (
     AbstractLogicRule,
     LogicEvidence,
@@ -27,7 +27,7 @@ class ConstantConditionRule(AbstractLogicRule):
 
     def analyze(self, ctx: LogicRuleContext) -> LogicRuleResult:
         start_time = time.perf_counter()
-        findings: List[LogicFindingBuilder] = []
+        findings: list[LogicFindingBuilder] = []
 
         constant_literals = {"true", "false", "1", "0", "none", "null"}
 

@@ -16,7 +16,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.file_record import FileRecord
 from app.models.logic_intelligence import LogicFinding
 from app.models.qa_intelligence import QARiskLevel, QARiskScore
-from app.models.symbol import Symbol
 
 
 class QARiskScoringEngine:

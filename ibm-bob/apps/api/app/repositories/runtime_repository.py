@@ -4,47 +4,33 @@ Async database repository for Phase 17: Runtime Intelligence, Anomaly Detection 
 
 from __future__ import annotations
 
-import uuid
-from datetime import datetime, timedelta
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
-from sqlalchemy import select, func, update, delete
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.runtime_engine import (
     Anomaly,
-    AnomalyConfidence,
-    AnomalyType,
     ErrorBudget,
     Incident,
-    IncidentCluster,
     IncidentEvidence,
-    IncidentImpact,
     IncidentPriority,
     IncidentSeverity,
     IncidentStatus,
     IncidentTimeline,
-    LogLevel,
     MitigationRecommendation,
-    MitigationType,
     PerformanceRegression,
-    PostIncidentReview,
-    RootCauseHypothesisType,
     RuntimeAuditEvent,
     RuntimeBaseline,
     RuntimeDependency,
-    RuntimeEventRecord,
-    RuntimeEventType,
     RuntimeLog,
     RuntimeMetric,
     RuntimeService,
     RuntimeSpan,
     RuntimeTrace,
-    SecurityIncident,
-    SLOBreach,
     SLODefinition,
     TelemetryEvent,
-    TelemetryType,
 )
 
 

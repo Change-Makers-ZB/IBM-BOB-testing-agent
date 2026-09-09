@@ -2,7 +2,6 @@
 Unit tests for Phase 9 Query Understanding Engine.
 """
 
-import pytest
 from app.analysis.ai.query_understanding import QueryUnderstandingEngine
 from app.models.ai_reasoning import ReasoningMode
 

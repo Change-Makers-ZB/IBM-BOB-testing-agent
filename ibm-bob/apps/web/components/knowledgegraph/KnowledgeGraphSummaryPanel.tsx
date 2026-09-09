@@ -8,6 +8,27 @@ interface Props {
 }
 
 export function KnowledgeGraphSummaryPanel({ summary }: Props) {
+  if (!summary || !summary.snapshot) {
+    return (
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl mb-8 text-slate-100">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+          <div>
+            <h2 className="text-xl font-bold bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">
+              Phase 7: Unified Code Knowledge Graph (UCKG)
+            </h2>
+            <p className="text-xs text-slate-400 mt-1">
+              Consolidated deterministic semantic graph representing Phases 1–6 static analysis.
+            </p>
+          </div>
+          <span className="px-3 py-1 bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-semibold rounded-full">
+            Phase 7 Processing
+          </span>
+        </div>
+        <p className="text-xs text-slate-400 font-mono">Knowledge Graph metrics and snapshot are currently initializing or empty for this scan.</p>
+      </div>
+    );
+  }
+
   const { snapshot, metrics } = summary;
 
   return (

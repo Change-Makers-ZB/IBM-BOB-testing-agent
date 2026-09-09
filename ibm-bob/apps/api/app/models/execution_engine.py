@@ -4,24 +4,24 @@ SQLAlchemy ORM Models for Phase 12: Secure Test Execution & Runtime Validation E
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, List, Optional
 import uuid
+from datetime import UTC, datetime
+from enum import Enum
 
 from sqlalchemy import (
     JSON,
     Boolean,
     DateTime,
-    Enum as SQLEnum,
     Float,
-    ForeignKey,
     Index,
     Integer,
     String,
     Text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import (
+    Enum as SQLEnum,
+)
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.config.database import Base
 
@@ -99,20 +99,20 @@ class ExecutionJob(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    project_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    repository_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
-    commit_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    test_artifact_id: Mapped[Optional[str]] = mapped_column(String(36), index=True, nullable=True)
+    project_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    repository_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
+    commit_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    test_artifact_id: Mapped[str | None] = mapped_column(String(36), index=True, nullable=True)
     execution_mode: Mapped[ExecutionMode] = mapped_column(SQLEnum(ExecutionMode), default=ExecutionMode.SINGLE_TEST)
-    sandbox_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    sandbox_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     status: Mapped[ExecutionJobStatus] = mapped_column(SQLEnum(ExecutionJobStatus), default=ExecutionJobStatus.QUEUED)
     requested_by: Mapped[str] = mapped_column(String(100), default="QA_ENGINEER")
-    exit_code: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    exit_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     resource_usage: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
-    started_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     __table_args__ = (
         Index("idx_ej_scan_status", "scan_id", "status"),
@@ -131,7 +131,7 @@ class ExecutionRequest(Base):
     coverage_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     timeout_seconds: Mapped[int] = mapped_column(Integer, default=60)
     requested_by: Mapped[str] = mapped_column(String(100), default="USER")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionPolicy(Base):
@@ -141,15 +141,15 @@ class ExecutionPolicy(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: Mapped[str] = mapped_column(String(100), default="DEFAULT_SANDBOX_POLICY")
-    allowed_languages: Mapped[List[str]] = mapped_column(JSON, default=lambda: ["python", "typescript", "javascript", "java", "go"])
-    allowed_frameworks: Mapped[List[str]] = mapped_column(JSON, default=lambda: ["pytest", "jest", "junit", "go test"])
+    allowed_languages: Mapped[list[str]] = mapped_column(JSON, default=lambda: ["python", "typescript", "javascript", "java", "go"])
+    allowed_frameworks: Mapped[list[str]] = mapped_column(JSON, default=lambda: ["pytest", "jest", "junit", "go test"])
     network_mode: Mapped[str] = mapped_column(String(50), default="DISABLED")
     filesystem_mode: Mapped[str] = mapped_column(String(50), default="READ_ONLY_WORKSPACE")
     cpu_limit: Mapped[float] = mapped_column(Float, default=2.0)
     memory_limit_mb: Mapped[int] = mapped_column(Integer, default=1024)
     execution_timeout_seconds: Mapped[int] = mapped_column(Integer, default=120)
     internet_access: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionSandbox(Base):
@@ -160,10 +160,10 @@ class ExecutionSandbox(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     isolation_type: Mapped[str] = mapped_column(String(50), default="ISOLATED_PROCESS_WORKER")
-    pid: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    pid: Mapped[int | None] = mapped_column(Integer, nullable=True)
     status: Mapped[str] = mapped_column(String(50), default="READY")
     resource_limits: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionEnvironment(Base):
@@ -176,9 +176,9 @@ class ExecutionEnvironment(Base):
     language: Mapped[str] = mapped_column(String(50), default="python")
     runtime_version: Mapped[str] = mapped_column(String(50), default="3.14")
     framework: Mapped[str] = mapped_column(String(50), default="pytest")
-    dependencies: Mapped[List[str]] = mapped_column(JSON, default=list)
+    dependencies: Mapped[list[str]] = mapped_column(JSON, default=list)
     environment_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionImage(Base):
@@ -191,7 +191,7 @@ class ExecutionImage(Base):
     version: Mapped[str] = mapped_column(String(50), default="3.14-slim")
     digest: Mapped[str] = mapped_column(String(128), nullable=False)
     security_status: Mapped[str] = mapped_column(String(50), default="VERIFIED_CLEAN")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionWorker(Base):
@@ -202,8 +202,8 @@ class ExecutionWorker(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     worker_name: Mapped[str] = mapped_column(String(100), default="stere_worker_1")
     status: Mapped[str] = mapped_column(String(50), default="IDLE")
-    active_job_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
-    last_heartbeat: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    active_job_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    last_heartbeat: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestRun(Base):
@@ -223,7 +223,7 @@ class TestRun(Base):
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     coverage_percentage: Mapped[float] = mapped_column(Float, default=0.0)
     status: Mapped[ExecutionJobStatus] = mapped_column(SQLEnum(ExecutionJobStatus), default=ExecutionJobStatus.COMPLETED)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class TestExecutionResult(Base):
@@ -234,16 +234,16 @@ class TestExecutionResult(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     scan_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     execution_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
-    test_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)
+    test_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     test_name: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[TestResultStatus] = mapped_column(SQLEnum(TestResultStatus), default=TestResultStatus.PASSED)
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
-    failure_type: Mapped[Optional[FailureType]] = mapped_column(SQLEnum(FailureType), nullable=True)
-    failure_message: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    stack_trace: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    stdout: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    stderr: Mapped[Optional[Text]] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    failure_type: Mapped[FailureType | None] = mapped_column(SQLEnum(FailureType), nullable=True)
+    failure_message: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    stack_trace: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    stdout: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    stderr: Mapped[Text | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionLog(Base):
@@ -255,7 +255,7 @@ class ExecutionLog(Base):
     execution_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     stream: Mapped[str] = mapped_column(String(10), default="STDOUT")  # STDOUT, STDERR
     log_line: Mapped[Text] = mapped_column(Text, nullable=False)
-    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    timestamp: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionArtifact(Base):
@@ -268,7 +268,7 @@ class ExecutionArtifact(Base):
     type: Mapped[str] = mapped_column(String(50), default="COVERAGE_JSON")  # COVERAGE_JSON, JUNIT_XML, STDERR_LOG
     file_path: Mapped[str] = mapped_column(String(512), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class RuntimeCoverage(Base):
@@ -282,10 +282,10 @@ class RuntimeCoverage(Base):
     file_path: Mapped[str] = mapped_column(String(512), nullable=False)
     line_coverage_pct: Mapped[float] = mapped_column(Float, default=0.0)
     branch_coverage_pct: Mapped[float] = mapped_column(Float, default=0.0)
-    covered_lines: Mapped[List[int]] = mapped_column(JSON, default=list)
-    uncovered_lines: Mapped[List[int]] = mapped_column(JSON, default=list)
+    covered_lines: Mapped[list[int]] = mapped_column(JSON, default=list)
+    uncovered_lines: Mapped[list[int]] = mapped_column(JSON, default=list)
     tool: Mapped[str] = mapped_column(String(50), default="coverage.py")
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class FailureAnalysis(Base):
@@ -302,7 +302,7 @@ class FailureAnalysis(Base):
     confidence: Mapped[float] = mapped_column(Float, default=0.85)
     evidence: Mapped[dict] = mapped_column(JSON, default=dict)
     recommendation: Mapped[Text] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class FlakyTestRecord(Base):
@@ -318,8 +318,8 @@ class FlakyTestRecord(Base):
     fail_count: Mapped[int] = mapped_column(Integer, default=0)
     flakiness_score: Mapped[float] = mapped_column(Float, default=0.0)
     is_flaky: Mapped[bool] = mapped_column(Boolean, default=False)
-    failure_patterns: Mapped[List[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    failure_patterns: Mapped[list[str]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionRegression(Base):
@@ -333,7 +333,7 @@ class ExecutionRegression(Base):
     previous_status: Mapped[TestResultStatus] = mapped_column(SQLEnum(TestResultStatus), default=TestResultStatus.PASSED)
     current_status: Mapped[TestResultStatus] = mapped_column(SQLEnum(TestResultStatus), default=TestResultStatus.FAILED)
     evidence: Mapped[dict] = mapped_column(JSON, default=dict)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class PerformanceResult(Base):
@@ -347,7 +347,7 @@ class PerformanceResult(Base):
     duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     memory_peak_mb: Mapped[float] = mapped_column(Float, default=0.0)
     is_performance_regression: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
 
 
 class ExecutionMetrics(Base):
@@ -363,4 +363,4 @@ class ExecutionMetrics(Base):
     total_flaky: Mapped[int] = mapped_column(Integer, default=0)
     avg_duration_ms: Mapped[float] = mapped_column(Float, default=0.0)
     overall_coverage_pct: Mapped[float] = mapped_column(Float, default=0.0)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))

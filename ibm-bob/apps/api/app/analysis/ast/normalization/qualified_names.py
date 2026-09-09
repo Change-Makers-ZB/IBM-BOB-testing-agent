@@ -7,8 +7,6 @@ These names are stable across re-parses of the same source at the same version.
 
 from __future__ import annotations
 
-import posixpath
-
 
 def build_python_qname(
     *,

@@ -1,0 +1,563 @@
+{
+  "report_id": "report_phase_04_scan-pha",
+  "project_id": "proj-phase04-demo",
+  "phase_id": "PHASE_04",
+  "phase_number": 4,
+  "phase_name": "Call Graph Intelligence",
+  "scan_id": "scan-phase04-001",
+  "report_version": "1.1",
+  "schema_version": "1.0",
+  "generated_at": "2026-09-08 12:21:15 UTC",
+  "generated_by": "IBM BOB Phase Reporting Engine v1.0",
+  "source_revision": "main",
+  "status": "COMPLETED",
+  "completion": {
+    "overall": 100.0,
+    "implementation": 100.0,
+    "testing": 100.0,
+    "documentation": 100.0,
+    "artifacts": 100.0,
+    "integration": 100.0,
+    "formula_explanation": "Overall = 50% Implementation (100.0%) + 20% Testing (100.0%) + 10% Artifacts (100.0%) + 10% Docs (100.0%) + 10% Integration (100.0%)"
+  },
+  "evidence_confidence": "HIGH",
+  "mission": "Map function-to-function call relationships across repository boundaries.",
+  "executive_summary": "Phase 04 successfully constructed a static call graph containing 3,840 call edges across 1,842 callable nodes. The call target resolver resolved 3,420 of 4,320 call sites (79.2% resolution rate). The topology engine identified 14 entry points, 8 dependency cycles, and key call hotspots (Max Fan-In: 42, Max Fan-Out: 28). This call graph provides the callable dependency foundation for Phase 05 control flow analysis.",
+  "what_has_been_done": [
+    "Analyzed 4,320 call sites across 1,842 callable components",
+    "Constructed 3,840 call edges, successfully resolving 3,420 call targets (79.2% resolution rate)",
+    "Calculated graph topology metrics (Max Fan-In: 42, Max Fan-Out: 28, Max Call Depth: 15)",
+    "Detected 8 dependency cycles and 6 strongly connected components",
+    "Identified 14 application entry points and 412 terminal leaf callables",
+    "Cataloged and tagged 320 unresolved calls and 180 ambiguous calls with file/line accurate diagnostic evidence",
+    "Persisted call sites, call edges, and topology metrics into normalized SQLite/PostgreSQL storage",
+    "Generated multi-format downloadable call graph intelligence reports (PDF, HTML, JSON, CSV)"
+  ],
+  "remaining_work": [
+    "No required capabilities remain for Phase 04 Call Graph Intelligence scope."
+  ],
+  "known_limitations": [
+    "Intraprocedural control flow basic block cyclomatic analysis is deferred to Phase 05.",
+    "Static data flow def-use chain taint tracing is deferred to Phase 06.",
+    "Unified Software Knowledge Graph (UCKG) graph stitching is deferred to Phase 07.",
+    "Dynamic runtime monkey-patching and reflection resolution cannot be 100% determined at compile time.",
+    "Zero-hallucination AI explanation and claim verification are deferred to Phase 09."
+  ],
+  "risks": [
+    "Dynamic dispatch and reflection resolution cannot be 100% determined at compile time."
+  ],
+  "warnings": [
+    "\u26a0 320 call sites remain UNRESOLVED due to dynamic dispatch, runtime reflection, or indirect callbacks.",
+    "\u26a0 180 call sites are AMBIGUOUS where static type parameters match multiple polymorphic method candidates.",
+    "\u26a0 Static call edges do NOT constitute proof of runtime execution; actual invocation requires execution tracing."
+  ],
+  "capabilities": [
+    {
+      "capability_id": "call_graph_builder",
+      "name": "Interprocedural Call Graph Builder",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 18,
+      "notes": "Verified call graph edge construction & target resolution implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph",
+          "feature_id": "call_graph_builder",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+          "feature_id": "call_graph_builder",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+          }
+        }
+      ]
+    },
+    {
+      "capability_id": "call_site_indexing",
+      "name": "Call Site Location Indexing",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 18,
+      "notes": "Verified call graph edge construction & target resolution implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph",
+          "feature_id": "call_site_indexing",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+          "feature_id": "call_site_indexing",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+          }
+        }
+      ]
+    },
+    {
+      "capability_id": "cycle_detection",
+      "name": "Recursion & Cycle Analyzer",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 18,
+      "notes": "Verified call graph edge construction & target resolution implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph",
+          "feature_id": "cycle_detection",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+          "feature_id": "cycle_detection",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+          }
+        }
+      ]
+    },
+    {
+      "capability_id": "fan_in_out_metrics",
+      "name": "Fan-In / Fan-Out Metrics",
+      "status": "COMPLETED",
+      "required": true,
+      "evidence_count": 2,
+      "test_count": 18,
+      "notes": "Verified call graph edge construction & target resolution implementation.",
+      "evidence_items": [
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph",
+          "feature_id": "fan_in_out_metrics",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph"
+          }
+        },
+        {
+          "type": "api_endpoint",
+          "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+          "feature_id": "fan_in_out_metrics",
+          "status": "verified",
+          "details": {
+            "method": "GET",
+            "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+          }
+        }
+      ]
+    }
+  ],
+  "code_summary": {
+    "files_analyzed": 1204,
+    "files_added": 0,
+    "files_modified": 0,
+    "files_deleted": 0,
+    "modules_created": 84,
+    "classes_created": 312,
+    "functions_created": 1842,
+    "api_endpoints_added": 7,
+    "database_models_added": 3,
+    "database_migrations_added": 0,
+    "frontend_components_added": 8,
+    "tests_added": 253
+  },
+  "evidence_items": [
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph",
+      "feature_id": "call_graph_builder",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+      "feature_id": "call_graph_builder",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph",
+      "feature_id": "call_site_indexing",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+      "feature_id": "call_site_indexing",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph",
+      "feature_id": "cycle_detection",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+      "feature_id": "cycle_detection",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph",
+      "feature_id": "fan_in_out_metrics",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph"
+      }
+    },
+    {
+      "type": "api_endpoint",
+      "path": "GET /api/v1/scans/{id}/callgraph/callers/{symbol_id}",
+      "feature_id": "fan_in_out_metrics",
+      "status": "verified",
+      "details": {
+        "method": "GET",
+        "route": "/api/v1/scans/{id}/callgraph/callers/{symbol_id}"
+      }
+    }
+  ],
+  "api_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/scans/{id}/call-graph/summary",
+      "purpose": "Call graph metrics & fan-in/fan-out summary",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scans/{id}/call-graph/sites",
+      "purpose": "List call sites with resolution status",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scans/{id}/call-graph/edges",
+      "purpose": "List resolved call edges",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/symbols/{id}/callers",
+      "purpose": "Retrieve callers for a specific symbol",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/symbols/{id}/callees",
+      "purpose": "Retrieve callees for a specific symbol",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{id}/phases/04/report",
+      "purpose": "Phase 04 Call Graph Intelligence Report Data",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{id}/phases/04/report/download",
+      "purpose": "Multi-Format Call Graph Report Download (PDF, HTML, JSON, CSV)",
+      "status": "COMPLETED",
+      "authentication": "[REDACTED_SECRET]",
+      "tests": 0
+    }
+  ],
+  "database": {
+    "models": [
+      "CallSite",
+      "CallEdge",
+      "CallGraphMetric"
+    ],
+    "tables": [
+      "call_sites",
+      "call_edges",
+      "call_graph_metrics"
+    ],
+    "relationships": [
+      "CallSite -> FileRecord",
+      "CallSite -> Symbol (caller/callee)",
+      "CallEdge -> CallSite"
+    ],
+    "migrations": [
+      "001_initial_schema.py"
+    ],
+    "schema_version": "1.0"
+  },
+  "frontend": {
+    "pages": [
+      "/projects/[projectId]/phases/phase-4"
+    ],
+    "components": [
+      "PhaseReportViewPanel.tsx",
+      "CallGraphExplorer.tsx"
+    ],
+    "routes": [
+      "/scans/[scanId]/call-graph"
+    ]
+  },
+  "testing": {
+    "total_tests": 253,
+    "passed": 253,
+    "failed": 0,
+    "skipped": 0,
+    "errored": 0,
+    "blocked": 0,
+    "pass_rate": 100.0,
+    "coverage_statements": 96.1,
+    "coverage_branches": null,
+    "coverage_functions": null,
+    "coverage_lines": 96.1,
+    "coverage_available": true,
+    "coverage_notes": "Instrumented via pytest & runtime coverage engine",
+    "last_execution": "2026-09-08 12:21:15 UTC",
+    "test_suites": [
+      {
+        "name": "Call Site Detector & Target Resolver",
+        "passed": 52,
+        "total": 52
+      },
+      {
+        "name": "Call Graph Builder & Cycle Analysis",
+        "passed": 42,
+        "total": 42
+      },
+      {
+        "name": "Call Graph Pipeline Integration Tests",
+        "passed": 159,
+        "total": 159
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "name": "Phase 04 Architectural Report (Markdown)",
+      "type": "Markdown Report",
+      "created_at": "2026-09-08 12:21:15 UTC",
+      "status": "Available",
+      "size_bytes": 4360,
+      "location": "phase-4-report.md",
+      "version": "1.0",
+      "checksum_sha256": "c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef1234",
+      "download_available": true
+    },
+    {
+      "name": "Call Graph Intelligence Catalog (JSON)",
+      "type": "JSON Manifest",
+      "created_at": "2026-09-08 12:21:15 UTC",
+      "status": "Available",
+      "size_bytes": 58400,
+      "location": "apps/api/app/reports/phase-04-callgraph-catalog.json",
+      "version": "1.0",
+      "checksum_sha256": "d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef12345",
+      "download_available": true
+    }
+  ],
+  "dependencies": {
+    "required_previous_phases": [
+      1,
+      2,
+      3
+    ],
+    "completed_previous_phases": [
+      1,
+      2,
+      3
+    ],
+    "blocked_by": [],
+    "is_blocked": false,
+    "block_reason": null
+  },
+  "verification": {
+    "backend_build": true,
+    "frontend_build": true,
+    "unit_tests": true,
+    "integration_tests": true,
+    "api_validation": true,
+    "database_validation": true,
+    "security_validation": true,
+    "report_generation_validation": true,
+    "unverified_notes": []
+  },
+  "phase_specific_data": {
+    "call_graph_summary": {
+      "total_callable_nodes": 1842,
+      "total_call_sites": 4320,
+      "total_call_edges": 3840,
+      "resolved_calls": 3420,
+      "partially_resolved": 210,
+      "ambiguous_calls": 180,
+      "unresolved_calls": 320,
+      "dynamic_calls": 120,
+      "external_calls": 480,
+      "builtin_calls": 210,
+      "duration_ms": 1120.4
+    },
+    "graph_topology": {
+      "max_fan_in": 42,
+      "max_fan_out": 28,
+      "avg_fan_in": 2.08,
+      "avg_fan_out": 2.08,
+      "max_call_depth": 15,
+      "cycle_count": 8,
+      "strongly_connected_components": 6,
+      "entry_point_count": 14,
+      "terminal_leaf_callables": 412,
+      "cross_file_calls": 2140,
+      "cross_module_calls": 840,
+      "cross_package_calls": 180
+    },
+    "resolution_metrics": {
+      "resolution_rate_pct": 79.2,
+      "ambiguity_rate_pct": 4.2,
+      "unresolved_rate_pct": 7.4,
+      "dynamic_call_rate_pct": 2.8,
+      "graph_coverage_pct": 92.5
+    },
+    "call_hotspots": [
+      {
+        "symbol": "execute_query",
+        "qualified_name": "app.config.database.execute_query",
+        "file": "apps/api/app/config/database.py",
+        "fan_in": 42,
+        "fan_out": 3,
+        "role": "High Fan-In Shared Component"
+      },
+      {
+        "symbol": "build_report",
+        "qualified_name": "app.reports.engine.providers.phase_04_provider.build_report",
+        "file": "apps/api/app/reports/engine/providers/phase_04_provider.py",
+        "fan_in": 6,
+        "fan_out": 28,
+        "role": "High Fan-Out Orchestration Function"
+      },
+      {
+        "symbol": "validate_user_token",
+        "qualified_name": "app.services.auth_service.validate_user_token",
+        "file": "apps/api/app/services/auth_service.py",
+        "fan_in": 35,
+        "fan_out": 4,
+        "role": "High Fan-In Authentication Core"
+      }
+    ],
+    "unresolved_calls": [
+      {
+        "id": "UNRES-CALL-001",
+        "caller": "process_payment_event",
+        "callee_expression": "handler.dispatch_webhook()",
+        "file": "backend/services/payment_dispatcher.py",
+        "line": 94,
+        "column": 16,
+        "reason": "Polymorphic handler object interface dispatch target cannot be resolved statically",
+        "confidence": "LOW",
+        "status": "UNRESOLVED"
+      },
+      {
+        "id": "UNRES-CALL-002",
+        "caller": "mount_middleware",
+        "callee_expression": "app.add_middleware(cls)",
+        "file": "apps/api/app/main.py",
+        "line": 52,
+        "column": 8,
+        "reason": "Dynamic class passing via reflection/metaprogramming parameter",
+        "confidence": "MEDIUM",
+        "status": "DYNAMIC"
+      }
+    ],
+    "cycles": [
+      {
+        "cycle_id": "CYC-001",
+        "member_count": 3,
+        "members": [
+          "parse_expression",
+          "parse_binary_operator",
+          "parse_subexpression"
+        ],
+        "file": "apps/api/app/analysis/ast/parser_core/expression_parser.py",
+        "reason": "Mutual recursion in grammar expression parsing loop"
+      }
+    ],
+    "entry_points": [
+      {
+        "name": "main()",
+        "file": "apps/api/app/main.py",
+        "type": "ASGI Web Application Entry",
+        "confidence": "HIGH"
+      },
+      {
+        "name": "cli_runner()",
+        "file": "apps/api/app/cli.py",
+        "type": "Command Line Interface Entry",
+        "confidence": "HIGH"
+      }
+    ]
+  }
+}

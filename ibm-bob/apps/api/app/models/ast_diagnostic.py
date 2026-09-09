@@ -65,7 +65,7 @@ class ASTDiagnostic(Base):
     )
 
     # Relationships
-    parser_run: Mapped["ParserRun"] = relationship(  # noqa: F821
+    parser_run: Mapped[ParserRun] = relationship(  # noqa: F821
         "ParserRun", back_populates="diagnostics"
     )
 
